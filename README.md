@@ -11,7 +11,8 @@ node bin/ar.mjs render examples/magnitude.storyboard.json    # -> out/magnitude.
 node bin/ar.mjs live examples/*.storyboard.json --out out/live  # embeddable live versions + a test page
 node bin/ar.mjs serve out/live                               # preview at http://127.0.0.1:4591
 node bin/ar.mjs export examples/magnitude.storyboard.json    # one self-contained HTML file (offline, Claude artifacts)
-npm test                                                     # 69 tests, ~3 min (renders, then drives a browser)
+node bin/ar.mjs doc examples/docs/pi-weather-station.doc.md  # a document: text + artifacts -> one page, checked in a browser
+npm test                                                     # 77 tests, ~3.5 min (renders, then drives a browser)
 npm run test:fast                                            # validator + blank-ending only, < 1 s
 ```
 

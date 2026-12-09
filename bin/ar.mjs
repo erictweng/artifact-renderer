@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // ar: the artifact-renderer command.
-//   ar formats                          list formats and their slots
+//   ar formats [--json]                 list formats and their slots (--json adds the object library)
 //   ar validate <storyboard.json>       check a storyboard (exit 1 on errors)
 //   ar render <storyboard.json> [--out dir] [--require-source] [--no-check]
 //   ar live <storyboard.json...> [--out dir]   embeddable live versions + a test page
 //   ar export <storyboard.json> [--out f]  one self-contained HTML file (offline, Claude artifacts)
+//   ar doc <file.doc.md> [--out dir]       a document: prose + artifact blocks -> one scrolling page, then checked in a browser
 //   ar serve <dir> [--port n]            preview a live build
 import { loadFormats } from "../src/formats.mjs";
 import { validate } from "../src/validate.mjs";
@@ -12,6 +13,9 @@ import { render, nameFor, readStoryboard } from "../src/render.mjs";
 import { buildLive } from "../src/live.mjs";
 import { serve } from "../src/serve.mjs";
 import { exportHtml } from "../src/export.mjs";
+import { buildDoc, checkDoc } from "../src/doc.mjs";
+import { loadObjects } from "../src/objects.mjs";
+import { readFileSync } from "node:fs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
@@ -22,7 +26,11 @@ const file = rest.find((a, i) => !a.startsWith("--") && !["--out", "--title", "-
 
 const printErrors = (errors) => errors.forEach((e) => console.error(`  ✗ ${e.code}${e.slot ? ` [${e.slot}]` : ""}: ${e.message}`));
 
-if (cmd === "formats") {
+if (cmd === "formats" && flag("--json")) {
+  // everything a document author (or the artifact-doc skill) may use: formats with their slots, and library objects
+  const objects = Object.values(loadObjects()).map((o) => ({ id: o.id, name: o.name, parts: o.parts.map((p) => p.label) }));
+  console.log(JSON.stringify({ formats: Object.values(loadFormats()).map(({ dir, lintAllow, lintAllowWhy, assets, ...f }) => f), objects }, null, 2));
+} else if (cmd === "formats") {
   for (const f of Object.values(loadFormats())) {
     console.log(`${f.id}  (${f.name}, ${f.duration} s)  ${f.summary}`);
     for (const s of f.slots) console.log(`    ${s.required ? "*" : " "} ${s.id.padEnd(16)} ${s.type}${s.maxLength ? ` ≤${s.maxLength}` : ""}${s.min !== undefined ? ` ${s.min}–${s.max}` : ""}  ${s.label}`);
@@ -62,10 +70,36 @@ if (cmd === "formats") {
   }
   mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, r.html);
   console.log(`✓ ${out}\n  one file, ${(r.bytes / 1024).toFixed(0)} KB, nothing loaded from the network`);
+} else if (cmd === "doc" && file) {
+  // ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check]
+  const lineErrors = (errors) => errors.forEach((e) => console.error(`  ✗ line ${e.line}: ${e.code}: ${e.message}`));
+  if (flag("--check-only")) {
+    const d = checkDoc(readFileSync(file, "utf8"));
+    if (d.ok) console.log(`✓ ${file}: "${d.title}", ${d.blocks.filter((b) => b.type === "artifact").length} artifact(s), all valid`);
+    else { console.error(`✗ ${file}: ${d.errors.length} problem(s)`); lineErrors(d.errors); process.exit(1); }
+  } else {
+    const out = opt("--out", `out/docs/${nameFor(file).replace(/\.doc\.md$|\.md$/, "")}`);
+    const r = await buildDoc(file, out, { log: (m) => console.log(`  ${m}`) });
+    if (!r.ok) { console.error(`✗ ${file}: failed at ${r.stage}`); lineErrors(r.errors); process.exit(1); }
+    console.log(`✓ ${r.out}/index.html  "${r.title}", ${r.artifacts.length} artifact(s)`);
+    if (!flag("--no-page-check")) {
+      const { checkPage } = await import("../src/doccheck.mjs");
+      const c = await checkPage(r.out);
+      for (const res of c.results) {
+        for (const a of res.artifacts) {
+          const bad = ["live", "plays", "scrubs", "hover"].filter((k) => !a[k]);
+          console.log(`  ${bad.length ? "✗" : "✓"} ${res.size.padEnd(7)} ${a.id}${bad.length ? `: failed ${bad.join(", ")}${a.reason ? ` (${a.reason})` : ""}` : ""}`);
+        }
+        res.problems.forEach((p) => console.log(`  ✗ ${res.size.padEnd(7)} ${p}`));
+      }
+      if (!c.ok) { console.error("✗ page check failed"); process.exit(1); }
+      console.log(`  page check passed · preview: ar serve ${out}`);
+    }
+  }
 } else if (cmd === "serve" && file) {
   const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
   console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar serve <dir> [--port n]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

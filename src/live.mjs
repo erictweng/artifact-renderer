@@ -4,13 +4,28 @@
 //   <name>/clip.png     the finished frame, shown before anything loads
 // plus ar-artifact.js (the player) and an index.html that shows them all.
 import { mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, basename } from "node:path";
 import { ROOT, loadFormats } from "./formats.mjs";
 import { validate } from "./validate.mjs";
 import { buildFormat, compositionHtml } from "./build.mjs";
 import { render, nameFor, readStoryboard } from "./render.mjs";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// One validated storyboard -> a folder with the live page, its assets, and the rendered fallback (clip.mp4, clip.png).
+export async function buildArtifact(sb, values, format, dir, label = "artifact") {
+  await buildFormat(format);
+  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+  const r = await render(sb, dir, { name: "clip" });       // the fallback video and poster, through every gate
+  if (!r.ok) {
+    const why = r.check && !r.check.ok ? r.check.errors.map((e) => `${e.code}${e.text ? ` "${e.text}"` : ""}`).join(", ") : r.error || "";
+    throw new Error(`${label}: render failed at ${r.stage}${why ? ` (${why})` : ""}`);
+  }
+  cpSync(join(format.dir, "composition", "assets"), join(dir, "assets"), { recursive: true });
+  const illustrative = Object.keys(sb.slots).filter((id) => sb.slots[id] && sb.slots[id].illustrative === true);
+  writeFileSync(join(dir, "index.html"), compositionHtml(format, values, { illustrative }));
+  return { name: basename(dir), format, heading: values.name || values.title || basename(dir) };
+}
 
 export async function buildLive(files, outDir, { title = "Artifacts" } = {}) {
   const out = resolve(outDir); mkdirSync(out, { recursive: true });
@@ -19,15 +34,7 @@ export async function buildLive(files, outDir, { title = "Artifacts" } = {}) {
     const sb = readStoryboard(file), name = nameFor(file);
     const v = validate(sb, formats);
     if (!v.ok) throw new Error(`${file}: ${v.errors.map((e) => `${e.code}${e.slot ? ` [${e.slot}]` : ""}`).join(", ")}`);
-    const format = formats[sb.format];
-    await buildFormat(format);
-    const dir = join(out, name); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
-    const r = await render(sb, dir, { name: "clip" });       // the fallback video and poster, through every gate
-    if (!r.ok) throw new Error(`${file}: render failed at ${r.stage}`);
-    cpSync(join(format.dir, "composition", "assets"), join(dir, "assets"), { recursive: true });
-    const illustrative = Object.keys(sb.slots).filter((id) => sb.slots[id] && sb.slots[id].illustrative === true);
-    writeFileSync(join(dir, "index.html"), compositionHtml(format, v.values, { illustrative }));
-    items.push({ name, format, heading: v.values.name || v.values.title || name });
+    items.push(await buildArtifact(sb, v.values, formats[sb.format], join(out, name), file));
   }
   copyFileSync(join(ROOT, "player", "ar-artifact.js"), join(out, "ar-artifact.js"));
   const hint = (f) => ["Drag the bar to scrub", "hover or tap a part to pause on it", f.interactions.includes("rotate") && "drag sideways to rotate",
