@@ -1,17 +1,17 @@
 # Tasks
 
-## M0 — engine (PR open)
+## M0 — engine (merged, PR #1)
 - [x] agent: repo, HyperFrames pinned, mockups and research moved in
 - [x] agent: `ar validate`, `ar render`, blank-ending check
 - [x] agent: first format `diagram3d` (from the F13 mockup), capped at 8 s
 - [x] agent: tests for every validator row; two renders pixel-identical
-- [ ] Eric: merge the M0 PR
+- [x] Eric: merge the M0 PR
 
-## M1 — formats
-- [ ] agent: Terminal → Result
-- [ ] agent: Drawing with notepad, whiteboard and chalkboard skins
-- [ ] agent: every format opens on its finished frame; text meets the type floor
-- [ ] Eric: approve the look of each (one sheet)
+## M1 — formats (PR open)
+- [x] agent: Terminal → Result
+- [x] agent: Drawing with notepad, whiteboard and chalkboard skins
+- [x] agent: every format opens on its finished frame; text meets the type floor
+- [ ] Eric: approve the look of each (one sheet), merge the M1 PR
 
 ## M2 — live player + interactions
 - [ ] agent: scrub, hover, rotate, inputs in place; reduced-motion fallback

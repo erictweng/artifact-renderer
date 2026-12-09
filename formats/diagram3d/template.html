@@ -11,22 +11,22 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1440px; height: 960px; overflow: hidden; background: #f6f6f3; }
   #root { position: relative; width: 1440px; height: 960px; }
-  /* authored at 960×640 (the deck card), shown at 1.5× so text and WebGL stay sharp */
-  #f13 { position: absolute; left: 0; top: 0; width: 960px; height: 640px; zoom: 1.5;
+  /* authored at the render size, 1440×960 (3:2), so the checker measures real text sizes */
+  #f13 { background: #f6f6f3; position: absolute; left: 0; top: 0; width: 1440px; height: 960px;
     font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #2b2b2b; }
   #gl, #labs { position: absolute; inset: 0; }
-  #head { position: absolute; left: 48px; top: 36px; }
-  #head h1 { font-size: 26px; font-weight: 700; } #head p { margin-top: 4px; font-size: 16px; color: #5e5e5a; }
-  #stars { position: absolute; right: 48px; top: 50px; font-size: 13px; color: #555; background: #fff; border: 1px solid #e6e6e2; border-radius: 999px; padding: 6px 12px; }
-  #stars b { color: #2b2b2b; } #stars em { font-style: normal; color: #23804f; margin-left: 6px; }
+  #head { position: absolute; left: 72px; top: 54px; }
+  #head h1 { font-size: 39px; font-weight: 700; } #head p { margin-top: 6px; font-size: 25.5px; color: #5e5e5a; }
+  #stars { position: absolute; right: 72px; top: 69px; font-size: 25.5px; color: #555; background: #fff; border: 1px solid #e6e6e2; border-radius: 1498.5px; padding: 9px 18px; }
+  #stars b { color: #2b2b2b; } #stars em { font-style: normal; color: #23804f; margin-left: 9px; }
   .tier { position: absolute; text-align: right; white-space: nowrap; }
-  .tier b { display: block; font-size: 26px; font-weight: 800; letter-spacing: .02em; }
-  .tier span { font-size: 15px; color: #5e5e5a; }
-  #problem { position: absolute; white-space: nowrap; background: #c9432f; color: #fff; font-size: 15px; font-weight: 650; padding: 7px 12px; border-radius: 8px; transform-origin: 0 50%; }
-  #count { position: absolute; white-space: nowrap; transform: translate(-100%, -50%); font-size: 14px; color: #5e5e5a; padding-right: 14px; }
-  #badge { position: absolute; right: 48px; bottom: 34px; background: #5b4ee0; color: #fff; font-size: 18px; font-weight: 650; padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgb(111 98 242 / .35); transform-origin: 80% 50%; }
-  #detail { position: absolute; left: 48px; bottom: 66px; background: #fff; border: 2px solid #ccc; border-radius: 10px; padding: 8px 12px; font-size: 17px; font-weight: 600; opacity: 0; pointer-events: none; box-shadow: 0 6px 18px rgb(0 0 0 / .1); }
-  #cap { position: absolute; left: 48px; bottom: 40px; font-size: 12px; color: #63635c; }
+  .tier b { display: block; font-size: 39px; font-weight: 800; letter-spacing: .02em; }
+  .tier span { font-size: 25.5px; color: #5e5e5a; }
+  #problem { position: absolute; white-space: nowrap; background: #c9432f; color: #fff; font-size: 25.5px; font-weight: 650; padding: 10.5px 18px; border-radius: 12px; transform-origin: 0 50%; }
+  #count { position: absolute; white-space: nowrap; transform: translate(-100%, -50%); font-size: 25.5px; color: #5e5e5a; padding-right: 21px; }
+  #badge { position: absolute; right: 72px; bottom: 51px; background: #5b4ee0; color: #fff; font-size: 27px; font-weight: 650; padding: 15px 27px; border-radius: 1498.5px; box-shadow: 0 12px 36px rgb(111 98 242 / .35); transform-origin: 80% 50%; }
+  #detail { position: absolute; left: 72px; bottom: 99px; background: #fff; border: 2px solid #ccc; border-radius: 15px; padding: 12px 18px; font-size: 25.5px; font-weight: 600; opacity: 0; pointer-events: none; box-shadow: 0 9px 27px rgb(0 0 0 / .1); }
+  #cap { position: absolute; left: 72px; bottom: 57px; font-size: 25.5px; color: #63635c; }
 </style>
 </head>
 <body>
@@ -56,7 +56,6 @@
       return { name: v["tier" + i + "_name"], note: v["tier" + i + "_note"], color: v["tier" + i + "_color"],
                holds: Math.max(1, Math.min(12, Math.round(Number(v["tier" + i + "_holds"]) || 1))) };
     });
-    window.STAGE_ZOOM = 1.5;
     window.SB = {
       card: { name: v.name, tagline: v.tagline, stars: v.stars, stars_today: v.stars_today },
       payload: { label: v.payload_label, count: tiers.reduce(function (a, t) { return a + t.holds; }, 0) },

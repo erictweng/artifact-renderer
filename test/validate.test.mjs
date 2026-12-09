@@ -1,7 +1,7 @@
 // One test per validator row in SPEC.md "Edge cases & handling". Run: npm run test:fast
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, loadFormats } from "../src/formats.mjs";
 import { validate } from "../src/validate.mjs";
@@ -115,4 +115,20 @@ test("every shipped format obeys the 8 s cap and declares its interactions", () 
     assert.ok(f.posterTime < f.duration, f.id);
     assert.ok(Array.isArray(f.interactions) && f.interactions.includes("scrub"), f.id);
   }
+});
+
+test("every example storyboard is valid", () => {
+  const dir = join(ROOT, "examples");
+  const files = readdirSync(dir).filter((f) => f.endsWith(".storyboard.json"));
+  assert.ok(files.length >= 5);
+  for (const f of files) {
+    const r = validate(JSON.parse(readFileSync(join(dir, f), "utf8")), formats);
+    assert.equal(r.ok, true, `${f}: ${JSON.stringify(r.errors)}`);
+  }
+});
+
+test("an enum slot only takes its listed options (the drawing skin)", () => {
+  const sb = JSON.parse(readFileSync(join(ROOT, "examples", "weather-notepad.storyboard.json"), "utf8"));
+  sb.slots.skin.value = "crayon";
+  assert.deepEqual(validate(sb, formats).errors.map((e) => [e.code, e.slot]), [["wrong_type", "skin"]]);
 });

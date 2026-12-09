@@ -1,0 +1,47 @@
+{
+  "format": "terminal",
+  "slots": {
+    "name": {
+      "value": "jackwener/OpenCLI",
+      "source": "card.name"
+    },
+    "tagline": {
+      "value": "any website -> a CLI command",
+      "source": "card.blurb"
+    },
+    "stat": {
+      "value": "\u2605 32.6k",
+      "source": "card.stats.stars"
+    },
+    "stat_detail": {
+      "value": "+576 today",
+      "source": "card.stats.stars_today"
+    },
+    "command": {
+      "value": "opencli hackernews top --limit 3",
+      "illustrative": true
+    },
+    "log1": {
+      "value": "using your logged-in Chrome",
+      "source": "card.blurb"
+    },
+    "log2": {
+      "value": "site adapter 1 of 170+",
+      "source": "card.blurb"
+    },
+    "result1": {
+      "value": "3 rows printed as a table",
+      "illustrative": true
+    },
+    "result2": {
+      "value": "same output on every run",
+      "source": "card.blurb"
+    },
+    "badge": {
+      "value": "website -> command"
+    },
+    "caption": {
+      "value": "illustrative command and output"
+    }
+  }
+}

@@ -17,6 +17,9 @@ function hf(args, cwd) {
   return spawnSync(HF, args, { cwd, env: HF_ENV, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 }
 
+// HyperFrames calls these warnings; the spec makes them rules, so they block.
+const BLOCKING_WARNINGS = new Set(["text_below_floor", "first_frame_empty"]);
+
 export function runCheck(workdir, format) {
   const r = hf(["check", "--json"], workdir);
   let data;
@@ -27,16 +30,16 @@ export function runCheck(workdir, format) {
     for (const f of (data[area] && data[area].findings) || []) {
       const item = { area, code: f.code, message: f.message, text: f.text, time: f.time };
       if (allow.has(f.code)) allowed.push(item);
-      else if (f.severity === "error") errors.push(item);
+      else if (f.severity === "error" || BLOCKING_WARNINGS.has(f.code)) errors.push(item);
       else if (f.severity === "warning") warnings.push(item);
     }
   }
   return { ok: errors.length === 0, errors, warnings, allowed };
 }
 
-export async function render(storyboard, outDir, { name = "artifact", requireSource = false, check = true, keepWork = false } = {}) {
+export async function render(storyboard, outDir, { name = "artifact", requireSource = false, check = true, keepWork = false, formatsDir } = {}) {
   const t0 = Date.now();
-  const formats = loadFormats();
+  const formats = loadFormats(formatsDir);
   const report = { name, format: storyboard && storyboard.format, ok: false, stage: "validate" };
   const v = validate(storyboard, formats, { requireSource });
   report.validation = v.errors;

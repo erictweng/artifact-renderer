@@ -1,17 +1,17 @@
 # Status
 
-**2026-12-09 — M0 built, PR waiting on Eric.**
+**2026-12-09 — M1 built, PR waiting on Eric.** M0 merged (PR #1).
 
-- `ar render examples/magnitude.storyboard.json` → 8 s clip (1440×960, 240 frames) + poster in ~13 s.
-- 24 tests pass (`npm test`): 18 validator cases, 3 blank-ending cases, 3 end-to-end renders including a
-  pixel-identical double render.
-- HyperFrames `check` on the example: 0 errors, 5 warnings (text under the phone type floor, two lines on screen
-  too briefly, two structural notes). Those are M1 work.
+- Three formats: `terminal`, `diagram3d`, `drawing` (skins: notepad, whiteboard, chalkboard). Five example storyboards.
+- Every example renders an 8 s loop that opens and ends on its finished frame, with 0 `check` errors and 0 warnings.
+- 34 tests pass (`npm test`, about 2 minutes): 20 validator, 3 blank-ending, 11 end-to-end, including pixel-identical
+  re-renders for one example per format and a failing clip that the check gate blocks.
+- Text under 25 px and an empty first frame now fail the build.
 
-Not done / known gaps
-- The check gate has no test with a failing clip (only the passing path is exercised end to end).
-- `diagram3d` still builds from an empty stage; "opens on its finished frame" is M1.
-- Fonts are the Mac's system fonts; a Linux render would look different.
-- Live playback, export, objects and documents: M2–M5.
+Known gaps
+- Terminal, title and chip text use the Mac's system sans-serif and monospace fonts; only the drawing fonts are vendored.
+- The drawing layout is fixed: exactly three boxes in a row, one circled.
+- Hover, rotate, scrub and inputs are not wired into the repo yet (the spike in `docs/mockups/` is the only live page). That is M2.
+- Each clip dips to the background for about 0.4 s when the replay starts. Eric has not judged that yet.
 
-Next: M1 after the M0 PR is merged.
+Next: M2 (live player and interactions) after the M1 PR is merged.

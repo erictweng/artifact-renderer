@@ -1,8 +1,8 @@
 // Build step: bundle each format's scene and generate its composition from template.html + manifest.json.
 import { build as esbuild } from "esbuild";
-import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-import { loadFormats } from "./formats.mjs";
+import { readFileSync, writeFileSync, mkdirSync, statSync, copyFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { loadFormats, ROOT } from "./formats.mjs";
 
 const blankDefault = (s) => (s.type === "number" ? (s.min ?? 0) : s.type === "color" ? "#888888" : s.type === "enum" ? s.options[0] : "");
 
@@ -25,16 +25,16 @@ export function compositionHtml(format, values = null) {
   return t.replace("__VARIABLES__", () => json).replaceAll("__DURATION__", String(format.duration));
 }
 
-const newest = (dir) => Math.max(...readdirSync(dir).map((f) => statSync(join(dir, f)).mtimeMs));
-
-export async function buildFormat(format, { force = false } = {}) {
+export async function buildFormat(format) {
   const out = join(format.dir, "composition");
   mkdirSync(join(out, "assets"), { recursive: true });
   const bundle = join(out, "assets", "scene.js");
-  const stale = force || !existsSync(bundle) || statSync(bundle).mtimeMs < newest(join(format.dir, "src"));
-  if (stale) {
-    await esbuild({ entryPoints: [join(format.dir, "src", "scene.js")], bundle: true, format: "iife", minify: true,
-      outfile: bundle, logLevel: "warning" });
+  // always rebundle (about 0.1 s): a change in formats/_lib must reach every format
+  await esbuild({ entryPoints: [join(format.dir, "src", "scene.js")], bundle: true, format: "iife", minify: true,
+    outfile: bundle, logLevel: "warning" });
+  const stale = true;
+  for (const f of format.assets || []) {   // vendored files (fonts) the composition loads from assets/
+    const to = join(out, "assets", f.to); mkdirSync(dirname(to), { recursive: true }); copyFileSync(join(ROOT, f.from), to);
   }
   writeFileSync(join(out, "index.html"), compositionHtml(format));
   return { id: format.id, bundle, rebuilt: stale };
@@ -42,7 +42,7 @@ export async function buildFormat(format, { force = false } = {}) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   for (const f of Object.values(loadFormats())) {
-    const r = await buildFormat(f, { force: true });
+    const r = await buildFormat(f);
     console.log(`built ${r.id}: ${(statSync(r.bundle).size / 1024).toFixed(0)} KB`);
   }
 }

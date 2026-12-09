@@ -8,7 +8,7 @@ npm install
 node bin/ar.mjs formats                                      # list formats and their slots
 node bin/ar.mjs validate examples/magnitude.storyboard.json  # check a storyboard
 node bin/ar.mjs render examples/magnitude.storyboard.json    # -> out/magnitude.mp4 + .png + .json
-npm test                                                     # 24 tests, ~35 s (renders three clips)
+npm test                                                     # 34 tests, ~2 min (renders every example)
 npm run test:fast                                            # validator + blank-ending only, < 1 s
 ```
 

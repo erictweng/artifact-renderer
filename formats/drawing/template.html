@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-composition-variables='__VARIABLES__'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, height=960" />
+<title>Drawing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 960px; overflow: hidden; background: #e9e6df; }
+  #root { position: relative; width: 1440px; height: 960px; }
+  #stage { position: absolute; inset: 0; background: #e9e6df; }
+  #paper { position: absolute; left: 60px; top: 42px; width: 1320px; height: 876px; border-radius: 10px; overflow: hidden; box-shadow: 0 15px 45px rgb(0 0 0 / .14); }
+  svg { position: absolute; inset: 0; width: 1440px; height: 960px; overflow: visible; }
+  @font-face { font-family: "Caveat"; font-weight: 700; src: url(assets/fonts/caveat-700.woff2) format("woff2"); }
+  @font-face { font-family: "Permanent Marker"; font-weight: 400 700; src: url(assets/fonts/permanent-marker-400.woff2) format("woff2"); }
+  @font-face { font-family: "Patrick Hand"; font-weight: 400 700; src: url(assets/fonts/patrick-hand-400.woff2) format("woff2"); }
+  text { font-weight: 700; }
+
+  /* notepad: cream lined paper, blue ink */
+  .notepad #paper { background: #fffdf4 repeating-linear-gradient(to bottom, transparent 0 59px, #cfe0f0 59px 60px); background-position: 0 30px; }
+  .notepad #paper::before { content: ""; position: absolute; left: 100px; top: 0; bottom: 0; width: 3px; background: #f2b8b0; }
+  .notepad text { font-family: "Caveat", cursive; }
+
+  /* whiteboard: white board in a grey frame, marker */
+  .whiteboard, .whiteboard #stage { background: #cfd3d8; }
+  .whiteboard #paper { background: #fdfdfd; border: 10px solid #9aa1a9; border-radius: 16px; }
+  .whiteboard text { font-family: "Permanent Marker", cursive; }
+
+  /* chalkboard: dark green board in a wood frame, chalk */
+  .chalkboard, .chalkboard #stage { background: #3a2a1c; }
+  .chalkboard #paper { background: radial-gradient(ellipse at 40% 35%, #35574a, #29463b 75%); border: 12px solid #7a5a3a; border-radius: 8px; }
+  .chalkboard text { font-family: "Patrick Hand", cursive; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="1440" data-height="960" data-fps="30" data-no-timeline>
+  <div id="stage" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0" data-no-timeline>
+    <div id="paper"></div>
+    <svg id="ink" viewBox="0 0 1440 960"></svg>
+  </div>
+</div>
+<script src="assets/scene.js"></script>
+</body>
+</html>

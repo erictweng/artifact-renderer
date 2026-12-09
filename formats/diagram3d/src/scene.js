@@ -1,11 +1,12 @@
 // F13 3D diagram from data — every shape comes from storyboard slots (tiers, payload count); no model assets.
 // Deterministic: window.setT(t) poses the scene and renders one frame.
 import * as THREE from "three";
+import { mount } from "../../_lib/stage.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const SB = window.SB;
-const W = 960, H = 640;
+const W = 1440, H = 960;
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const ease = (p) => 1 - Math.pow(1 - p, 3);
@@ -21,8 +22,8 @@ const readable = (hex) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2}
 
 // ---- scene ----
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(window.devicePixelRatio * (window.STAGE_ZOOM || 1)); renderer.setSize(W, H); renderer.setClearColor(0xf6f6f3);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(W, H); renderer.setClearColor(0xf6f6f3);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $("gl").append(renderer.domElement);
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -84,14 +85,11 @@ $("st").textContent = SB.card.stars; $("std").textContent = SB.card.stars_today;
 $("problem").textContent = SB.problem; $("badge").textContent = SB.badge; $("cap").textContent = SB.caption;
 $("count").textContent = `${N} ${SB.payload.label}`;
 
-let lastT = 0, yaw = 0, hover = -1;
-const DUR = 8, AUTHORED = 8.5;            // authored on an 8.5 s clock; the format's loop is capped at 8 s
-window.T = DUR; window.POSTER_T = 7.2 * DUR / AUTHORED;
-window.setT = (clock) => {
-  const t = clock * AUTHORED / DUR;
+let yaw = 0, hover = -1, stage = null;
+const BUILD_END = 8.5;                    // the build is authored on an 8.5 s clock; mount() fits it into the loop
+const drawBuild = (t) => {
   // camera: slow quarter-orbit, slight zoom-out
-  lastT = clock;
-  const a = THREE.MathUtils.degToRad(34 + 16 * inOut(prog(t, 0, 8.5))) + yaw;
+  const a = THREE.MathUtils.degToRad(34 + 16 * inOut(prog(t, 0, 7.6))) + yaw;
   camera.position.set(Math.sin(a) * 300, 210, Math.cos(a) * 300);
   camera.zoom = 1.12 - 0.12 * ease(prog(t, 0, 2.5)); camera.updateProjectionMatrix();
   camera.lookAt(0, 62, 0);
@@ -112,8 +110,8 @@ window.setT = (clock) => {
     p.mesh.material.emissive.set(0x000000);
   });
 
-  // phase 3 (5.0–6.6): a token runs through every layer in order, GPU -> RAM -> SSD
-  const run = prog(t, 5.0, 6.6), idx = run * (N - 1);
+  // phase 3 (4.7–5.9): a token runs through every layer in order, GPU -> RAM -> SSD
+  const run = prog(t, 4.7, 5.9), idx = run * (N - 1);
   const i0 = Math.floor(idx), i1 = Math.min(N - 1, i0 + 1), f = idx - i0;
   const tp = plates[i0].end.clone().lerp(plates[i1].end, inOut(f)); tp.y += 6;
   glow.position.copy(tp); halo.position.copy(tp);
@@ -124,18 +122,18 @@ window.setT = (clock) => {
   // overlay
   T3.forEach((tr, i) => { const [x, yy] = toScreen(new THREE.Vector3(-tr.w / 2, tr.top - 3, tr.d / 2));
     const v = ease(prog(t, 2.6 + i * 0.25, 3.0 + i * 0.25));
-    labs[i].style.left = x - 18 + "px"; labs[i].style.top = yy + "px"; labs[i].style.opacity = v;
-    labs[i].style.transform = `translate(-100%, -50%) translateX(${(1 - v) * -10}px)`; });
+    labs[i].style.left = x - 27 + "px"; labs[i].style.top = yy + "px"; labs[i].style.opacity = v;
+    labs[i].style.transform = `translate(-100%, -50%) translateX(${(1 - v) * -15}px)`; });
   const [gx, gy] = toScreen(new THREE.Vector3(gpu.w / 2, gpu.top + 24, 0));
-  const pr = prog(t, 1.6, 1.9) * (1 - prog(t, 2.6, 2.9));
-  $("problem").style.left = gx + 24 + "px"; $("problem").style.top = gy + "px";
+  const pr = prog(t, 1.6, 1.9) * (1 - prog(t, 4.0, 4.3));
+  $("problem").style.left = gx + 36 + "px"; $("problem").style.top = gy + "px";
   $("problem").style.opacity = pr; $("problem").style.transform = `translateY(-50%) scale(${0.8 + 0.2 * ease(prog(t, 1.6, 1.9))})`;
   const [cx, cy] = toScreen(new THREE.Vector3(-8, gpu.top + 22, 0));
   $("count").style.left = cx + "px"; $("count").style.top = cy + "px";
   $("count").style.opacity = ease(prog(t, 0.9, 1.3)) * (1 - prog(t, 2.5, 2.8));
-  const h = ease(prog(t, 0, 0.6)); $("head").style.opacity = h; $("head").style.transform = `translateY(${(1 - h) * 10}px)`;
+  const h = ease(prog(t, 0, 0.6)); $("head").style.opacity = h; $("head").style.transform = `translateY(${(1 - h) * 15}px)`;
   $("stars").style.opacity = ease(prog(t, 0.2, 0.7));
-  const bp = prog(t, 6.6, 7.05), back = 1 + 2.9 * Math.pow(bp - 1, 3) + 1.9 * Math.pow(bp - 1, 2);
+  const bp = prog(t, 5.9, 6.35), back = 1 + 2.9 * Math.pow(bp - 1, 3) + 1.9 * Math.pow(bp - 1, 2);
   $("badge").style.opacity = clamp(bp * 3); $("badge").style.transform = `scale(${0.5 + 0.5 * back})`;
   $("cap").style.opacity = ease(prog(t, 3.2, 3.6)) * 0.9;
   // interaction state is layered on top of the frame for time t (never changes what a render captures)
@@ -161,20 +159,14 @@ if (window.F13_INTERACTIVE) {
   host.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, yaw }; host.setPointerCapture(ev.pointerId); });
   host.addEventListener("pointerup", () => { drag = null; });
   host.addEventListener("pointermove", (ev) => {
-    if (drag) { yaw = drag.yaw + (ev.clientX - drag.x) * 0.008; tell({ type: "rotate", yaw }); window.setT(lastT); return; }
+    if (drag) { yaw = drag.yaw + (ev.clientX - drag.x) * 0.008; tell({ type: "rotate", yaw }); stage.redraw(); return; }
     const h = pick(ev);
     if (h !== hover) { hover = h;
       if (h >= 0) { const tr = T3[h].tr; detail.textContent = `${tr.name}: holds ${tr.holds} of ${N} ${SB.payload.label} (${tr.note})`;
         detail.style.borderColor = tr.color; }
       detail.style.opacity = h >= 0 ? 1 : 0;
-      tell({ type: "hover", tier: h, name: h >= 0 ? T3[h].tr.name : null }); window.setT(lastT); }
+      tell({ type: "hover", tier: h, name: h >= 0 ? T3[h].tr.name : null }); stage.redraw(); }
   });
-  host.addEventListener("pointerleave", () => { if (hover !== -1) { hover = -1; detail.style.opacity = 0; tell({ type: "hover", tier: -1 }); window.setT(lastT); } });
+  host.addEventListener("pointerleave", () => { if (hover !== -1) { hover = -1; detail.style.opacity = 0; tell({ type: "hover", tier: -1 }); stage.redraw(); } });
 }
-window.setT(0);
-// HyperFrames: the same draw(t) runs as a frame source; HF owns the clock and calls it per captured frame.
-if (window.__hyperframes && window.__hyperframes.registerFrameSource) {
-  window.__hyperframes.registerFrameSource({ element: document.getElementById("f13"), ready: Promise.resolve(),
-    render: (t) => window.setT(t) });
-}
-document.documentElement.dataset.ready = "1";
+stage = mount({ el: document.getElementById("f13"), duration: 8, buildEnd: BUILD_END, draw: drawBuild });

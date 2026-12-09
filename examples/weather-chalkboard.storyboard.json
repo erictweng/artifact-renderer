@@ -1,0 +1,35 @@
+{
+  "format": "drawing",
+  "slots": {
+    "skin": {
+      "value": "chalkboard"
+    },
+    "title": {
+      "value": "How a Pi weather station works"
+    },
+    "box1_title": {
+      "value": "sensor"
+    },
+    "box1_note": {
+      "value": "temp + humidity"
+    },
+    "box2_title": {
+      "value": "Raspberry Pi"
+    },
+    "box2_note": {
+      "value": "reads the sensor"
+    },
+    "box3_title": {
+      "value": "dashboard"
+    },
+    "box3_note": {
+      "value": "chart on phone"
+    },
+    "highlight": {
+      "value": "2"
+    },
+    "highlight_label": {
+      "value": "the brain"
+    }
+  }
+}
