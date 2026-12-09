@@ -1,6 +1,6 @@
 // Terminal → Result: a command types out, a short log streams, result rows land, the payoff badge pops.
 // Every slot is written with textContent (slot text is data, never markup).
-import { mount, getSlots, prog, clamp, easeOut, back, fade, arrow } from "../../_lib/stage.js";
+import { mount, getSlots, prog, clamp, easeOut, back, fade, arrow, domPick, isIllustrative } from "../../_lib/stage.js";
 
 const v = getSlots();
 const $ = (id) => document.getElementById(id);
@@ -11,8 +11,8 @@ $("st").textContent = v.stat || ""; $("std").textContent = v.stat_detail || "";
 if (!v.stat) $("stat").style.display = "none";
 $("badge").textContent = arrow(v.badge || ""); $("cap").textContent = v.caption || "";
 const command = String(v.command || "");
-const logs = [v.log1, v.log2].filter(Boolean).map((t) => { const d = el("div", "log"); d.append(el("i", "", "›"), document.createTextNode(arrow(t))); $("logs").append(d); return d; });
-const rows = [v.result1, v.result2, v.result3].filter(Boolean).map((t) => { const r = el("div", "row"); r.append(el("span", "ok", "✓"), el("span", "", arrow(t))); $("results").append(r); return r; });
+const logs = ["log1", "log2"].filter((id) => v[id]).map((id) => { const t = v[id], d = el("div", "log"); d.dataset.part = id; d.append(el("i", "", "›"), document.createTextNode(arrow(t))); $("logs").append(d); return d; });
+const rows = ["result1", "result2", "result3"].filter((id) => v[id]).map((id) => { const t = v[id], r = el("div", "row"); r.dataset.part = id; r.append(el("span", "ok", "✓"), el("span", "", arrow(t))); $("results").append(r); return r; });
 
 const BUILD_END = 7;
 const draw = (t) => {
@@ -30,4 +30,11 @@ const draw = (t) => {
   $("badge").style.opacity = clamp(bp * 3); $("badge").style.transform = `scale(${0.5 + 0.5 * back(bp)})`;
   $("cap").style.opacity = easeOut(prog(t, 3.6, 4.0));
 };
-mount({ el: $("stage"), duration: 8, buildEnd: BUILD_END, draw });
+// live: hover a line to pause on it. The detail is the line's `_detail` slot when filled, otherwise the line itself.
+const TITLES = { command: "Command", log1: "Log", log2: "Log", result1: "Result", result2: "Result", result3: "Result" };
+const live = {
+  pick: domPick,
+  detail: (id) => ({ title: TITLES[id] + (isIllustrative(id) ? " (illustrative)" : ""), text: arrow(v[id + "_detail"] || v[id] || "") }),
+  highlight: (id) => document.querySelectorAll("[data-part]").forEach((e) => e.classList.toggle("hl", e.dataset.part === id)),
+};
+mount({ el: $("stage"), duration: 8, buildEnd: BUILD_END, draw, live });

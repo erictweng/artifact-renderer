@@ -22,18 +22,34 @@ export function getSlots() {
 
 export const HOLD = 0.7; // seconds the finished frame is shown before the build replays
 
+// ---- live pages ----
+// A page that embeds a format adds ?live=1. Renders never do, so nothing below can change a rendered frame.
+export const isLive = () => { try { return new URLSearchParams(location.search).get("live") === "1"; } catch (e) { return false; } };
+const tell = (m) => { try { window.parent.postMessage(Object.assign({ source: "ar-format" }, m), "*"); } catch (e) { /* no parent */ } };
+if (isLive()) window.addEventListener("error", (ev) => tell({ type: "error", message: String(ev.message || ev.error || "script error") }));
+// slots the storyboard marked illustrative (the live build writes the list onto <html>)
+export const isIllustrative = (slot) => (document.documentElement.dataset.arIllustrative || "").split(",").includes(slot);
+// the part under the pointer for DOM formats: the nearest [data-part] that is actually visible at this moment
+export const domPick = (ev) => {
+  const el = ev.target && ev.target.closest ? ev.target.closest("[data-part]") : null;
+  return el && Number(getComputedStyle(el).opacity) > 0.5 ? el.dataset.part : null;
+};
+
 // `ready`: a promise for setup that must finish first (fonts). Frames are held until it resolves.
-export function mount({ el, duration, buildEnd, draw, hold = HOLD, ready = Promise.resolve() }) {
+// `live`: { pick(ev) -> part id or null, detail(id) -> {title, text, color?}, highlight?(id or null),
+//           rotate?(dx) -> value, inputs?() -> [{id,label,unit,min,max,step,value}], setInputs?(values) }
+export function mount({ el, duration, buildEnd, draw, hold = HOLD, ready = Promise.resolve(), live = null }) {
   // the veil dips the finished frame to the stage colour so the replay does not start with a hard cut
   const veil = document.createElement("div");
   veil.style.cssText = "position:absolute;inset:0;pointer-events:none;opacity:0;z-index:50;background:" +
     getComputedStyle(el).backgroundColor;
   el.append(veil);
-  let last = 0;
+  let last = 0, build = buildEnd;
   const setT = (clock) => {
     last = clock;
     const c = Math.max(0, Math.min(duration, clock));
-    draw(c < hold ? buildEnd : ((c - hold) / (duration - hold)) * buildEnd);
+    build = c < hold ? buildEnd : ((c - hold) / (duration - hold)) * buildEnd;
+    draw(build);
     veil.style.opacity = 0.9 * (c < hold ? prog(c, hold - 0.2, hold) : 1 - prog(c, hold, hold + 0.25));
   };
   window.T = duration; window.POSTER_T = 0.3; window.setT = setT;
@@ -42,5 +58,49 @@ export function mount({ el, duration, buildEnd, draw, hold = HOLD, ready = Promi
   if (window.__hyperframes && window.__hyperframes.registerFrameSource) {
     window.__hyperframes.registerFrameSource({ element: el, ready: settled, render: (t) => settled.then(() => setT(t)) });
   }
-  return { redraw: () => setT(last), get clock() { return last; } };
+  const api = { redraw: () => setT(last), get clock() { return last; }, get buildTime() { return build; } };
+  if (live && isLive()) settled.then(() => goLive(el, api, setT, { duration, hold }, live));
+  return api;
+}
+
+// Interaction is layered on top of the frame for time t: the page owns the clock and sends it; this side reports
+// what the pointer is on. Everything crosses the frame boundary as messages, so it also works from another origin.
+function goLive(el, api, setT, timing, live) {
+  let hover = null, drag = null;
+  const setHover = (id) => {
+    if (id === hover) return;
+    hover = id;
+    if (live.highlight) live.highlight(id);
+    api.redraw();
+    tell({ type: "hover", part: id, detail: id == null ? null : live.detail(id) });
+  };
+  el.style.userSelect = el.style.webkitUserSelect = "none";
+  // pan-y: a vertical swipe still scrolls the page; only a sideways drag rotates
+  el.style.touchAction = live.rotate ? "pan-y" : "manipulation";
+  el.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType !== "mouse") setHover(live.pick(ev));      // touch: a tap is a hover, a tap on nothing leaves
+    if (live.rotate) { drag = { x: ev.clientX, id: ev.pointerId }; try { el.setPointerCapture(ev.pointerId); } catch (e) { /* gone */ } }
+  });
+  el.addEventListener("pointermove", (ev) => {
+    if (drag && ev.pointerId === drag.id) {
+      const dx = ev.clientX - drag.x; drag.x = ev.clientX;
+      if (dx) { const value = live.rotate(dx); api.redraw(); tell({ type: "rotate", value }); }
+      return;
+    }
+    if (ev.pointerType === "mouse") setHover(live.pick(ev));
+  });
+  const end = () => { drag = null; };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse" && !drag) setHover(null); });
+  window.addEventListener("message", (ev) => {
+    if (ev.source !== window.parent) return;
+    const m = ev.data; if (!m || m.source !== "ar-player") return;
+    if (m.type === "t") setT(Number(m.t) || 0);
+    else if (m.type === "leave") setHover(null);
+    else if (m.type === "inputs" && live.setInputs) {
+      hover = null; if (live.highlight) live.highlight(null);
+      const inputs = live.setInputs(m.values || {}); api.redraw(); tell({ type: "inputs", inputs });
+    }
+  });
+  tell({ type: "ready", duration: timing.duration, hold: timing.hold, rotate: !!live.rotate, inputs: live.inputs ? live.inputs() : [] });
 }

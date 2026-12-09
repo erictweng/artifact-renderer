@@ -71,6 +71,27 @@
       "maxLength": 18
     },
     {
+      "id": "box1_detail",
+      "type": "string",
+      "label": "Shown when box 1 is hovered",
+      "required": false,
+      "maxLength": 90
+    },
+    {
+      "id": "box2_detail",
+      "type": "string",
+      "label": "Shown when box 2 is hovered",
+      "required": false,
+      "maxLength": 90
+    },
+    {
+      "id": "box3_detail",
+      "type": "string",
+      "label": "Shown when box 3 is hovered",
+      "required": false,
+      "maxLength": 90
+    },
+    {
       "id": "highlight",
       "type": "enum",
       "label": "Which box is circled",

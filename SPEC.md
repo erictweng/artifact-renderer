@@ -125,8 +125,10 @@ document          a text file: prose sections + fenced artifact blocks, each con
 | Player control bar covers the artifact's own caption | Formats keep a clear band at the bottom **[agent]**. |
 
 ## Integrations & limits
-- **HyperFrames 0.10.25, pinned** (Apache-2.0): CLI for render and `check`, `@hyperframes/player` for live playback
-  (needs its `interactive` attribute; a live composition must carry the runtime file itself).
+- **HyperFrames 0.10.25, pinned** (Apache-2.0): CLI for render and `check` only.
+- **Live playback uses our own player**, `player/ar-artifact.js` (11 KB) **[agent]**. Changed in M2 from
+  `@hyperframes/player`: that needed 1.1 MB per artifact (player 235 KB + runtime 849 KB) and an undocumented switch,
+  only to run a clock our formats do not need. The page sends the time to the format; both paths call the same `setT(t)`.
 - Run with telemetry, update checks and skill installs off. GSAP, three.js, rough.js and fonts are vendored.
 - three.js adds about 550 KB (minified, measured on F13) to any page that uses a 3D format.
 - Claude artifact sandbox: sources disagree on what it may load; not verified. The export inlines everything.
@@ -176,14 +178,14 @@ One milestone at a time, each its own PR that Eric merges. No hard date.
 ## Open questions / parked
 - **Which portfolio project is the first document** (needed before M5, not before).
 - What Claude's artifact sandbox allows (settled in M3).
-- Whether the 17 px authored type floor is big enough on a phone (checked in M2 on Eric's phone).
+- Whether text inside an artifact is big enough on a phone: 25 px on the canvas is about 7 px on a 390 px-wide
+  phone (Eric judges this on his phone in M2). The hover detail is shown by the page at normal text size.
 - Tech Swipe's Lookbook format and image rights (phase 2).
 
 ## Risks
 1. **Scope.** v1 is now an engine, four formats, four interactions, an export, an object library and a document
    system. The milestones are ordered so each one ships something usable on its own.
-2. **HyperFrames moves fast** and its player hides things we rely on (`interactive` is undocumented). Pinned
-   version; the M2 browser test catches a breaking upgrade.
+2. **HyperFrames moves fast.** We depend on it for rendering and `check` only (pinned version); live pages do not load it.
 3. **Claude artifact limits are unknown.** M3 may end with a lighter export than hoped.
 4. **Simplified objects can look wrong.** Captioned as simplified; Eric approves each object.
 5. **Documents built by a skill can drift from the sources.** Outline approval, and example values are labelled.

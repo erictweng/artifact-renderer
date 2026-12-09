@@ -19,6 +19,7 @@
   .bar { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 20px; background: #26292e; border-bottom: 1px solid #30333a; }
   .bar b { width: 14px; height: 14px; border-radius: 50%; background: #3c4048; }
   .body { padding: 34px 40px; color: #e3e6eb; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 37px; line-height: 1.5; }
+  .hl { outline: 3px solid #6ee7a8; outline-offset: 5px; border-radius: 8px; }  /* live pages only: the hovered line */
   .ps { color: #6ee7a8; }
   #cur { display: inline-block; width: 19px; height: 40px; background: #6ee7a8; vertical-align: -6px; margin-left: 3px; }
   .log { color: #a3a9b3; font-size: 31px; margin-top: 10px; }
@@ -40,7 +41,7 @@
     <div id="term">
       <div class="bar"><b></b><b></b><b></b></div>
       <div class="body">
-        <div><span class="ps">$ </span><span id="cmd"></span><span id="cur"></span></div>
+        <div data-part="command"><span class="ps">$ </span><span id="cmd"></span><span id="cur"></span></div>
         <div id="logs"></div>
         <div id="results"></div>
       </div>
