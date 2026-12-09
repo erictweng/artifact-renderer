@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>F13 live: interaction test</title>
+<style>
+  body { margin: 0; padding: 28px; background: #1c2420; color: #e9ecea; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { margin: 0 0 16px; color: #a9b3ad; font-size: 14px; }
+  hyperframes-player { display: block; width: 100%; max-width: 960px; aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; }
+  .row { display: flex; gap: 18px; align-items: center; max-width: 960px; margin-top: 14px; font-size: 14px; flex-wrap: wrap; }
+  input[type=range] { width: 220px; } code { background: #2a352f; padding: 2px 6px; border-radius: 4px; }
+  #log { color: #9fd3b4; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>F13 playing live (MOCKUP · interaction test)</h1>
+<p>Hover a tier to pause and see what it holds. Drag to rotate. Use the bar to scrub. Move the slider to change the input.</p>
+<hyperframes-player id="p" src="../f13/index.html?live=1" width="1440" height="960" controls autoplay loop muted disable-click-to-play interactive></hyperframes-player>
+<div class="row">
+  <label>GPU holds <b id="gv">4</b> of 24 layers <input id="gpu" type="range" min="1" max="12" value="4" /></label>
+  <span id="log">waiting for the player…</span>
+</div>
+<script src="hyperframes-player.global.js"></script>
+<script>
+  const p = document.getElementById("p"), log = document.getElementById("log");
+  let wasPlaying = false;
+  window.STATE = { ready: false, hovers: 0, rotates: 0, lastHover: null, pausedOnHover: null, resumed: null };
+  p.addEventListener("ready", () => { STATE.ready = true; log.textContent = "ready"; });
+  window.addEventListener("message", (ev) => {
+    const m = ev.data; if (!m || m.source !== "f13") return;
+    if (m.type === "hover") {
+      STATE.hovers++; STATE.lastHover = m.name;
+      if (m.tier >= 0) { if (!p.paused) { wasPlaying = true; p.pause(); } STATE.pausedOnHover = p.paused; log.textContent = "hover " + m.name + " → paused"; }
+      else { if (wasPlaying) { p.play(); wasPlaying = false; } STATE.resumed = !p.paused; log.textContent = "left → playing"; }
+    }
+    if (m.type === "rotate") { STATE.rotates++; STATE.yaw = m.yaw; log.textContent = "rotate " + m.yaw.toFixed(2) + " rad"; }
+  });
+  // (d) change an input: 24 layers total, GPU takes n, the rest is split 40/60 between RAM and SSD (each tier holds ≤ 12)
+  const gpu = document.getElementById("gpu");
+  gpu.addEventListener("change", () => {
+    const n = Number(gpu.value); document.getElementById("gv").textContent = n;
+    const rest = 24 - n, ssd = Math.min(12, Math.ceil(rest * 0.6)), ram = Math.min(12, rest - ssd);
+    STATE.ready = false;
+    p.setAttribute("src", `../f13/index.html?live=1&tier1_holds=${n}&tier2_holds=${ram}&tier3_holds=${ssd}`);
+  });
+</script>
+</body>
+</html>

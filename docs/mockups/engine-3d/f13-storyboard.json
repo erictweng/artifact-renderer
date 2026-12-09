@@ -1,0 +1,15 @@
+{
+  "format": "F13",
+  "why": "inference engine with no UI; the idea is where the model lives -> 3D diagram from data",
+  "card": {"name": "magnitudedev/magnitude", "tagline": "run bigger open models on your own Mac or PC",
+           "stars": "11.3k", "stars_today": "+1,026 today"},
+  "payload": {"label": "model layers", "count": 24},
+  "tiers": [
+    {"name": "GPU", "note": "fastest, smallest", "color": "#6f62f2", "holds": 4},
+    {"name": "RAM", "note": "in between", "color": "#2f9e6a", "holds": 8},
+    {"name": "SSD", "note": "slowest, biggest", "color": "#d08a4a", "holds": 12}
+  ],
+  "problem": "too big for the GPU",
+  "badge": "spread across GPU + RAM + SSD",
+  "caption": "illustrative split, not measured"
+}

@@ -1,0 +1,8 @@
+node_modules/
+out/
+.hyperframes/
+formats/*/composition/assets/scene.js
+docs/mockups/**/node_modules/
+docs/mockups/**/build/
+*.log
+docs/mockups/**/.work-*/

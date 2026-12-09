@@ -1,0 +1,9 @@
+{
+  "format": "F2",
+  "why": "CLI tool with no UI of its own -> F2 Terminal -> Result",
+  "card": {"name": "jackwener/OpenCLI", "tagline": "any website -> a CLI command", "stars": "32.6k", "stars_today": "+576 today"},
+  "command": "opencli hackernews top --limit 3",
+  "log": ["using your logged-in Chrome", "adapter: hackernews (1 of 170+)"],
+  "result": {"columns": ["#", "title", "points"], "rows": 3},
+  "badge": "website -> command"
+}

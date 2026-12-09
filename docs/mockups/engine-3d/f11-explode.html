@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>F11 Exploded view (3D)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 960px; height: 640px; overflow: hidden; background: #f6f6f3; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  #gl, #labs, svg { position: absolute; inset: 0; }
+  svg { width: 960px; height: 640px; overflow: visible; }
+  line { stroke: #6f62f2; stroke-width: 1.6; } circle { fill: #6f62f2; }
+  .lab { position: absolute; white-space: nowrap; background: #fff; border: 1px solid #e6e6e2; border-radius: 8px;
+    padding: 5px 10px; font-size: 14px; font-weight: 600; color: #2b2b2b; box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+  #head { position: absolute; left: 48px; top: 36px; }
+  #head h1 { font-size: 26px; font-weight: 700; color: #2b2b2b; } #head p { margin-top: 4px; font-size: 15px; color: #6b6b67; }
+  #mock { position: absolute; right: 18px; top: 16px; font: 600 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em;
+    color: #b0503c; border: 1px solid #e3b5aa; padding: 4px 6px; border-radius: 4px; }
+</style></head>
+<body>
+<div id="gl"></div><svg id="lines"></svg><div id="labs"></div>
+<div id="head"><h1>Raspberry Pi, taken apart</h1><p>simplified model · three.js · F11 Exploded view</p></div>
+<div id="mock">MOCKUP · 3D in 2a</div>
+<script src="build/explode.js"></script>
+</body></html>

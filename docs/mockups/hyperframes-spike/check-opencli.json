@@ -1,0 +1,417 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 7,
+    "samples": [
+      0.389,
+      1.167,
+      1.944,
+      2.722,
+      3.5,
+      4.278,
+      5.056,
+      5.833,
+      6.611
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.389,
+      1.944,
+      3.5,
+      5.056,
+      6.611
+    ],
+    "checked": 6,
+    "passed": 6
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"› using your logged-in Chrome\" (5 words) is on screen 1.83 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "› using your logged-in Chrome",
+        "selector": "div.ctr-slot > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/components/code-terminal-run.html",
+        "bbox": {
+          "x": 399.39,
+          "y": 462.94,
+          "width": 731.3100000000001,
+          "height": 56.00000000000006
+        },
+        "time": 3.172,
+        "words": 5,
+        "seconds": 1.828,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 2.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.125,
+            "opacity": 0.2,
+            "heightPx": 56
+          },
+          {
+            "time": 3.25,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 3.375,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 3.5,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 3.625,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.5,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.625,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.75,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.875,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"› adapter: hackernews (1 of 170+)\" (5 words) is on screen 1.53 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "› adapter: hackernews (1 of 170+)",
+        "selector": "div.ctr-slot > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/components/code-terminal-run.html",
+        "bbox": {
+          "x": 399.39,
+          "y": 530.19,
+          "width": 832.1899999999999,
+          "height": 56
+        },
+        "time": 3.469,
+        "words": 5,
+        "seconds": 1.531,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 3.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.5,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 3.625,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 3.75,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 3.875,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.5,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.625,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.75,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.875,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"✓ 3 rows → stdout\" (3 words) is on screen 1.23 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "✓ 3 rows → stdout",
+        "selector": "div.ctr-slot > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/components/code-terminal-run.html",
+        "bbox": {
+          "x": 399.39,
+          "y": 597.44,
+          "width": 428.80000000000007,
+          "height": 56
+        },
+        "time": 3.773,
+        "words": 3,
+        "seconds": 1.227,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 3.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.75,
+            "opacity": 0.48,
+            "heightPx": 56
+          },
+          {
+            "time": 3.875,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.125,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.25,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.5,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.625,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.75,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 4.875,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 56
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "15e8d5e5-9f1c-49bc-abe1-6a50a279ef60",
+    "revision": "9a35b13f-966f-41b7-81a9-00777f6848a8",
+    "report": "/Users/aibert/projects/tech-swipe/docs/mockups/hyperframes-spike/opencli/.hyperframes/artifacts/checks/15e8d5e5-9f1c-49bc-abe1-6a50a279ef60.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.25",
+    "updateAvailable": false
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 342 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/aibert/projects/tech-swipe/docs/mockups/hyperframes-spike/magnitude/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 5,
+    "samples": [
+      0.278,
+      0.833,
+      1.389,
+      1.944,
+      2.5,
+      3.056,
+      3.611,
+      4.167,
+      4.722
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "error",
+        "message": "Contrast is 2.92:1; WCAG AA requires 3:1.",
+        "text": "01",
+        "fg": "rgb(139,144,154)",
+        "bg": "rgb(244,244,245)",
+        "ratio": 2.92,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(136,141,151)",
+        "large": true,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1100,
+          "y": 341.5,
+          "width": 25.3125,
+          "height": 24
+        },
+        "time": 2.5,
+        "times": [
+          2.5,
+          3.611
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.92:1; WCAG AA requires 3:1.",
+        "text": "02",
+        "fg": "rgb(139,144,154)",
+        "bg": "rgb(244,244,245)",
+        "ratio": 2.92,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(136,141,151)",
+        "large": true,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1100,
+          "y": 475.5,
+          "width": 29.296875,
+          "height": 24
+        },
+        "time": 3.611,
+        "times": [
+          3.611
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.92:1; WCAG AA requires 3:1.",
+        "text": "03",
+        "fg": "rgb(139,144,154)",
+        "bg": "rgb(244,244,245)",
+        "ratio": 2.92,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(136,141,151)",
+        "large": true,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1100,
+          "y": 609.5,
+          "width": 29.609375,
+          "height": 24
+        },
+        "time": 3.611,
+        "times": [
+          3.611
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      0.278,
+      1.389,
+      2.5,
+      3.611,
+      4.722
+    ],
+    "checked": 21,
+    "passed": 17
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"01\" at 20 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "01",
+        "selector": "#es-labels > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1102,
+          "y": 337.5,
+          "width": 25.31,
+          "height": 24
+        },
+        "time": 1.125,
+        "times": [
+          1.125,
+          1.75,
+          2.5,
+          3.25
+        ],
+        "fontPx": 20,
+        "floorPx": 28,
+        "seconds": 3.125,
+        "elements": [
+          {
+            "selector": "#es-labels > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "01",
+            "fontPx": 20,
+            "time": 1.125,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#es-labels > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "02",
+            "fontPx": 20,
+            "time": 1.75,
+            "seconds": 2.5
+          },
+          {
+            "selector": "#es-labels > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "03",
+            "fontPx": 20,
+            "time": 2.5,
+            "seconds": 1.75
+          },
+          {
+            "selector": "#es-labels > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "04",
+            "fontPx": 20,
+            "time": 3.25,
+            "seconds": 1
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 40
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "841d577e-55a2-4c58-92a6-71121fed92a6",
+    "revision": "db96e442-0d81-4fc5-afe5-aaa63949358f",
+    "report": "/Users/aibert/projects/tech-swipe/docs/mockups/hyperframes-spike/magnitude/.hyperframes/artifacts/checks/841d577e-55a2-4c58-92a6-71121fed92a6.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.25",
+    "updateAvailable": false
+  }
+}
