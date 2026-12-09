@@ -10,7 +10,7 @@
 
 Not verified
 - **Eric has not approved the Pi's look or the part details** (the spec makes that his call for every object).
-- The part details are from my own knowledge of the Pi 4, not checked against the official spec sheet in this session.
+- Part facts were checked against the official Pi 4 spec page; part sizes and positions were not (they are estimates).
 - M3: no export has been run inside a real Claude artifact. M2: nothing has run on a real phone.
 
 Known gaps
