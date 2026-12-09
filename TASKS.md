@@ -11,16 +11,15 @@
 - [x] agent: Terminal → Result; Drawing with three skins; finished-frame loop; type floor enforced
 - [x] Eric: approve the looks, merge
 
-## M2 — live player + interactions (PR open)
-- [x] agent: `ar live` build, `<ar-artifact>` player, `ar serve`
-- [x] agent: scrub, hover/tap → pause + detail, rotate, input in place, one-at-a-time, fallbacks
-- [x] agent: browser tests with a real mouse and touch
+## M2 — live player + interactions (merged, PR #3)
+- [x] agent: `ar live`, `<ar-artifact>`, `ar serve`, four interactions, fallbacks, browser tests
 - [ ] Eric: try it on your phone over Tailscale (text size inside the artifacts, rotate vs scroll, video fallback)
-- [ ] Eric: merge the M2 PR
 
-## M3 — single-file export
-- [ ] agent: `ar export`
-- [ ] Eric: open the file inside a real Claude artifact and report what happens
+## M3 — single-file export (PR open)
+- [x] agent: `ar export` → one HTML file, nothing fetched
+- [x] agent: tests: offline from disk; sandboxed iframe under a strict CSP; reduced motion; no WebGL
+- [ ] Eric: publish one export as a real Claude artifact and report what happens (start with `magnitude.html`: it is the WebGL one)
+- [ ] Eric: merge the M3 PR
 
 ## M4 — object library + Breakdown (Raspberry Pi)
 ## M5 — documents, the `artifact-doc` skill, first portfolio page

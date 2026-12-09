@@ -23,9 +23,13 @@ export function getSlots() {
 export const HOLD = 0.7; // seconds the finished frame is shown before the build replays
 
 // ---- live pages ----
-// A page that embeds a format adds ?live=1. Renders never do, so nothing below can change a rendered frame.
-export const isLive = () => { try { return new URLSearchParams(location.search).get("live") === "1"; } catch (e) { return false; } };
-const tell = (m) => { try { window.parent.postMessage(Object.assign({ source: "ar-format" }, m), "*"); } catch (e) { /* no parent */ } };
+// A page that embeds a format adds ?live=1; a single-file export sets window.AR_LIVE. Renders do neither, so
+// nothing below can change a rendered frame.
+export const isLive = () => { try { return window.AR_LIVE === true || new URLSearchParams(location.search).get("live") === "1"; } catch (e) { return false; } };
+// who the player is: the embedding page, or this same window in a single-file export (where the format is not in
+// an iframe, and window.parent would be whatever site is showing the file)
+const peer = () => (window.AR_INLINE === true ? window : window.parent);
+const tell = (m) => { try { peer().postMessage(Object.assign({ source: "ar-format" }, m), "*"); } catch (e) { /* no player */ } };
 if (isLive()) window.addEventListener("error", (ev) => tell({ type: "error", message: String(ev.message || ev.error || "script error") }));
 // slots the storyboard marked illustrative (the live build writes the list onto <html>)
 export const isIllustrative = (slot) => (document.documentElement.dataset.arIllustrative || "").split(",").includes(slot);
@@ -93,7 +97,7 @@ function goLive(el, api, setT, timing, live) {
   el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
   el.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse" && !drag) setHover(null); });
   window.addEventListener("message", (ev) => {
-    if (ev.source !== window.parent) return;
+    if (ev.source !== peer()) return;
     const m = ev.data; if (!m || m.source !== "ar-player") return;
     if (m.type === "t") setT(Number(m.t) || 0);
     else if (m.type === "leave") setHover(null);

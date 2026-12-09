@@ -103,7 +103,8 @@ document          a text file: prose sections + fenced artifact blocks, each con
 - **Artifact:** loading (poster) → finished frame → playing → paused on hover (detail shown) → resumed. Error → poster + video.
 - **Document page:** title, prose sections, artifacts in between. Works on a phone-width screen. Keyboard: space
   plays or pauses the focused artifact **[agent]**.
-- **Export:** the same artifact in one HTML file, no network needed.
+- **Export:** the same artifact in one HTML file, no network needed. It carries a picture of the finished frame instead of
+  the video: with reduced motion it opens still and plays when asked; without WebGL a 3D export shows the picture **[agent]**.
 
 ## Edge cases & handling
 | Case | Expected behaviour |
@@ -131,7 +132,10 @@ document          a text file: prose sections + fenced artifact blocks, each con
   only to run a clock our formats do not need. The page sends the time to the format; both paths call the same `setT(t)`.
 - Run with telemetry, update checks and skill installs off. GSAP, three.js, rough.js and fonts are vendored.
 - three.js adds about 550 KB (minified, measured on F13) to any page that uses a 3D format.
-- Claude artifact sandbox: sources disagree on what it may load; not verified. The export inlines everything.
+- Claude artifacts: Claude Code can publish an `.html` file from disk as an artifact (docs: code.claude.com/docs/en/artifacts,
+  read 2026-12-09). Documented limits: 16 MiB, a strict CSP, inline script and style allowed, images and fonts as data
+  URIs. The export uses only those, has no iframe and no video, and is 125-676 KB. Whether WebGL runs there is not
+  documented and not verified until Eric publishes one.
 - GSAP's licence restricts tools that compete with Webflow. Re-check before selling.
 
 ## Non-functional requirements

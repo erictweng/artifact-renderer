@@ -21,6 +21,7 @@ export function variablesFor(format, values = null) {
 // `illustrative`: slot ids the storyboard marked as made up; a live page shows that in the hover detail.
 export function compositionHtml(format, values = null, { illustrative = [] } = {}) {
   let t = readFileSync(join(format.dir, "template.html"), "utf8");
+  if (!t.includes("<html lang=")) throw new Error(`${format.id}: template.html must start its tag as <html lang=...> on one line`);
   if (illustrative.length) t = t.replace("<html ", () => `<html data-ar-illustrative="${illustrative.filter((id) => /^\w+$/.test(id)).join(",")}" `);
   // the attribute is single-quoted in the template, so escape & and ' inside the JSON
   const json = JSON.stringify(variablesFor(format, values)).replace(/&/g, "&amp;").replace(/'/g, "&#39;");

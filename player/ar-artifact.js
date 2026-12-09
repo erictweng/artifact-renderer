@@ -1,4 +1,6 @@
 // <ar-artifact src="x/index.html?live=1" poster="x/clip.png" video="x/clip.mp4" [needs-webgl] [load-timeout="10000"]>
+// <ar-artifact inline poster="data:..."> ...the format's own markup... </ar-artifact>   (single-file export: no iframe,
+//   the format lives in this same document and is shown through a slot; one per page)
 // Plays one format live inside a page: owns the clock, the scrub bar, the hover detail and any input sliders.
 // The format runs in an iframe and is driven only by messages. If it cannot run (reduced motion, no WebGL, a load
 // failure) the poster is shown with a play button that plays the rendered video instead.
@@ -19,8 +21,8 @@
     :host { display: block; max-width: 960px; font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
     .stage { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 12px; background: #f6f6f3; }
     .stage img, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-    iframe { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; border: 0; transform-origin: 0 0; visibility: hidden; }
-    .live iframe { visibility: visible; } .live img { visibility: hidden; }
+    iframe, .fit { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; border: 0; transform-origin: 0 0; }
+    iframe { visibility: hidden; } .live iframe { visibility: visible; } .live img { visibility: hidden; }
     .big { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; border: 0; cursor: pointer;
       background: rgb(20 22 26 / .78); color: #fff; font-size: 28px; padding-left: 6px; }
     .bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
@@ -42,7 +44,9 @@
       const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
       this._img = el("img", { alt: "", src: this.getAttribute("poster") || "" });
       this._big = el("button", { className: "big", hidden: true, textContent: "▶" }); this._big.setAttribute("aria-label", "Play video");
-      this._stage = el("div", { className: "stage" }, [this._img, this._big]);
+      this._inline = this.hasAttribute("inline");
+      this._fit = this._inline ? el("div", { className: "fit" }, [el("slot")]) : null;
+      this._stage = el("div", { className: "stage" }, this._inline ? [this._img, this._fit, this._big] : [this._img, this._big]);
       this._pp = el("button", { className: "pp", textContent: "❚❚" }); this._pp.setAttribute("aria-label", "Pause");
       this._range = el("input", { type: "range", min: 0, max: 8, step: 0.01, value: 0 }); this._range.setAttribute("aria-label", "Scrub");
       this._bar = el("div", { className: "bar", hidden: true }, [this._pp, this._range]);
@@ -66,6 +70,11 @@
         { threshold: [0, 0.25, 0.5, 0.75, 1] });
       this._seen.observe(this._stage);
       all.add(this);
+      // inline: the format is already in the page and will announce itself; there is nothing to load
+      if (this._inline) {
+        if (this.hasAttribute("needs-webgl") && !hasWebgl()) this._fallback("no-webgl");
+        else this._timer = setTimeout(() => this._fallback("load-failed"), Number(this.getAttribute("load-timeout")) || 10000);
+      }
     }
     disconnectedCallback() {
       all.delete(this); if (active === this) active = null;
@@ -78,7 +87,7 @@
     get detailText() { return this._detail.textContent; }
 
     _load() {
-      if (this.mode !== "poster" || this._frame) return;
+      if (this.mode !== "poster" || this._frame || this._inline) return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return this._fallback("reduced-motion");
       if (this.hasAttribute("needs-webgl") && !hasWebgl()) return this._fallback("no-webgl");
       this._frame = Object.assign(document.createElement("iframe"), { title: "Animated diagram", src: this.getAttribute("src") });
@@ -89,6 +98,7 @@
       if (this.mode === "fallback") return;
       clearTimeout(this._timer); cancelAnimationFrame(this._raf);
       if (this._frame) { this._frame.remove(); this._frame = null; }
+      if (this._fit) this._fit.hidden = true;
       this.mode = "fallback"; this.fallbackReason = reason;
       this._stage.classList.remove("live"); this._bar.hidden = true; this._inputs.replaceChildren(); this._detail.textContent = "";
       this._big.hidden = !this.getAttribute("video");
@@ -98,18 +108,21 @@
       const v = this._video = Object.assign(document.createElement("video"), { src: this.getAttribute("video"), controls: true, loop: true, muted: true, playsInline: true });
       v.setAttribute("playsinline", ""); this._big.hidden = true; this._stage.append(v); v.play().catch(() => {});
     }
-    _scale() { if (this._frame) this._frame.style.transform = `scale(${this._stage.clientWidth / W})`; }
-    _post(m) { if (this._frame && this._frame.contentWindow) this._frame.contentWindow.postMessage(Object.assign({ source: "ar-player" }, m), "*"); }
+    _scale() { const box = this._frame || this._fit; if (box) box.style.transform = `scale(${this._stage.clientWidth / W})`; }
+    _peer() { return this._inline ? window : this._frame && this._frame.contentWindow; }
+    _post(m) { const w = this._peer(); if (w && this.mode !== "fallback") w.postMessage(Object.assign({ source: "ar-player" }, m), "*"); }
     _send() { this._post({ type: "t", t: this._t }); }
     _sync() { const p = this._userPaused; this._pp.textContent = p ? "▶" : "❚❚"; this._pp.setAttribute("aria-label", p ? "Play" : "Pause"); }
     _rest() { this._hover = false; this._userPaused = false; this._t = 0; this._range.value = 0; this._detail.textContent = ""; this._post({ type: "leave" }); this._send(); this._sync(); }
     _message(ev) {
-      if (!this._frame || ev.source !== this._frame.contentWindow) return;
+      const from = this._peer(); if (!from || ev.source !== from) return;
       const m = ev.data; if (!m || m.source !== "ar-format") return;
       if (m.type === "ready" && this.mode === "poster") {
         clearTimeout(this._timer);
         this._dur = Number(m.duration) || 8; this._hold = Number(m.hold) || 0; this._range.max = this._dur;
         this.mode = "live"; this._stage.classList.add("live"); this._bar.hidden = false;
+        // inline + reduced motion: the finished frame is already on screen, so just wait for the viewer to press play
+        if (this._inline && matchMedia("(prefers-reduced-motion: reduce)").matches) { this._userPaused = true; this._sync(); }
         this._setInputs(m.inputs || []); this._send(); chooseActive();
         this._last = performance.now(); this._raf = requestAnimationFrame((n) => this._tick(n));
       } else if (m.type === "hover") {
