@@ -20,7 +20,8 @@ const hits = [];  // hover areas, one per box, usable once the box has been draw
 let pen = null;
 // Text is measured to build its write-on reveal, so the skin's font has to be loaded before anything is laid out.
 const setup = async () => {
-  await document.fonts.load(`700 40px "${S.font}"`);
+  // if the font cannot load (a locked-down viewer), carry on with the fallback font rather than never drawing
+  await Promise.race([document.fonts.load(`700 40px "${S.font}"`).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("ink");
   const rc = rough.svg(svg);

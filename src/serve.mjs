@@ -6,7 +6,8 @@ import { join, resolve, extname, sep } from "node:path";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json",
   ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2", ".css": "text/css; charset=utf-8" };
 
-export function serve(dir, { port = 0, host = "127.0.0.1" } = {}) {
+// `headers(path)` may return extra response headers (the export tests use it to impose a strict CSP).
+export function serve(dir, { port = 0, host = "127.0.0.1", headers = null } = {}) {
   const root = resolve(dir);
   const server = createServer((req, res) => {
     let rel;
@@ -16,7 +17,7 @@ export function serve(dir, { port = 0, host = "127.0.0.1" } = {}) {
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
     if (!existsSync(file)) { res.writeHead(404); return res.end("not found"); }
     const size = statSync(file).size;
-    const head = { "content-type": TYPES[extname(file)] || "application/octet-stream", "accept-ranges": "bytes", "cache-control": "no-cache" };
+    const head = { "content-type": TYPES[extname(file)] || "application/octet-stream", "accept-ranges": "bytes", "cache-control": "no-cache", ...(headers ? headers(rel) : {}) };
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
     if (m && (m[1] || m[2])) {
       const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));

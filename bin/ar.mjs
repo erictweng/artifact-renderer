@@ -4,12 +4,16 @@
 //   ar validate <storyboard.json>       check a storyboard (exit 1 on errors)
 //   ar render <storyboard.json> [--out dir] [--require-source] [--no-check]
 //   ar live <storyboard.json...> [--out dir]   embeddable live versions + a test page
+//   ar export <storyboard.json> [--out f]  one self-contained HTML file (offline, Claude artifacts)
 //   ar serve <dir> [--port n]            preview a live build
 import { loadFormats } from "../src/formats.mjs";
 import { validate } from "../src/validate.mjs";
 import { render, nameFor, readStoryboard } from "../src/render.mjs";
 import { buildLive } from "../src/live.mjs";
 import { serve } from "../src/serve.mjs";
+import { exportHtml } from "../src/export.mjs";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (f) => rest.includes(f);
@@ -47,10 +51,21 @@ if (cmd === "formats") {
     const r = await buildLive(files, opt("--out", "out/live"), { title: opt("--title", "Artifacts") });
     console.log(`✓ ${r.out}/index.html  (${r.items.join(", ")})\n  preview: ar serve ${opt("--out", "out/live")}`);
   } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
+} else if (cmd === "export" && file) {
+  const name = nameFor(file), out = resolve(opt("--out", `out/export/${name}.html`));
+  const r = await exportHtml(readStoryboard(file), { name });
+  if (!r.ok) {
+    console.error(`✗ failed at: ${r.stage}`);
+    if (r.errors) printErrors(r.errors);
+    if (r.report && r.report.check) r.report.check.errors.forEach((e) => console.error(`  ✗ ${e.area}/${e.code}: ${e.message.slice(0, 200)}`));
+    process.exit(1);
+  }
+  mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, r.html);
+  console.log(`✓ ${out}\n  one file, ${(r.bytes / 1024).toFixed(0)} KB, nothing loaded from the network`);
 } else if (cmd === "serve" && file) {
   const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
   console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar serve <dir> [--port n]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

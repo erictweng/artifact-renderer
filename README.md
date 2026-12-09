@@ -10,7 +10,8 @@ node bin/ar.mjs validate examples/magnitude.storyboard.json  # check a storyboar
 node bin/ar.mjs render examples/magnitude.storyboard.json    # -> out/magnitude.mp4 + .png + .json
 node bin/ar.mjs live examples/*.storyboard.json --out out/live  # embeddable live versions + a test page
 node bin/ar.mjs serve out/live                               # preview at http://127.0.0.1:4591
-npm test                                                     # 45 tests, ~100 s (renders, then drives a browser)
+node bin/ar.mjs export examples/magnitude.storyboard.json    # one self-contained HTML file (offline, Claude artifacts)
+npm test                                                     # 54 tests, ~100 s (renders, then drives a browser)
 npm run test:fast                                            # validator + blank-ending only, < 1 s
 ```
 
