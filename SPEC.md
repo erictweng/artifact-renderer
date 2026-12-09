@@ -62,8 +62,10 @@ A format is a HyperFrames composition we own: fixed timing, typed slots, drawn a
 
 Rules for every format
 - Loop ≤ 8 s; opens on its finished frame for ~0.7 s and ends on it. The poster is that frame.
-- Text ≥ 2.6% of canvas height (about 17 px on the 960×640 authoring canvas, 25 px at the 1440×960 render).
-- Authored 960×640, rendered 1.5× at 30 fps **[agent]**.
+- Text ≥ 2.6% of canvas height: 25 px on the 1440×960 canvas. The build fails below it.
+- Authored and rendered at 1440×960 (3:2), 30 fps **[agent]**. (Changed in M1 from "960×640 scaled 1.5×": the
+  checker measures CSS sizes and ignored the scaling, so it could not enforce the floor.)
+- Fonts are vendored with the format (open-licence), never system fonts, except the plain UI sans-serif.
 - Third-party text is set as plain text, never as HTML.
 - Interaction state is layered on top of the frame for time t and is off during renders, so a render never changes.
 
@@ -87,7 +89,7 @@ First object: **Raspberry Pi** (Eric, 34a). Every breakdown shows a "simplified 
 
 ## Data model
 ```
-storyboard.json   { "format", "slots": { "<id>": {"value", "source"?} | {"value", "illustrative": true} }, "inputs"?: {...}, "skin"? }
+storyboard.json   { "format", "slots": { "<id>": {"value", "source"?} | {"value", "illustrative": true} }, "inputs"?: {...} }   (a skin is an enum slot)
 format manifest   { "id", "duration", "slots": [{id, type, maxLength?, required}], "inputs": [{id, min, max, step, default}], "interactions": [...] }
 object            { "id", "parts": [{id, label, shape, position, explode}] , "caption": "simplified model" }
 document          a text file: prose sections + fenced artifact blocks, each containing a storyboard

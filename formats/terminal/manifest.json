@@ -1,0 +1,108 @@
+{
+  "id": "terminal",
+  "name": "Terminal \u2192 Result",
+  "duration": 8,
+  "posterTime": 0.3,
+  "canvas": {
+    "width": 1440,
+    "height": 960,
+    "fps": 30
+  },
+  "summary": "A command types out, a short log streams, result rows land, then the payoff badge.",
+  "slots": [
+    {
+      "id": "name",
+      "type": "string",
+      "label": "Title",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "tagline",
+      "type": "string",
+      "label": "Tagline",
+      "required": true,
+      "maxLength": 60
+    },
+    {
+      "id": "stat",
+      "type": "string",
+      "label": "Stat chip",
+      "required": false,
+      "maxLength": 10
+    },
+    {
+      "id": "stat_detail",
+      "type": "string",
+      "label": "Stat chip detail",
+      "required": false,
+      "maxLength": 16
+    },
+    {
+      "id": "command",
+      "type": "string",
+      "label": "Command",
+      "required": true,
+      "maxLength": 44
+    },
+    {
+      "id": "log1",
+      "type": "string",
+      "label": "Log line 1",
+      "required": true,
+      "maxLength": 48
+    },
+    {
+      "id": "log2",
+      "type": "string",
+      "label": "Log line 2",
+      "required": false,
+      "maxLength": 48
+    },
+    {
+      "id": "result1",
+      "type": "string",
+      "label": "Result row 1",
+      "required": true,
+      "maxLength": 44
+    },
+    {
+      "id": "result2",
+      "type": "string",
+      "label": "Result row 2",
+      "required": false,
+      "maxLength": 44
+    },
+    {
+      "id": "result3",
+      "type": "string",
+      "label": "Result row 3",
+      "required": false,
+      "maxLength": 44
+    },
+    {
+      "id": "badge",
+      "type": "string",
+      "label": "Payoff badge",
+      "required": true,
+      "maxLength": 30
+    },
+    {
+      "id": "caption",
+      "type": "string",
+      "label": "Caption",
+      "required": false,
+      "maxLength": 40
+    }
+  ],
+  "illustrativeCaptionSlot": "caption",
+  "inputs": [],
+  "interactions": [
+    "scrub",
+    "hover"
+  ],
+  "lintAllow": [
+    "nested_structure_needs_subcomposition"
+  ],
+  "lintAllowWhy": "The stage is one element by design (one draw function), so it is not split into sub-compositions."
+}

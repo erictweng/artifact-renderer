@@ -4,16 +4,24 @@
   "private": true,
   "type": "module",
   "description": "Tested animation formats that render to video and play live, plus documents built from them.",
-  "bin": { "ar": "bin/ar.mjs" },
-  "engines": { "node": ">=22.19" },
+  "bin": {
+    "ar": "bin/ar.mjs"
+  },
+  "engines": {
+    "node": ">=22.19"
+  },
   "scripts": {
     "build": "node src/build.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "test:fast": "node --test test/validate.test.mjs test/blank.test.mjs"
   },
   "dependencies": {
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/patrick-hand": "5.3.1",
+    "@fontsource/permanent-marker": "5.3.1",
     "esbuild": "0.25.12",
     "hyperframes": "0.10.25",
+    "roughjs": "4.6.6",
     "three": "0.187.0"
   }
 }
