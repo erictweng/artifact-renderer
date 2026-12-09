@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// ar: the artifact-renderer command.
+//   ar formats                          list formats and their slots
+//   ar validate <storyboard.json>       check a storyboard (exit 1 on errors)
+//   ar render <storyboard.json> [--out dir] [--require-source] [--no-check]
+import { loadFormats } from "../src/formats.mjs";
+import { validate } from "../src/validate.mjs";
+import { render, nameFor, readStoryboard } from "../src/render.mjs";
+
+const [cmd, ...rest] = process.argv.slice(2);
+const flag = (f) => rest.includes(f);
+const opt = (f, d) => (rest.includes(f) ? rest[rest.indexOf(f) + 1] : d);
+const file = rest.find((a) => !a.startsWith("--") && rest[rest.indexOf(a) - 1] !== "--out");
+
+const printErrors = (errors) => errors.forEach((e) => console.error(`  ✗ ${e.code}${e.slot ? ` [${e.slot}]` : ""}: ${e.message}`));
+
+if (cmd === "formats") {
+  for (const f of Object.values(loadFormats())) {
+    console.log(`${f.id}  (${f.name}, ${f.duration} s)  ${f.summary}`);
+    for (const s of f.slots) console.log(`    ${s.required ? "*" : " "} ${s.id.padEnd(16)} ${s.type}${s.maxLength ? ` ≤${s.maxLength}` : ""}${s.min !== undefined ? ` ${s.min}–${s.max}` : ""}  ${s.label}`);
+  }
+} else if (cmd === "validate" && file) {
+  const r = validate(readStoryboard(file), loadFormats(), { requireSource: flag("--require-source") });
+  if (r.ok) console.log(`✓ ${file}: valid (${Object.keys(r.values).length} slots)`);
+  else { console.error(`✗ ${file}: ${r.errors.length} problem(s)`); printErrors(r.errors); process.exit(1); }
+} else if (cmd === "render" && file) {
+  const r = await render(readStoryboard(file), opt("--out", "out"), { name: nameFor(file), requireSource: flag("--require-source"), check: !flag("--no-check") });
+  if (r.ok) {
+    console.log(`✓ ${r.mp4}\n  ${r.poster}\n  ${r.seconds} s · ${r.width}×${r.height} · ${r.frames} frames · ${(r.bytes / 1e6).toFixed(1)} MB · rendered in ${r.renderSeconds} s`);
+    if (r.check) console.log(`  check: 0 errors, ${r.check.warnings.length} warning(s), ${r.check.allowed.length} allowlisted`);
+    (r.check ? r.check.warnings : []).forEach((w) => console.log(`    ⚠ ${w.code}: ${w.message.slice(0, 140)}`));
+  } else {
+    console.error(`✗ failed at: ${r.stage}`);
+    if (r.validation && r.validation.length) printErrors(r.validation);
+    if (r.check && !r.check.ok) r.check.errors.forEach((e) => console.error(`  ✗ ${e.area}/${e.code}${e.text ? ` "${e.text}"` : ""}: ${e.message.slice(0, 200)}`));
+    if (r.ending && r.ending.blank) console.error(`  ✗ blank ending: a tail frame is a flat colour (spread ${r.ending.minSpread})`);
+    if (r.error) console.error("  " + r.error);
+    process.exit(1);
+  }
+} else {
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check]");
+  process.exit(cmd ? 1 : 0);
+}

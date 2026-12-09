@@ -1,0 +1,19 @@
+{
+  "name": "artifact-renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tested animation formats that render to video and play live, plus documents built from them.",
+  "bin": { "ar": "bin/ar.mjs" },
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:fast": "node --test test/validate.test.mjs test/blank.test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "hyperframes": "0.10.25",
+    "three": "0.187.0"
+  }
+}

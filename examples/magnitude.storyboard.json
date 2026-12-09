@@ -1,0 +1,72 @@
+{
+  "format": "diagram3d",
+  "slots": {
+    "name": {
+      "value": "magnitudedev/magnitude",
+      "source": "card.name"
+    },
+    "tagline": {
+      "value": "run bigger open models on your own Mac or PC",
+      "source": "card.blurb"
+    },
+    "stars": {
+      "value": "11.3k",
+      "source": "card.stats.stars"
+    },
+    "stars_today": {
+      "value": "+1,026 today",
+      "source": "card.stats.stars_today"
+    },
+    "payload_label": {
+      "value": "model layers"
+    },
+    "problem": {
+      "value": "too big for the GPU"
+    },
+    "badge": {
+      "value": "spread across GPU + RAM + SSD"
+    },
+    "caption": {
+      "value": "illustrative split, not measured"
+    },
+    "tier1_name": {
+      "value": "GPU"
+    },
+    "tier1_note": {
+      "value": "fastest, smallest"
+    },
+    "tier1_color": {
+      "value": "#6f62f2"
+    },
+    "tier1_holds": {
+      "value": 4,
+      "illustrative": true
+    },
+    "tier2_name": {
+      "value": "RAM"
+    },
+    "tier2_note": {
+      "value": "in between"
+    },
+    "tier2_color": {
+      "value": "#2f9e6a"
+    },
+    "tier2_holds": {
+      "value": 8,
+      "illustrative": true
+    },
+    "tier3_name": {
+      "value": "SSD"
+    },
+    "tier3_note": {
+      "value": "slowest, biggest"
+    },
+    "tier3_color": {
+      "value": "#d08a4a"
+    },
+    "tier3_holds": {
+      "value": 12,
+      "illustrative": true
+    }
+  }
+}
