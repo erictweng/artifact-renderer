@@ -120,7 +120,7 @@ test("every shipped format obeys the 8 s cap and declares its interactions", () 
 test("every example storyboard is valid", () => {
   const dir = join(ROOT, "examples");
   const files = readdirSync(dir).filter((f) => f.endsWith(".storyboard.json"));
-  assert.ok(files.length >= 5);
+  assert.ok(files.length >= 6);
   for (const f of files) {
     const r = validate(JSON.parse(readFileSync(join(dir, f), "utf8")), formats);
     assert.equal(r.ok, true, `${f}: ${JSON.stringify(r.errors)}`);

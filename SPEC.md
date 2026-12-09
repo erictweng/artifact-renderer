@@ -91,7 +91,7 @@ First object: **Raspberry Pi** (Eric, 34a). Every breakdown shows a "simplified 
 ```
 storyboard.json   { "format", "slots": { "<id>": {"value", "source"?} | {"value", "illustrative": true} }, "inputs"?: {...} }   (a skin is an enum slot)
 format manifest   { "id", "duration", "slots": [{id, type, maxLength?, required}], "inputs": [{id, min, max, step, default}], "interactions": [...] }
-object            { "id", "parts": [{id, label, shape, position, explode}] , "caption": "simplified model" }
+object            { "id", "name", "caption" (must say "simplified"), "parts": [{id, label, detail, at, explode, shapes: [{box | cylinder, color, at?, repeat?}]}] }   (objects/<id>.json, at most 10 parts)
 document          a text file: prose sections + fenced artifact blocks, each containing a storyboard
 ```
 - Template defaults are blank; every required slot must be filled.

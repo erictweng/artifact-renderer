@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-composition-variables='__VARIABLES__'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, height=960" />
+<title>Breakdown</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 960px; overflow: hidden; background: #f6f6f3; }
+  #root { position: relative; width: 1440px; height: 960px; }
+  #stage { position: absolute; inset: 0; background: #f6f6f3; color: #2b2b2b;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  #gl, #labs, #lines { position: absolute; inset: 0; }
+  #lines { width: 1440px; height: 960px; overflow: visible; }
+  #lines line { stroke: #8d8d86; stroke-width: 2; } #lines circle { fill: #5e5e5a; }
+  #lines .hl { stroke: #5b4ee0; stroke-width: 3; } #lines circle.hl { fill: #5b4ee0; stroke: none; }
+  #head { position: absolute; left: 72px; top: 54px; }
+  #head h1 { font-size: 39px; font-weight: 700; } #head p { margin-top: 6px; font-size: 26px; color: #5e5e5a; }
+  .lab { position: absolute; white-space: nowrap; font-size: 27px; font-weight: 650; }
+  .lab.hl { color: #4a3ecb; }
+  #cap { position: absolute; left: 72px; bottom: 46px; font-size: 25px; color: #63635c; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="1440" data-height="960" data-fps="30" data-no-timeline>
+  <div id="stage" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0" data-no-timeline>
+    <div id="gl"></div><svg id="lines" viewBox="0 0 1440 960"></svg><div id="labs"></div>
+    <div id="head"><h1 id="name"></h1><p id="tag"></p></div>
+    <div id="cap"></div>
+  </div>
+</div>
+<script src="assets/scene.js"></script>
+</body>
+</html>
