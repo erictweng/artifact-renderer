@@ -1,11 +1,12 @@
 // F13 3D diagram from data — every shape comes from storyboard slots (tiers, payload count); no model assets.
 // Deterministic: window.setT(t) poses the scene and renders one frame.
 import * as THREE from "three";
-import { mount } from "../../_lib/stage.js";
+import { mount, getSlots, isLive } from "../../_lib/stage.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-const SB = window.SB;
+const LIVE = isLive();
+const v = getSlots();
 const W = 1440, H = 960;
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -22,7 +23,8 @@ const readable = (hex) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2}
 
 // ---- scene ----
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(W, H); renderer.setClearColor(0xf6f6f3);
+// renders use the capture's pixel ratio untouched; a live page caps it so a 3x phone does not draw 4320 px wide
+renderer.setPixelRatio(!LIVE ? window.devicePixelRatio : matchMedia("(pointer: coarse)").matches ? 1 : Math.min(window.devicePixelRatio, 1.5)); renderer.setSize(W, H); renderer.setClearColor(0xf6f6f3);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $("gl").append(renderer.domElement);
 const scene = new THREE.Scene();
@@ -36,58 +38,78 @@ floor.rotation.x = -Math.PI / 2; floor.position.y = -4; floor.receiveShadow = tr
 const VIEW = 165;
 const camera = new THREE.OrthographicCamera(-VIEW * W / H / 2, VIEW * W / H / 2, VIEW / 2, -VIEW / 2, -1000, 1000);
 
-// ---- layout from slots: tiers stack bottom-up, biggest at the bottom; slab size follows `holds` ----
-const PW = 12, PD = 8, GAP = 3, PH = 1.6;
-const tiers = [...SB.tiers].reverse();                     // storyboard lists top (GPU) first
-let y = 0;
-const T3 = tiers.map((tr) => {
-  const cols = tr.holds <= 4 ? 2 : 4, rows = Math.ceil(tr.holds / cols);
-  const w = cols * PW + (cols + 1) * GAP + 6, d = rows * PD + (rows + 1) * GAP + 6;
-  const slab = new THREE.Mesh(new RoundedBoxGeometry(w, 6, d, 3, 1.6),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }));
-  slab.position.set(0, y + 3, 0); slab.castShadow = slab.receiveShadow = true; scene.add(slab);
-  const edge = new THREE.Mesh(new RoundedBoxGeometry(w + 0.6, 1.4, d + 0.6, 3, 0.6),
-    new THREE.MeshStandardMaterial({ color: tr.color, roughness: 0.4 }));
-  edge.position.set(0, y + 0.7, 0); scene.add(edge);
-  const slots = [];
-  for (let i = 0; i < tr.holds; i++) {
-    const c = i % cols, r = Math.floor(i / cols);
-    slots.push(new THREE.Vector3(-w / 2 + 3 + GAP + PW / 2 + c * (PW + GAP), y + 6 + PH / 2, -d / 2 + 3 + GAP + PD / 2 + r * (PD + GAP)));
-  }
-  const out = { tr, slab, edge, slots, w, d, top: y + 6 };
-  y += 34;
-  return out;
-}).reverse();                                              // back to GPU-first order
+// ---- slots -> tiers ----
+const tierOf = (i, holds) => ({ name: v[`tier${i}_name`], note: v[`tier${i}_note`], color: v[`tier${i}_color`], holds });
+const slotHolds = [1, 2, 3].map((i) => Math.max(1, Math.min(12, Math.round(Number(v[`tier${i}_holds`]) || 1))));
+const TOTAL = slotHolds.reduce((a, b) => a + b, 0);       // the payload never changes size; an input only moves it between tiers
+const toScreen = (p3) => { const p = p3.clone().project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
 
-// plates: the model, one per layer. Assigned to tiers in storyboard order (GPU first).
-const dest = []; T3.forEach((t) => t.slots.forEach((s) => dest.push({ tier: t, pos: s })));
-const N = Math.min(SB.payload.count, dest.length);
-const gpu = T3[0];
-const plateGeo = new RoundedBoxGeometry(PW, PH, PD, 2, 0.6);
-const plates = [...Array(N)].map((_, i) => {
-  const m = new THREE.MeshStandardMaterial({ color: 0xe9e9ef, roughness: 0.35, metalness: 0.05, emissive: 0x000000 });
-  const p = new THREE.Mesh(plateGeo, m); p.castShadow = true; scene.add(p);
-  // start: one tall column balanced on the GPU slab (doesn't fit)
-  const start = new THREE.Vector3(0, gpu.top + PH / 2 + i * (PH + 0.15), 0);
-  return { mesh: p, start, end: dest[i].pos, tier: dest[i].tier, col: new THREE.Color(dest[i].tier.tr.color) };
-});
-const glow = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-const halo = new THREE.Mesh(new THREE.SphereGeometry(6.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0x6f62f2, transparent: true, opacity: 0.45, depthWrite: false }));
-scene.add(glow, halo);
+// Everything that depends on the tier sizes is built here, so an input change can rebuild it in place.
+function build(holds) {
+  const tierData = [1, 2, 3].map((i, k) => tierOf(i, holds[k]));
+  // ---- layout from slots: tiers stack bottom-up, biggest at the bottom; slab size follows `holds` ----
+  const PW = 12, PD = 8, GAP = 3, PH = 1.6;
+  const tiers = [...tierData].reverse();                     // storyboard lists top (GPU) first
+  let y = 0;
+    const group = new THREE.Group(); scene.add(group);
+  const T3 = tiers.map((tr) => {
+    const cols = tr.holds <= 4 ? 2 : 4, rows = Math.ceil(tr.holds / cols);
+    const w = cols * PW + (cols + 1) * GAP + 6, d = rows * PD + (rows + 1) * GAP + 6;
+    const slab = new THREE.Mesh(new RoundedBoxGeometry(w, 6, d, 3, 1.6),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }));
+    slab.position.set(0, y + 3, 0); slab.castShadow = slab.receiveShadow = true; group.add(slab);
+    const edge = new THREE.Mesh(new RoundedBoxGeometry(w + 0.6, 1.4, d + 0.6, 3, 0.6),
+      new THREE.MeshStandardMaterial({ color: tr.color, roughness: 0.4 }));
+    edge.position.set(0, y + 0.7, 0); group.add(edge);
+    const slots = [];
+    for (let i = 0; i < tr.holds; i++) {
+      const c = i % cols, r = Math.floor(i / cols);
+      slots.push(new THREE.Vector3(-w / 2 + 3 + GAP + PW / 2 + c * (PW + GAP), y + 6 + PH / 2, -d / 2 + 3 + GAP + PD / 2 + r * (PD + GAP)));
+    }
+    const out = { tr, slab, edge, slots, w, d, top: y + 6 };
+    y += 34;
+    return out;
+  }).reverse();                                              // back to GPU-first order
 
-// ---- HTML overlay: tier labels + problem chip, positioned by projecting 3D anchors ----
-const toScreen = (v) => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
-const labs = T3.map((t) => { const el = document.createElement("div"); el.className = "tier";
-  const b = document.createElement("b"); b.textContent = t.tr.name; b.style.color = readable(t.tr.color);
-  const s = document.createElement("span"); s.textContent = t.tr.note; el.append(b, s); $("labs").append(el); return el; });
-$("name").textContent = SB.card.name; $("tag").textContent = SB.card.tagline;
-$("st").textContent = SB.card.stars; $("std").textContent = SB.card.stars_today;
-$("problem").textContent = SB.problem; $("badge").textContent = SB.badge; $("cap").textContent = SB.caption;
-$("count").textContent = `${N} ${SB.payload.label}`;
+  // plates: the model, one per layer. Assigned to tiers in storyboard order (GPU first).
+  const dest = []; T3.forEach((t) => t.slots.forEach((s) => dest.push({ tier: t, pos: s })));
+  const N = dest.length;
+  const gpu = T3[0];
+  const plateGeo = new RoundedBoxGeometry(PW, PH, PD, 2, 0.6);
+  const plates = [...Array(N)].map((_, i) => {
+    const m = new THREE.MeshStandardMaterial({ color: 0xe9e9ef, roughness: 0.35, metalness: 0.05, emissive: 0x000000 });
+    const p = new THREE.Mesh(plateGeo, m); p.castShadow = true; group.add(p);
+    // start: one tall column balanced on the GPU slab (doesn't fit)
+    const start = new THREE.Vector3(0, gpu.top + PH / 2 + i * (PH + 0.15), 0);
+    return { mesh: p, start, end: dest[i].pos, tier: dest[i].tier, col: new THREE.Color(dest[i].tier.tr.color) };
+  });
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(6.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0x6f62f2, transparent: true, opacity: 0.45, depthWrite: false }));
+  group.add(glow, halo);
+
+  // ---- HTML overlay: tier labels + problem chip, positioned by projecting 3D anchors ----
+  const labs = T3.map((t) => { const el = document.createElement("div"); el.className = "tier";
+    const b = document.createElement("b"); b.textContent = t.tr.name; b.style.color = readable(t.tr.color);
+    const s = document.createElement("span"); s.textContent = t.tr.note; el.append(b, s); $("labs").append(el); return el; });
+  return { holds, group, T3, plates, N, gpu, glow, halo, labs };
+}
+function dispose(S) {
+  scene.remove(S.group);
+  S.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  $("labs").replaceChildren();
+}
+let S = build(slotHolds);
+
+$("name").textContent = v.name || ""; $("tag").textContent = v.tagline || "";
+$("st").textContent = v.stars || ""; $("std").textContent = v.stars_today || "";
+if (!v.stars) $("stars").style.display = "none";
+$("problem").textContent = v.problem || ""; $("badge").textContent = v.badge || ""; $("cap").textContent = v.caption || "";
+$("count").textContent = `${TOTAL} ${v.payload_label || ""}`;
 
 let yaw = 0, hover = -1, stage = null;
 const BUILD_END = 8.5;                    // the build is authored on an 8.5 s clock; mount() fits it into the loop
 const drawBuild = (t) => {
+  const { T3, plates, N, gpu, glow, halo, labs } = S;
   // camera: slow quarter-orbit, slight zoom-out
   const a = THREE.MathUtils.degToRad(34 + 16 * inOut(prog(t, 0, 7.6))) + yaw;
   camera.position.set(Math.sin(a) * 300, 210, Math.cos(a) * 300);
@@ -141,32 +163,30 @@ const drawBuild = (t) => {
   if (hover >= 0) plates.forEach((p) => { if (p.tier === T3[hover]) p.mesh.material.emissive.copy(p.col).multiplyScalar(0.5); });
   renderer.render(scene, camera);
 };
-// ---- live interaction (only when the page asks for it; renders never set this flag) ----
-if (window.F13_INTERACTIVE) {
-  const cv = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  const tell = (m) => { try { window.parent.postMessage(Object.assign({ source: "f13" }, m), "*"); } catch (e) {} };
-  const host = document.getElementById("f13");   // overlays sit above the canvas, so listen on the stage
-  const detail = document.createElement("div"); detail.id = "detail"; host.append(detail);
-  const pick = (ev) => { const r = cv.getBoundingClientRect();
+// ---- live interaction (mount() only wires this up on a live page) ----
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const inputRange = () => [Math.max(1, TOTAL - 24), Math.min(12, TOTAL - 2)];   // the other two tiers hold 1 to 12 each
+const live = {
+  pick: (ev) => { const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -(((ev.clientY - r.top) / r.height) * 2 - 1));
     ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(T3.map((x) => x.slab).concat(plates.map((p) => p.mesh)))[0];
-    if (!hit) return -1;
-    const s = T3.findIndex((x) => x.slab === hit.object); if (s >= 0) return s;
-    return T3.indexOf(plates.find((p) => p.mesh === hit.object).tier); };
-  let drag = null;
-  host.style.touchAction = "none";
-  host.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, yaw }; host.setPointerCapture(ev.pointerId); });
-  host.addEventListener("pointerup", () => { drag = null; });
-  host.addEventListener("pointermove", (ev) => {
-    if (drag) { yaw = drag.yaw + (ev.clientX - drag.x) * 0.008; tell({ type: "rotate", yaw }); stage.redraw(); return; }
-    const h = pick(ev);
-    if (h !== hover) { hover = h;
-      if (h >= 0) { const tr = T3[h].tr; detail.textContent = `${tr.name}: holds ${tr.holds} of ${N} ${SB.payload.label} (${tr.note})`;
-        detail.style.borderColor = tr.color; }
-      detail.style.opacity = h >= 0 ? 1 : 0;
-      tell({ type: "hover", tier: h, name: h >= 0 ? T3[h].tr.name : null }); stage.redraw(); }
-  });
-  host.addEventListener("pointerleave", () => { if (hover !== -1) { hover = -1; detail.style.opacity = 0; tell({ type: "hover", tier: -1 }); stage.redraw(); } });
-}
-stage = mount({ el: document.getElementById("f13"), duration: 8, buildEnd: BUILD_END, draw: drawBuild });
+    const hit = ray.intersectObjects(S.T3.map((x) => x.slab).concat(S.plates.map((p) => p.mesh)))[0];
+    if (!hit) return null;
+    const s = S.T3.findIndex((x) => x.slab === hit.object);
+    return "tier" + (s >= 0 ? s : S.T3.indexOf(S.plates.find((p) => p.mesh === hit.object).tier)); },
+  detail: (id) => { const tr = S.T3[Number(id.slice(4))].tr;
+    return { title: tr.name, text: `holds ${tr.holds} of ${TOTAL} ${v.payload_label || ""} · ${tr.note}`, color: readable(tr.color) }; },
+  highlight: (id) => { hover = id == null ? -1 : Number(id.slice(4)); },
+  rotate: (dx) => { yaw += dx * 0.006; return yaw; },
+  inputs: () => { const [min, max] = inputRange();
+    return min < max ? [{ id: "tier1_holds", label: `${v.tier1_name} holds`, unit: `of ${TOTAL} ${v.payload_label || ""}`, min, max, step: 1, value: S.holds[0] }] : []; },
+  // the top tier takes n; the rest is shared between the other two in the storyboard's proportion
+  setInputs: (values) => { const [min, max] = inputRange();
+    const n = Math.max(min, Math.min(max, Math.round(Number(values.tier1_holds)) || S.holds[0]));
+    const rest = TOTAL - n;
+    let c = Math.round(rest * slotHolds[2] / (slotHolds[1] + slotHolds[2]));
+    c = Math.max(1, Math.max(rest - 12, Math.min(12, Math.min(rest - 1, c))));
+    dispose(S); S = build([n, rest - c, c]);
+    return live.inputs(); },
+};
+stage = mount({ el: document.getElementById("f13"), duration: 8, buildEnd: BUILD_END, draw: drawBuild, live });

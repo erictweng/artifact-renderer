@@ -18,8 +18,10 @@ export function variablesFor(format, values = null) {
   });
 }
 
-export function compositionHtml(format, values = null) {
-  const t = readFileSync(join(format.dir, "template.html"), "utf8");
+// `illustrative`: slot ids the storyboard marked as made up; a live page shows that in the hover detail.
+export function compositionHtml(format, values = null, { illustrative = [] } = {}) {
+  let t = readFileSync(join(format.dir, "template.html"), "utf8");
+  if (illustrative.length) t = t.replace("<html ", () => `<html data-ar-illustrative="${illustrative.filter((id) => /^\w+$/.test(id)).join(",")}" `);
   // the attribute is single-quoted in the template, so escape & and ' inside the JSON
   const json = JSON.stringify(variablesFor(format, values)).replace(/&/g, "&amp;").replace(/'/g, "&#39;");
   return t.replace("__VARIABLES__", () => json).replaceAll("__DURATION__", String(format.duration));

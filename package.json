@@ -23,5 +23,8 @@
     "hyperframes": "0.10.25",
     "roughjs": "4.6.6",
     "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
   }
 }

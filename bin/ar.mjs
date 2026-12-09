@@ -3,14 +3,18 @@
 //   ar formats                          list formats and their slots
 //   ar validate <storyboard.json>       check a storyboard (exit 1 on errors)
 //   ar render <storyboard.json> [--out dir] [--require-source] [--no-check]
+//   ar live <storyboard.json...> [--out dir]   embeddable live versions + a test page
+//   ar serve <dir> [--port n]            preview a live build
 import { loadFormats } from "../src/formats.mjs";
 import { validate } from "../src/validate.mjs";
 import { render, nameFor, readStoryboard } from "../src/render.mjs";
+import { buildLive } from "../src/live.mjs";
+import { serve } from "../src/serve.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (f) => rest.includes(f);
 const opt = (f, d) => (rest.includes(f) ? rest[rest.indexOf(f) + 1] : d);
-const file = rest.find((a) => !a.startsWith("--") && rest[rest.indexOf(a) - 1] !== "--out");
+const file = rest.find((a, i) => !a.startsWith("--") && !["--out", "--title", "--port", "--host"].includes(rest[i - 1]));
 
 const printErrors = (errors) => errors.forEach((e) => console.error(`  ✗ ${e.code}${e.slot ? ` [${e.slot}]` : ""}: ${e.message}`));
 
@@ -37,7 +41,16 @@ if (cmd === "formats") {
     if (r.error) console.error("  " + r.error);
     process.exit(1);
   }
+} else if (cmd === "live" && file) {
+  const files = rest.filter((a, i) => !a.startsWith("--") && !["--out", "--title"].includes(rest[i - 1]));
+  try {
+    const r = await buildLive(files, opt("--out", "out/live"), { title: opt("--title", "Artifacts") });
+    console.log(`✓ ${r.out}/index.html  (${r.items.join(", ")})\n  preview: ar serve ${opt("--out", "out/live")}`);
+  } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
+} else if (cmd === "serve" && file) {
+  const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
+  console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

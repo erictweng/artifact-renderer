@@ -81,6 +81,34 @@
       "maxLength": 44
     },
     {
+      "id": "command_detail",
+      "type": "string",
+      "label": "Shown when the command is hovered",
+      "required": false,
+      "maxLength": 90
+    },
+    {
+      "id": "result1_detail",
+      "type": "string",
+      "label": "Shown when result row 1 is hovered",
+      "required": false,
+      "maxLength": 90
+    },
+    {
+      "id": "result2_detail",
+      "type": "string",
+      "label": "Shown when result row 2 is hovered",
+      "required": false,
+      "maxLength": 90
+    },
+    {
+      "id": "result3_detail",
+      "type": "string",
+      "label": "Shown when result row 3 is hovered",
+      "required": false,
+      "maxLength": 90
+    },
+    {
       "id": "badge",
       "type": "string",
       "label": "Payoff badge",

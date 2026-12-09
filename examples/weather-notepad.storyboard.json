@@ -30,6 +30,15 @@
     },
     "highlight_label": {
       "value": "the brain"
+    },
+    "box1_detail": {
+      "value": "Measures the air and passes the numbers to the Pi."
+    },
+    "box2_detail": {
+      "value": "A small script asks the sensor for a reading and saves it."
+    },
+    "box3_detail": {
+      "value": "A web page served by the Pi that charts the saved readings."
     }
   }
 }

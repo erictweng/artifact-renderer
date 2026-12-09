@@ -154,7 +154,12 @@
       "maxLength": 40
     }
   ],
-  "inputs": [],
+  "inputs": [
+    {
+      "id": "tier1_holds",
+      "note": "How many the top tier holds; the rest is shared between the other two. Range and label come from the slots."
+    }
+  ],
   "interactions": [
     "scrub",
     "hover",
@@ -166,5 +171,6 @@
     "nested_structure_needs_subcomposition"
   ],
   "lintAllowWhy": "three.js ships Math.random and requestAnimationFrame in code paths this format never calls; every frame is drawn by setT(t). The stage is one element by design (one draw function), so it is not split into sub-compositions.",
-  "illustrativeCaptionSlot": "caption"
+  "illustrativeCaptionSlot": "caption",
+  "needsWebgl": true
 }

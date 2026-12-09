@@ -16,6 +16,7 @@ document.documentElement.classList.add(skinName); document.body.classList.add(sk
 
 const ease = (p) => 1 - Math.pow(1 - p, 2.2);
 const steps = []; // each step draws on between a and b seconds of build time
+const hits = [];  // hover areas, one per box, usable once the box has been drawn
 let pen = null;
 // Text is measured to build its write-on reveal, so the skin's font has to be loaded before anything is laid out.
 const setup = async () => {
@@ -63,13 +64,18 @@ const setup = async () => {
     }
   });
   const h = Math.max(0, Math.min(2, (parseInt(v.highlight, 10) || 2) - 1)), hx = BX[h] + BW / 2;
+  // live pages: an invisible hit area over each box (drawn after the ink, so it is on top)
+  [1, 2, 3].forEach((n, i) => { const r = document.createElementNS(NS, "rect");
+    r.setAttribute("x", BX[i]); r.setAttribute("y", BY); r.setAttribute("width", BW); r.setAttribute("height", BH); r.setAttribute("rx", 10);
+    r.setAttribute("fill", S.hl); r.setAttribute("fill-opacity", 0); r.dataset.part = "box" + n; r.style.pointerEvents = "all";
+    svg.append(r); hits.push({ el: r, from: 1.4 + i * 1.0 + 0.45 }); });
   stroke(rc.ellipse(hx, BY + BH / 2, BW + 64, BH + 84, hl), 4.6, 5.15);
   stroke(rc.line(hx, BY + BH + 48, hx - 4, BY + BH + 78, hl), 5.1, 5.22);
   write(v.highlight_label, hx, BY + BH + 132, 46, 5.2, S.hl, "middle");
   write(v.caption, 190, 868, 27, 5.5, S.soft);
 
   probe.remove();
-  pen = document.createElementNS(NS, "circle"); pen.setAttribute("r", 8); pen.setAttribute("fill", S.pen); svg.append(pen);
+  pen = document.createElementNS(NS, "circle"); pen.setAttribute("r", 8); pen.setAttribute("fill", S.pen); pen.style.pointerEvents = "none"; svg.append(pen);
 };
 
 const BUILD_END = 7;
@@ -86,4 +92,12 @@ const draw = (t) => {
     pen.style.opacity = 1; pen.setAttribute("cx", pt.x); pen.setAttribute("cy", pt.y);
   } else pen.style.opacity = 0;
 };
-mount({ el: document.getElementById("stage"), duration: 8, buildEnd: BUILD_END, draw, ready: setup() });
+// live: hover a box to pause on it. A box cannot be hovered before it has been drawn.
+const live = {
+  pick: (ev) => { const el = ev.target && ev.target.closest ? ev.target.closest("[data-part]") : null;
+    const hit = el && hits.find((x) => x.el === el);
+    return hit && stage.buildTime >= hit.from ? el.dataset.part : null; },
+  detail: (id) => ({ title: arrow(v[id + "_title"] || ""), text: arrow(v[id + "_detail"] || v[id + "_note"] || ""), color: S.hl }),
+  highlight: (id) => hits.forEach((x) => x.el.setAttribute("fill-opacity", x.el.dataset.part === id ? 0.14 : 0)),
+};
+const stage = mount({ el: document.getElementById("stage"), duration: 8, buildEnd: BUILD_END, draw, ready: setup(), live });

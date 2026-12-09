@@ -1,0 +1,207 @@
+// Live player, driven by a real browser with a real mouse and real touches. Builds the live test page from the
+// examples first (about a minute), then checks each interaction the spec lists for M2.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { chromium } from "playwright";
+import { ROOT } from "../src/formats.mjs";
+import { buildLive } from "../src/live.mjs";
+import { serve } from "../src/serve.mjs";
+
+const EX = join(ROOT, "examples");
+const NAMES = ["opencli", "magnitude", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
+let browser, site, base;
+const problems = []; // page errors and requests that left the test server, across every page opened here
+
+before(async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ar-live-"));
+  assert.deepEqual(readdirSync(EX).filter((f) => f.endsWith(".storyboard.json")).length, NAMES.length);
+  await buildLive(NAMES.map((n) => join(EX, `${n}.storyboard.json`)), dir);
+  site = await serve(dir); base = site.url;
+  browser = await chromium.launch();
+}, { timeout: 300000 });
+after(async () => { if (browser) await browser.close(); if (site) site.server.close(); });
+
+async function open(opts = {}, init) {
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 }, ...opts });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => problems.push(`pageerror: ${e}`));
+  page.on("request", (r) => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith("data:") && !u.startsWith("blob:")) problems.push(`external: ${u}`); });
+  if (init) await page.addInitScript(init);
+  await page.goto(base + "/");
+  return { ctx, page };
+}
+const state = (page, id) => page.evaluate((id) => { const a = document.getElementById(id);
+  return { mode: a.mode, reason: a.fallbackReason, t: a.currentTime, playing: a.playing, part: a.hoverPart ?? null, detail: a.detailText,
+    rotations: a.rotations, rotation: a.rotation, inputs: a.inputValues }; }, id);
+async function show(page, id) {
+  await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: "center" }), id);
+  await page.waitForFunction((id) => document.getElementById(id).mode !== "poster", id, { timeout: 15000 });
+}
+const frameOf = (page, id) => page.frames().find((f) => f.url().includes(`/${id}/index.html`));
+const stageBox = (page, id) => page.locator(`#${id} .stage`).boundingBox();
+// keep nudging the mouse around a point until the artifact reports a hovered part (a part may not be drawn yet)
+async function hoverUntil(page, id, x, y) {
+  for (let i = 0; i < 80; i++) {
+    await page.mouse.move(x + (i % 2 ? 2 : -2), y); await page.waitForTimeout(100);
+    const s = await state(page, id); if (s.part) return s;
+  }
+  return state(page, id);
+}
+// a point on a part: a DOM/SVG part's centre, or for the 3D diagram the first spot down the middle that hits a tier
+async function partPoint(page, id, selector) {
+  if (selector) { const b = await frameOf(page, id).locator(selector).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }
+  const b = await stageBox(page, id); return [b.x + b.width * 0.5, b.y + b.height * 0.62];
+}
+
+const CASES = [
+  { id: "opencli", part: '[data-part="command"]', expect: /opencli hackernews/, title: /Command \(illustrative\)/ },
+  { id: "magnitude", part: null, expect: /holds \d+ of 24 model layers/ },
+  { id: "weather-chalkboard", part: '[data-part="box1"]', expect: /Measures the air/, title: /sensor/ },
+];
+
+for (const c of CASES) {
+  test(`${c.id}: plays by itself, hover pauses and shows the detail, leaving resumes, the bar scrubs`, { timeout: 60000 }, async () => {
+    const { ctx, page } = await open();
+    await show(page, c.id);
+    assert.equal((await state(page, c.id)).mode, "live");
+    const t0 = (await state(page, c.id)).t; await page.waitForTimeout(600); const t1 = (await state(page, c.id)).t;
+    assert.ok(t1 > t0, `clock did not advance (${t0} -> ${t1})`);
+
+    const [x, y] = await partPoint(page, c.id, c.part);
+    const h = await hoverUntil(page, c.id, x, y);
+    assert.ok(h.part, "no part reported under the mouse");
+    assert.equal(h.playing, false, "hover did not pause");
+    assert.match(h.detail, c.expect);
+    if (c.title) assert.match(h.detail, c.title);
+    const a = (await state(page, c.id)).t; await page.waitForTimeout(400);
+    assert.equal((await state(page, c.id)).t, a, "clock moved while hovered");
+
+    const sb = await stageBox(page, c.id);
+    await page.mouse.move(sb.x + sb.width + 60, sb.y + 10, { steps: 4 }); await page.waitForTimeout(400);
+    const l = await state(page, c.id);
+    assert.deepEqual([l.part, l.playing, l.detail], [null, true, ""], "leaving did not resume");
+
+    // scrub: a real click two thirds along the bar parks the clip there
+    const r = await page.locator(`#${c.id} .bar input`).boundingBox();
+    await page.mouse.click(r.x + r.width * 0.66, r.y + r.height / 2); await page.waitForTimeout(300);
+    const s1 = await state(page, c.id); await page.waitForTimeout(300); const s2 = await state(page, c.id);
+    assert.ok(Math.abs(s1.t - 8 * 0.66) < 0.6, `scrub landed at ${s1.t}`);
+    assert.deepEqual([s1.playing, s2.t], [false, s1.t], "scrub did not hold its position");
+    const inFrame = await frameOf(page, c.id).evaluate(() => window.T);   // the format itself is still alive
+    assert.equal(inFrame, 8);
+    await page.locator(`#${c.id} .bar button`).click(); await page.waitForTimeout(300);
+    assert.ok((await state(page, c.id)).t > s2.t, "play after scrub did not continue");
+    await ctx.close();
+  });
+}
+
+test("magnitude: dragging sideways rotates the 3D diagram", { timeout: 60000 }, async () => {
+  const { ctx, page } = await open();
+  await show(page, "magnitude");
+  const [x, y] = await partPoint(page, "magnitude", null);
+  const shot = async () => (await page.locator("#magnitude .stage").screenshot()).toString("base64");
+  await page.locator("#magnitude .bar button").click();          // pause so the only change is the rotation
+  await page.waitForTimeout(200); const beforeShot = await shot();
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 180, y, { steps: 12 }); await page.mouse.up();
+  await page.waitForTimeout(300);
+  const s = await state(page, "magnitude");
+  assert.ok(s.rotations > 0 && Math.abs(s.rotation) > 0.3, JSON.stringify(s));
+  assert.notEqual(await shot(), beforeShot, "the picture did not change");
+  await ctx.close();
+});
+
+test("magnitude: changing the input rebuilds it in place (no reload) and keeps the total", { timeout: 60000 }, async () => {
+  const { ctx, page } = await open();
+  await show(page, "magnitude");
+  const frame = frameOf(page, "magnitude");
+  await frame.evaluate(() => { window.__sameDocument = true; });
+  assert.equal((await state(page, "magnitude")).inputs.tier1_holds, 4);
+  const slider = page.locator("#magnitude .inputs input");
+  await slider.focus(); await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => document.getElementById("magnitude").inputValues.tier1_holds === 6, null, { timeout: 5000 });
+  const inside = await frame.evaluate(() => ({ same: window.__sameDocument === true, labels: document.querySelectorAll("#labs .tier").length,
+    count: document.getElementById("count").textContent }));
+  assert.deepEqual(inside, { same: true, labels: 3, count: "24 model layers" });
+  const [x, y] = await partPoint(page, "magnitude", null);
+  const holds = new Set();
+  const b = await stageBox(page, "magnitude");
+  for (let fy = 0.3; fy < 0.9; fy += 0.04) { await page.mouse.move(x, b.y + b.height * fy); await page.waitForTimeout(60);
+    const m = /^(\S+)holds (\d+) of 24/.exec((await state(page, "magnitude")).detail); if (m) holds.add(`${m[1]}=${m[2]}`); }
+  assert.ok(holds.has("GPU=6"), `tiers seen: ${[...holds]}`);
+  const total = [...holds].reduce((n, h) => n + Number(h.split("=")[1]), 0);
+  if (holds.size === 3) assert.equal(total, 24);
+  await ctx.close();
+});
+
+test("touch: a tap on a part pauses and shows its detail; a tap elsewhere resumes", { timeout: 60000 }, async () => {
+  const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+  await show(page, "opencli");
+  const [x, y] = await partPoint(page, "opencli", '[data-part="command"]');
+  let s;
+  for (let i = 0; i < 40 && !(s && s.part); i++) { await page.touchscreen.tap(x, y); await page.waitForTimeout(150); s = await state(page, "opencli"); }
+  assert.deepEqual([s.part, s.playing], ["command", false]);
+  assert.match(s.detail, /opencli hackernews/);
+  const b = await stageBox(page, "opencli");
+  await page.touchscreen.tap(b.x + b.width * 0.5, b.y + 6); await page.waitForTimeout(300);      // inside the artifact, on nothing
+  assert.deepEqual([(await state(page, "opencli")).part, (await state(page, "opencli")).playing], [null, true]);
+  for (let i = 0; i < 40 && !(s = await state(page, "opencli")).part; i++) { await page.touchscreen.tap(x, y); await page.waitForTimeout(150); }
+  const h = await page.locator("h1").boundingBox();
+  await page.touchscreen.tap(h.x + 20, h.y + 10); await page.waitForTimeout(300);                 // outside the artifact
+  assert.deepEqual([(await state(page, "opencli")).part, (await state(page, "opencli")).playing], [null, true]);
+  // the page still fits the phone: nothing sticks out sideways
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "page overflows sideways");
+  await ctx.close();
+});
+
+test("only the artifact most in view plays; the others rest on their finished frame", { timeout: 90000 }, async () => {
+  const { ctx, page } = await open();
+  for (const id of NAMES) {
+    await show(page, id); await page.waitForTimeout(700);
+    const all = Object.fromEntries(await Promise.all(NAMES.map(async (n) => [n, await state(page, n)])));
+    const playing = NAMES.filter((n) => all[n].playing);
+    assert.deepEqual(playing, [id]);
+    for (const n of NAMES) if (n !== id && all[n].mode === "live") assert.equal(all[n].t, 0, `${n} is not resting`);
+  }
+  await ctx.close();
+});
+
+test("reduced motion: nothing animates; the poster has a play button that plays the video", { timeout: 60000 }, async () => {
+  const { ctx, page } = await open({ reducedMotion: "reduce" });
+  await show(page, "opencli");
+  const s = await state(page, "opencli");
+  assert.deepEqual([s.mode, s.reason], ["fallback", "reduced-motion"]);
+  assert.equal(page.frames().length, 1, "a format was loaded anyway");
+  assert.equal(await page.locator("#opencli .bar").isVisible(), false);
+  await page.locator("#opencli .big").click();
+  await page.waitForFunction(() => { const v = document.getElementById("opencli").shadowRoot.querySelector("video"); return v && v.currentTime > 0.3; }, null, { timeout: 15000 });
+  await ctx.close();
+});
+
+test("no WebGL: the 3D diagram falls back, the 2D formats still run live", { timeout: 60000 }, async () => {
+  const { ctx, page } = await open({}, () => { const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...a) { return /webgl/.test(kind) ? null : real.call(this, kind, ...a); }; });
+  await show(page, "magnitude");
+  const s = await state(page, "magnitude");
+  assert.deepEqual([s.mode, s.reason], ["fallback", "no-webgl"]);
+  await show(page, "opencli");
+  assert.equal((await state(page, "opencli")).mode, "live");
+  await ctx.close();
+});
+
+test("a format that fails to load falls back to the poster and video", { timeout: 60000 }, async () => {
+  const { ctx, page } = await open();
+  await page.evaluate(() => { const a = document.createElement("ar-artifact"); a.id = "broken";
+    a.setAttribute("src", "nope/index.html?live=1"); a.setAttribute("poster", "opencli/clip.png"); a.setAttribute("video", "opencli/clip.mp4");
+    a.setAttribute("load-timeout", "800"); document.querySelector("main").prepend(a); window.scrollTo(0, 0); });
+  await page.waitForFunction(() => document.getElementById("broken").mode === "fallback", null, { timeout: 10000 });
+  assert.equal((await state(page, "broken")).reason, "load-failed");
+  assert.equal(await page.locator("#broken .big").isVisible(), true);
+  await ctx.close();
+});
+
+test("no script errors and no request left the page's own server", () => {
+  assert.deepEqual(problems, []);
+});
