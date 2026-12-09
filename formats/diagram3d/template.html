@@ -1,0 +1,69 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='__VARIABLES__'
+>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, height=960" />
+<title>F13 3D diagram from data</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 960px; overflow: hidden; background: #f6f6f3; }
+  #root { position: relative; width: 1440px; height: 960px; }
+  /* authored at 960×640 (the deck card), shown at 1.5× so text and WebGL stay sharp */
+  #f13 { position: absolute; left: 0; top: 0; width: 960px; height: 640px; zoom: 1.5;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #2b2b2b; }
+  #gl, #labs { position: absolute; inset: 0; }
+  #head { position: absolute; left: 48px; top: 36px; }
+  #head h1 { font-size: 26px; font-weight: 700; } #head p { margin-top: 4px; font-size: 16px; color: #5e5e5a; }
+  #stars { position: absolute; right: 48px; top: 50px; font-size: 13px; color: #555; background: #fff; border: 1px solid #e6e6e2; border-radius: 999px; padding: 6px 12px; }
+  #stars b { color: #2b2b2b; } #stars em { font-style: normal; color: #23804f; margin-left: 6px; }
+  .tier { position: absolute; text-align: right; white-space: nowrap; }
+  .tier b { display: block; font-size: 26px; font-weight: 800; letter-spacing: .02em; }
+  .tier span { font-size: 15px; color: #5e5e5a; }
+  #problem { position: absolute; white-space: nowrap; background: #c9432f; color: #fff; font-size: 15px; font-weight: 650; padding: 7px 12px; border-radius: 8px; transform-origin: 0 50%; }
+  #count { position: absolute; white-space: nowrap; transform: translate(-100%, -50%); font-size: 14px; color: #5e5e5a; padding-right: 14px; }
+  #badge { position: absolute; right: 48px; bottom: 34px; background: #5b4ee0; color: #fff; font-size: 18px; font-weight: 650; padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgb(111 98 242 / .35); transform-origin: 80% 50%; }
+  #detail { position: absolute; left: 48px; bottom: 66px; background: #fff; border: 2px solid #ccc; border-radius: 10px; padding: 8px 12px; font-size: 17px; font-weight: 600; opacity: 0; pointer-events: none; box-shadow: 0 6px 18px rgb(0 0 0 / .1); }
+  #cap { position: absolute; left: 48px; bottom: 40px; font-size: 12px; color: #63635c; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="1440" data-height="960" data-fps="30" data-no-timeline>
+  <div id="f13" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0" data-no-timeline>
+    <div id="gl"></div><div id="labs"></div>
+    <div id="head"><h1 id="name"></h1><p id="tag"></p></div>
+    <div id="stars">★ <b id="st"></b><em id="std"></em></div>
+    <div id="count"></div><div id="problem"></div><div id="badge"></div><div id="cap"></div>
+  </div>
+</div>
+<script>
+  // Flat, typed HyperFrames variables -> the storyboard shape F13's scene code reads.
+  (function () {
+    var defaults = {};
+    try { JSON.parse(document.documentElement.getAttribute("data-composition-variables") || "[]")
+      .forEach(function (v) { defaults[v.id] = v.default; }); } catch (e) {}
+    var hf = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    var v = Object.assign({}, defaults, hf);
+    // live pages only: ?live=1 turns interaction on, ?tierN_holds= overrides a slot (the render path never passes these)
+    var q = new URLSearchParams(location.search);
+    if (q.get("live") === "1") { window.F13_INTERACTIVE = true;
+      // a live page has no CLI to inject the runtime, so the composition brings its own copy
+      document.write('<script src="assets/hyperframe.runtime.iife.js"><\/script>');
+      [1, 2, 3].forEach(function (i) { var k = "tier" + i + "_holds"; if (q.get(k)) v[k] = Number(q.get(k)); }); }
+    var tiers = [1, 2, 3].map(function (i) {
+      return { name: v["tier" + i + "_name"], note: v["tier" + i + "_note"], color: v["tier" + i + "_color"],
+               holds: Math.max(1, Math.min(12, Math.round(Number(v["tier" + i + "_holds"]) || 1))) };
+    });
+    window.STAGE_ZOOM = 1.5;
+    window.SB = {
+      card: { name: v.name, tagline: v.tagline, stars: v.stars, stars_today: v.stars_today },
+      payload: { label: v.payload_label, count: tiers.reduce(function (a, t) { return a + t.holds; }, 0) },
+      tiers: tiers, problem: v.problem, badge: v.badge, caption: v.caption
+    };
+  })();
+</script>
+<script src="assets/scene.js"></script>
+</body>
+</html>

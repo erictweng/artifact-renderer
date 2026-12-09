@@ -1,0 +1,169 @@
+{
+  "id": "diagram3d",
+  "name": "3D diagram from data",
+  "duration": 8,
+  "posterTime": 6.78,
+  "canvas": {
+    "width": 1440,
+    "height": 960,
+    "fps": 30
+  },
+  "summary": "A payload that does not fit the top tier spreads across three tiers, then runs through all of them.",
+  "slots": [
+    {
+      "id": "name",
+      "type": "string",
+      "label": "Title",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "tagline",
+      "type": "string",
+      "label": "Tagline",
+      "required": true,
+      "maxLength": 60
+    },
+    {
+      "id": "stars",
+      "type": "string",
+      "label": "Stat chip",
+      "required": false,
+      "maxLength": 8
+    },
+    {
+      "id": "stars_today",
+      "type": "string",
+      "label": "Stat chip detail",
+      "required": false,
+      "maxLength": 16
+    },
+    {
+      "id": "payload_label",
+      "type": "string",
+      "label": "What the plates are",
+      "required": true,
+      "maxLength": 20
+    },
+    {
+      "id": "tier1_name",
+      "type": "string",
+      "label": "Tier 1 name",
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "id": "tier1_note",
+      "type": "string",
+      "label": "Tier 1 note",
+      "required": true,
+      "maxLength": 22
+    },
+    {
+      "id": "tier1_color",
+      "type": "color",
+      "label": "Tier 1 colour",
+      "required": true
+    },
+    {
+      "id": "tier1_holds",
+      "type": "number",
+      "label": "Tier 1 holds",
+      "required": true,
+      "min": 1,
+      "max": 12,
+      "integer": true
+    },
+    {
+      "id": "tier2_name",
+      "type": "string",
+      "label": "Tier 2 name",
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "id": "tier2_note",
+      "type": "string",
+      "label": "Tier 2 note",
+      "required": true,
+      "maxLength": 22
+    },
+    {
+      "id": "tier2_color",
+      "type": "color",
+      "label": "Tier 2 colour",
+      "required": true
+    },
+    {
+      "id": "tier2_holds",
+      "type": "number",
+      "label": "Tier 2 holds",
+      "required": true,
+      "min": 1,
+      "max": 12,
+      "integer": true
+    },
+    {
+      "id": "tier3_name",
+      "type": "string",
+      "label": "Tier 3 name",
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "id": "tier3_note",
+      "type": "string",
+      "label": "Tier 3 note",
+      "required": true,
+      "maxLength": 22
+    },
+    {
+      "id": "tier3_color",
+      "type": "color",
+      "label": "Tier 3 colour",
+      "required": true
+    },
+    {
+      "id": "tier3_holds",
+      "type": "number",
+      "label": "Tier 3 holds",
+      "required": true,
+      "min": 1,
+      "max": 12,
+      "integer": true
+    },
+    {
+      "id": "problem",
+      "type": "string",
+      "label": "Problem chip",
+      "required": true,
+      "maxLength": 28
+    },
+    {
+      "id": "badge",
+      "type": "string",
+      "label": "Payoff badge",
+      "required": true,
+      "maxLength": 34
+    },
+    {
+      "id": "caption",
+      "type": "string",
+      "label": "Caption",
+      "required": false,
+      "maxLength": 40
+    }
+  ],
+  "inputs": [],
+  "interactions": [
+    "scrub",
+    "hover",
+    "rotate"
+  ],
+  "lintAllow": [
+    "non_deterministic_code",
+    "requestanimationframe_in_composition"
+  ],
+  "lintAllowWhy": "three.js ships Math.random and requestAnimationFrame in code paths this format never calls; every frame is drawn by setT(t).",
+  "illustrativeCaptionSlot": "caption"
+}

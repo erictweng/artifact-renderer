@@ -6,3 +6,4 @@ docs/mockups/**/node_modules/
 docs/mockups/**/build/
 *.log
 docs/mockups/**/.work-*/
+formats/*/composition/index.html

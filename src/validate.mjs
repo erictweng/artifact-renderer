@@ -1,0 +1,92 @@
+// Storyboard validator. Returns { ok, errors: [{code, slot?, message}], values } and never throws on bad input.
+// HyperFrames 0.10.25 does not enforce slot lengths or required slots, so this is the gate before any render.
+import { MAX_LOOP_SECONDS } from "./formats.mjs";
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const len = (s) => [...s].length; // count characters, not UTF-16 units
+
+export function validate(storyboard, formats, opts = {}) {
+  const errors = [];
+  const err = (code, message, slot) => errors.push(slot ? { code, slot, message } : { code, message });
+  const done = (values = {}) => ({ ok: errors.length === 0, errors, values });
+
+  if (!storyboard || typeof storyboard !== "object" || Array.isArray(storyboard)) {
+    err("bad_storyboard", "A storyboard is an object with `format` and `slots`."); return done();
+  }
+  const format = formats[storyboard.format];
+  if (!format) {
+    err("unknown_format", `No format "${storyboard.format}". Known: ${Object.keys(formats).join(", ") || "none"}.`); return done();
+  }
+  if (!(format.duration > 0) || format.duration > MAX_LOOP_SECONDS) {
+    err("loop_too_long", `Format "${format.id}" runs ${format.duration} s; a loop is at most ${MAX_LOOP_SECONDS} s.`);
+  }
+  const slots = storyboard.slots;
+  if (!slots || typeof slots !== "object" || Array.isArray(slots)) {
+    err("bad_storyboard", "`slots` must be an object of { value, source? | illustrative? }."); return done();
+  }
+  const declared = new Map(format.slots.map((s) => [s.id, s]));
+  for (const id of Object.keys(slots)) {
+    if (!declared.has(id)) err("unknown_slot", `Format "${format.id}" has no slot "${id}".`, id);
+  }
+
+  const values = {};
+  let anyIllustrative = false;
+  for (const spec of format.slots) {
+    const entry = slots[spec.id];
+    const empty = entry === undefined || entry === null || entry.value === undefined || entry.value === null || entry.value === "";
+    if (empty) {
+      if (spec.required) err("missing_slot", `Slot "${spec.id}" (${spec.label}) is required.`, spec.id);
+      continue;
+    }
+    if (typeof entry !== "object" || Array.isArray(entry)) {
+      err("bad_slot", `Slot "${spec.id}" must be { value, ... }, not a bare value.`, spec.id); continue;
+    }
+    const v = entry.value;
+    if (spec.type === "string") {
+      if (typeof v !== "string") { err("wrong_type", `Slot "${spec.id}" must be text.`, spec.id); continue; }
+      if (spec.maxLength && len(v) > spec.maxLength) {
+        err("too_long", `Slot "${spec.id}" is ${len(v)} characters; the limit is ${spec.maxLength}.`, spec.id);
+      }
+    } else if (spec.type === "number") {
+      if (typeof v !== "number" || !Number.isFinite(v)) { err("wrong_type", `Slot "${spec.id}" must be a number.`, spec.id); continue; }
+      if (spec.integer && !Number.isInteger(v)) err("wrong_type", `Slot "${spec.id}" must be a whole number.`, spec.id);
+      if ((spec.min !== undefined && v < spec.min) || (spec.max !== undefined && v > spec.max)) {
+        err("out_of_range", `Slot "${spec.id}" is ${v}; allowed ${spec.min ?? "-∞"} to ${spec.max ?? "∞"}.`, spec.id);
+      }
+    } else if (spec.type === "color") {
+      if (typeof v !== "string" || !HEX.test(v)) { err("wrong_type", `Slot "${spec.id}" must be a colour like #6f62f2.`, spec.id); continue; }
+    } else if (spec.type === "enum") {
+      if (!(spec.options || []).includes(v)) err("wrong_type", `Slot "${spec.id}" must be one of: ${(spec.options || []).join(", ")}.`, spec.id);
+    } else {
+      err("bad_manifest", `Slot "${spec.id}" has unknown type "${spec.type}".`, spec.id); continue;
+    }
+
+    // provenance: a value either traces to a source or is marked illustrative, never both
+    const hasSource = entry.source !== undefined;
+    if (hasSource && (typeof entry.source !== "string" || !entry.source.trim())) {
+      err("bad_source", `Slot "${spec.id}": \`source\` must name where the value came from.`, spec.id);
+    }
+    if (entry.illustrative !== undefined && entry.illustrative !== true) {
+      err("bad_source", `Slot "${spec.id}": \`illustrative\` can only be true.`, spec.id);
+    }
+    if (hasSource && entry.illustrative === true) {
+      err("bad_source", `Slot "${spec.id}" has both a source and illustrative; pick one.`, spec.id);
+    }
+    if (entry.illustrative === true) anyIllustrative = true;
+    if (opts.requireSource && spec.type !== "color" && !hasSource && entry.illustrative !== true) {
+      err("missing_source", `Slot "${spec.id}" needs a \`source\` (or \`illustrative: true\`).`, spec.id);
+    }
+    values[spec.id] = v;
+  }
+
+  // made-up values must be visibly captioned
+  if (anyIllustrative) {
+    const cap = format.illustrativeCaptionSlot;
+    if (!cap || !declared.has(cap)) {
+      err("no_illustrative_caption", `Format "${format.id}" cannot show illustrative values: it declares no caption slot.`);
+    } else if (!values[cap]) {
+      err("no_illustrative_caption", `Illustrative values need the "${cap}" slot filled, so the clip says so.`, cap);
+    }
+  }
+  return done(values);
+}
