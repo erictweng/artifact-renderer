@@ -7,3 +7,4 @@ docs/mockups/**/build/
 *.log
 docs/mockups/**/.work-*/
 formats/*/composition/index.html
+formats/*/composition/
