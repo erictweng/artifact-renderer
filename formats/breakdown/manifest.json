@@ -1,0 +1,50 @@
+{
+  "id": "breakdown",
+  "name": "Breakdown",
+  "duration": 8,
+  "posterTime": 0.3,
+  "canvas": {
+    "width": 1440,
+    "height": 960,
+    "fps": 30
+  },
+  "summary": "A simplified object from the library comes apart and every part is labelled.",
+  "slots": [
+    {
+      "id": "object",
+      "type": "enum",
+      "label": "Object from the library",
+      "required": true,
+      "options": [
+        "raspberry-pi"
+      ]
+    },
+    {
+      "id": "title",
+      "type": "string",
+      "label": "Title",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "tagline",
+      "type": "string",
+      "label": "Tagline",
+      "required": false,
+      "maxLength": 60
+    }
+  ],
+  "inputs": [],
+  "interactions": [
+    "scrub",
+    "hover",
+    "rotate"
+  ],
+  "needsWebgl": true,
+  "lintAllow": [
+    "non_deterministic_code",
+    "requestanimationframe_in_composition",
+    "nested_structure_needs_subcomposition"
+  ],
+  "lintAllowWhy": "three.js ships Math.random and requestAnimationFrame in code paths this format never calls; every frame is drawn by setT(t). The stage is one element by design (one draw function), so it is not split into sub-compositions."
+}

@@ -19,6 +19,7 @@ const CASES = [
   { id: "opencli", part: '[data-part="command"]', expect: /opencli hackernews/ },
   { id: "magnitude", part: null, expect: /holds \d+ of 24 model layers/ },
   { id: "weather-chalkboard", part: '[data-part="box1"]', expect: /Measures the air/ },
+  { id: "raspberry-pi", part: null, at: [0.5, 0.55], expect: /Circuit board85 × 56 mm/ },
 ];
 const dir = mkdtempSync(join(tmpdir(), "ar-export-test-"));
 const sb = (id) => JSON.parse(readFileSync(join(ROOT, "examples", `${id}.storyboard.json`), "utf8"));
@@ -87,7 +88,7 @@ for (const c of CASES) {
     // hover a part with the real mouse
     const stage = await frame.locator("ar-artifact .stage").boundingBox();
     const pb = c.part ? await frame.locator(c.part).boundingBox() : null;
-    const [x, y] = pb ? [pb.x + pb.width / 2, pb.y + pb.height / 2] : [stage.x + stage.width * 0.5, stage.y + stage.height * 0.62];
+    const [x, y] = pb ? [pb.x + pb.width / 2, pb.y + pb.height / 2] : [stage.x + stage.width * (c.at ? c.at[0] : 0.5), stage.y + stage.height * (c.at ? c.at[1] : 0.62)];
     let s;
     for (let i = 0; i < 80 && !(s && s.part); i++) { await page.mouse.move(x + (i % 2 ? 2 : -2), y); await page.waitForTimeout(100); s = await state(frame); }
     assert.ok(s.part, "no part under the mouse"); assert.equal(s.playing, false); assert.match(s.detail, c.expect);

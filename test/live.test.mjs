@@ -2,7 +2,7 @@
 // examples first (about a minute), then checks each interaction the spec lists for M2.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
@@ -11,7 +11,7 @@ import { buildLive } from "../src/live.mjs";
 import { serve } from "../src/serve.mjs";
 
 const EX = join(ROOT, "examples");
-const NAMES = ["opencli", "magnitude", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
+const NAMES = ["opencli", "magnitude", "raspberry-pi", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
 let browser, site, base;
 const problems = []; // page errors and requests that left the test server, across every page opened here
 
@@ -97,6 +97,35 @@ for (const c of CASES) {
     await ctx.close();
   });
 }
+
+test("raspberry-pi: every part is labelled and can be hovered, the simplified caption shows, and it rotates", { timeout: 90000 }, async () => {
+  const { ctx, page } = await open();
+  await show(page, "raspberry-pi");
+  const lib = JSON.parse(readFileSync(join(ROOT, "objects", "raspberry-pi.json"), "utf8"));
+  const frame = frameOf(page, "raspberry-pi");
+  await page.locator("#raspberry-pi .bar button").click();                     // pause on the finished frame (t = 0)
+  await page.evaluate(() => { const a = document.getElementById("raspberry-pi"); a._t = 0; a._send(); });
+  await page.waitForTimeout(300);
+  const shown = await frame.evaluate(() => ({ labels: [...document.querySelectorAll("#labs .lab")].filter((l) => Number(l.style.opacity) > 0.9).map((l) => l.textContent),
+    caption: document.getElementById("cap").textContent, captionOpacity: Number(document.getElementById("cap").style.opacity) }));
+  assert.deepEqual(shown.labels.sort(), lib.parts.map((p) => p.label).sort());
+  assert.match(shown.caption, /Simplified model/); assert.ok(shown.captionOpacity > 0.9);
+
+  // sweep the mouse over the stage and collect every part the artifact reports
+  const b = await stageBox(page, "raspberry-pi"); const seen = new Map();
+  for (let fy = 0.2; fy <= 0.85; fy += 0.025) for (let fx = 0.24; fx <= 0.8; fx += 0.02) {
+    await page.mouse.move(b.x + b.width * fx, b.y + b.height * fy);
+    const s = await state(page, "raspberry-pi"); if (s.part && !seen.has(s.part)) seen.set(s.part, s.detail);
+  }
+  assert.deepEqual([...seen.keys()].sort(), lib.parts.map((p) => p.id).sort(), "some part could not be hovered");
+  for (const p of lib.parts) assert.equal(seen.get(p.id), p.label + p.detail);
+
+  await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.55); await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.5 + 180, b.y + b.height * 0.55, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(200);
+  const r = await state(page, "raspberry-pi");
+  assert.ok(r.rotations > 0 && Math.abs(r.rotation) > 0.3, JSON.stringify(r));
+  await ctx.close();
+});
 
 test("magnitude: dragging sideways rotates the 3D diagram", { timeout: 60000 }, async () => {
   const { ctx, page } = await open();

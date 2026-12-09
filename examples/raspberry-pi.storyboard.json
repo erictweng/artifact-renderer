@@ -1,0 +1,14 @@
+{
+  "format": "breakdown",
+  "slots": {
+    "object": {
+      "value": "raspberry-pi"
+    },
+    "title": {
+      "value": "What's on a Raspberry Pi 4"
+    },
+    "tagline": {
+      "value": "A whole computer on one small board"
+    }
+  }
+}

@@ -15,12 +15,15 @@
 - [x] agent: `ar live`, `<ar-artifact>`, `ar serve`, four interactions, fallbacks, browser tests
 - [ ] Eric: try it on your phone over Tailscale (text size inside the artifacts, rotate vs scroll, video fallback)
 
-## M3 — single-file export (PR open)
-- [x] agent: `ar export` → one HTML file, nothing fetched
-- [x] agent: tests: offline from disk; sandboxed iframe under a strict CSP; reduced motion; no WebGL
+## M3 — single-file export (merged, PR #4)
+- [x] agent: `ar export`, offline and strict-CSP tests
 - [ ] Eric: publish one export as a real Claude artifact and report what happens (start with `magnitude.html`: it is the WebGL one)
-- [ ] Eric: merge the M3 PR
 
-## M4 — object library + Breakdown (Raspberry Pi)
+## M4 — object library + Breakdown (PR open)
+- [x] agent: object library (`objects/`), checker, Raspberry Pi 4 as the first object
+- [x] agent: `breakdown` format: comes apart, 8 labelled parts, hover, rotate, "simplified model" caption
+- [ ] Eric: approve the look of the Pi and the wording of its part details
+- [ ] Eric: merge the M4 PR
+
 ## M5 — documents, the `artifact-doc` skill, first portfolio page
 - [ ] Eric: name the portfolio project for the first document

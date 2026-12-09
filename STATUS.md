@@ -1,21 +1,21 @@
 # Status
 
-**2026-12-09 — M3 built, PR waiting on Eric.** M0–M2 merged (PRs #1–#3).
+**2026-12-09 — M4 built, PR waiting on Eric.** M0–M3 merged (PRs #1–#4).
 
-- `ar export <storyboard>` writes one HTML file: the format, the player, fonts and a fallback picture, all inline.
-  Sizes: terminal 125 KB, drawing 312–347 KB, 3D diagram 676 KB.
-- Each export opens from disk with the network off and makes no requests, and runs with hover, scrub, rotate and the
-  input slider inside a sandboxed iframe under a strict Content-Security-Policy.
-- 54 tests pass (`npm test`, about 100 s): 20 validator, 3 blank-ending, 11 render, 11 live, 9 export.
+- Object library in `objects/`: an object is a JSON file of named parts made from boxes and cylinders. First object:
+  Raspberry Pi 4 Model B, 8 parts.
+- `breakdown` format: the object comes apart, each part gets a label and leader line, and the object's "simplified
+  model" caption is always shown. Hover a part for its detail; drag to rotate. Works as video, live and export.
+- 69 tests pass (`npm test`, about 3 minutes): 20 validator, 11 objects, 3 blank-ending, 12 render, 12 live, 11 export.
 
 Not verified
-- **Inside a real Claude artifact.** The strict-CSP test is our stand-in, not Claude's sandbox. Eric has to publish one.
-  WebGL there is the open question; if it is blocked the 3D export shows its picture.
-- M2's phone check is still open (nothing has run on a real phone or in Safari).
+- **Eric has not approved the Pi's look or the part details** (the spec makes that his call for every object).
+- The part details are from my own knowledge of the Pi 4, not checked against the official spec sheet in this session.
+- M3: no export has been run inside a real Claude artifact. M2: nothing has run on a real phone.
 
 Known gaps
-- An export has no video fallback (it would add 0.3–2 MB); it carries a picture of the finished frame instead.
-- One artifact per exported file.
-- Title, chip and terminal text still use the viewer's system fonts.
+- The model is boxes only: no rounded ports, no silkscreen, no camera/display connectors, audio jack or Wi-Fi module.
+- Label columns are fixed; after a big rotation a leader line can pass over another part.
+- Adding an object means three edits (the JSON file, `objects/index.js`, the format's `object` options). A test fails if they disagree.
 
-Next: M4 (object library + Breakdown format, Raspberry Pi) after the M3 PR is merged.
+Next: M5 (documents, the `artifact-doc` skill, first portfolio page). Needs Eric to name the portfolio project.
