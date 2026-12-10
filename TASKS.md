@@ -19,11 +19,20 @@
 - [x] agent: `ar export`, offline and strict-CSP tests
 - [ ] Eric: publish one export as a real Claude artifact and report what happens (start with `magnitude.html`: it is the WebGL one)
 
-## M4 — object library + Breakdown (PR open)
+## M4 — object library + Breakdown (merged, PR #5)
 - [x] agent: object library (`objects/`), checker, Raspberry Pi 4 as the first object
 - [x] agent: `breakdown` format: comes apart, 8 labelled parts, hover, rotate, "simplified model" caption
-- [ ] Eric: approve the look of the Pi and the wording of its part details
-- [ ] Eric: merge the M4 PR
+- [x] Eric: approve the look of the Pi, merge
 
 ## M5 — documents, the `artifact-doc` skill, first portfolio page
-- [ ] Eric: name the portfolio project for the first document
+### System (PR open)
+- [x] agent: document text format, `ar doc` (check → render → page), line-numbered errors
+- [x] agent: browser page check at desktop and phone width; keyboard play/pause
+- [x] agent: `skills/artifact-doc/SKILL.md`; sample document with three artifacts
+- [ ] Eric: merge the M5 system PR
+
+### First document (not started)
+- [ ] Eric: name the portfolio project for the first document, and where its facts come from
+- [ ] agent: outline from the sources, using the skill → Eric approves or edits
+- [ ] agent: write and build the page (at least three artifacts)
+- [ ] Eric: approve the page on desktop and phone

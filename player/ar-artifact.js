@@ -18,6 +18,7 @@
   };
   const hasWebgl = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } };
   const CSS = `
+    :host(:focus-visible) { outline: 3px solid #5b4ee0; outline-offset: 6px; border-radius: 14px; }
     :host { display: block; max-width: 960px; font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
     .stage { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 12px; background: #f6f6f3; }
     .stage img, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
@@ -54,7 +55,10 @@
       this._inputs = el("div", { className: "inputs" });
       root.append(el("style", { textContent: CSS }), this._stage, this._bar, this._detail, this._inputs);
 
-      this._pp.addEventListener("click", () => { this._userPaused = !this._userPaused; this._sync(); });
+      this._pp.addEventListener("click", () => this.toggle());
+      // keyboard: tab to the artifact, space plays or pauses it (the bar and sliders keep their own keys)
+      if (!this.hasAttribute("tabindex")) this.tabIndex = 0;
+      this.addEventListener("keydown", (ev) => { if (ev.key === " " && ev.target === this && this.mode === "live") { ev.preventDefault(); this.toggle(); } });
       // scrubbing parks the clip where the viewer put it; play continues from there
       this._range.addEventListener("input", () => { this._userPaused = true; this._t = Number(this._range.value); this._send(); this._sync(); });
       this._big.addEventListener("click", () => this._playVideo());
@@ -85,6 +89,10 @@
     get playing() { return this.mode === "live" && active === this && !this._userPaused && !this._hover && !document.hidden; }
     get paused() { return !this.playing; }
     get detailText() { return this._detail.textContent; }
+    toggle() { this._userPaused = !this._userPaused; this._sync(); }
+    play() { this._userPaused = false; this._sync(); }
+    // park the clip at a time (0 is the finished frame)
+    seek(t) { this._userPaused = true; this._t = Math.max(0, Math.min(this._dur, Number(t) || 0)); this._range.value = this._t; this._send(); this._sync(); }
 
     _load() {
       if (this.mode !== "poster" || this._frame || this._inline) return;

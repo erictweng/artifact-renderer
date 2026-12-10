@@ -92,7 +92,8 @@ First object: **Raspberry Pi** (Eric, 34a). Every breakdown shows a "simplified 
 storyboard.json   { "format", "slots": { "<id>": {"value", "source"?} | {"value", "illustrative": true} }, "inputs"?: {...} }   (a skin is an enum slot)
 format manifest   { "id", "duration", "slots": [{id, type, maxLength?, required}], "inputs": [{id, min, max, step, default}], "interactions": [...] }
 object            { "id", "name", "caption" (must say "simplified"), "parts": [{id, label, detail, at, explode, shapes: [{box | cylinder, color, at?, repeat?}]}] }   (objects/<id>.json, at most 10 parts)
-document          a text file: prose sections + fenced artifact blocks, each containing a storyboard
+document          a text file (`*.doc.md`): `# Title`, `## sections`, paragraphs, lists, and fenced `artifact <id>` blocks,
+                  each containing a storyboard. Prose is escaped text (bold, code and http(s) links only), never HTML.
 ```
 - Template defaults are blank; every required slot must be filled.
 - `source` is required when a consumer demands provenance (Tech Swipe does). In hand-written documents the author
