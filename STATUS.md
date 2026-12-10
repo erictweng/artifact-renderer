@@ -1,32 +1,32 @@
 # Status
 
-**2026-12-09 — M5 document system built, PR waiting on Eric. The first portfolio page is not started.**
-M0–M4 merged (PRs #1–#5).
+**2026-12-10 — M6 (prompt → artifact) built, PR waiting on Eric.** M0–M5 merged (PRs #1–#6).
+Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
-- Documents: a text file of prose and artifact blocks. `ar doc <file>` checks every block, renders each artifact,
-  writes one scrolling page, then tries the page in a browser at desktop and phone width.
-- `skills/artifact-doc/SKILL.md`: the skill that drafts an outline, waits for approval, then writes and builds a
-  document from library formats only. It is in the repo; it is not installed into any agent yet.
-- Sample document `examples/docs/pi-weather-station.doc.md` (drawing, Pi breakdown, terminal) builds and passes the
-  page check.
-- Keyboard: tab to an artifact, space plays or pauses it.
-- 77 tests pass (`npm test`, about 3.5 minutes): 20 validator, 11 objects, 3 blank-ending, 12 render, 12 live,
-  11 export, 8 documents.
+- Objects on demand: a file dropped into `objects/` can be rendered with no other edit.
+- Two levels: up to 10 systems, each opening into up to 10 parts. Clips take a `focus` slot; live pages open a
+  system on click (or a second tap) and have a back button.
+- Shapes: box, rounded box, cylinder, sphere, wedge, tube, wheel, with rotate, repeat and opacity. The view scales
+  itself to any object size and unit.
+- Every detail line must list the sources it was checked against, and an object carries the date checked.
+- `skills/artifact/SKILL.md`: pick the format (object → breakdown; system → drawing or terminal; 3D diagram only
+  when asked), reuse the library first, otherwise look up, write, check, render, look, fix.
+- Tesla Roadster (2008), made from the prompt: 8 systems, 4 of which open into 11 parts. Renders in 9 to 12 s.
+- 89 tests pass (`npm test`, about 4 minutes).
 
-Not done
-- **The first document** (a portfolio project page with at least three artifacts). Blocked on Eric naming the
-  project and its sources. M5's acceptance is not met until that page exists and Eric approves it.
-- The `artifact-doc` skill has never been run end to end by an agent; the sample document was written by hand.
-
-Not verified
-- Nothing has run on a real phone or in Safari (open since M2). The page check uses Chromium's phone emulation.
-- No export has been run inside a real Claude artifact (open since M3).
+Not done / not verified
+- **No fresh agent has run the `artifact` skill from a prompt alone.** The Roadster was written by the agent that
+  wrote the skill, following its steps.
+- Look-up and writing time is not measured. Only the render is (under 30 s).
+- The Roadster's inner part sizes and positions, and its wheel and tyre sizes, are not checked (listed in its `notes`).
+- "Every single component" is not met: 19 labelled things, limited to parts with a sourced fact.
+- The systems path (drawing, terminal from a prompt) is instructions in the skill only; nothing new was built or tried for it.
+- Nothing has run on a real phone or in Safari (open since M2). No export has run inside a real Claude artifact (open since M3).
 
 Known gaps
-- Text inside an artifact is about 7 px tall on a 390 px-wide phone; the prose and hover details are normal size.
-- A document is a page plus one folder per artifact, not a single file.
-- Prose supports paragraphs, `##` headings, lists, bold, code and links. No images or tables.
-- The Pi model is boxes only; after a big rotation a leader line can pass over another part.
-- Adding an object means three edits (the JSON file, `objects/index.js`, the format's `object` options). A test fails if they disagree.
+- Objects are plain shapes. The Roadster reads as "a car", not as a Roadster.
+- A system's leader line points at the middle of its parts (the "Wheels" line points under the chassis).
+- `drawing` is fixed at three boxes; a system with more steps needs several artifacts or a document.
+- Text inside an artifact is about 7 px tall on a 390 px-wide phone.
 
-Next: Eric names the portfolio project → outline → first page.
+Next: Eric tries a prompt of his own; then widen what systems can be drawn (more than three boxes) if that is where it falls short.

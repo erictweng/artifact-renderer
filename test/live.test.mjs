@@ -11,7 +11,7 @@ import { buildLive } from "../src/live.mjs";
 import { serve } from "../src/serve.mjs";
 
 const EX = join(ROOT, "examples");
-const NAMES = ["opencli", "magnitude", "raspberry-pi", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
+const NAMES = ["opencli", "magnitude", "raspberry-pi", "tesla-roadster", "tesla-roadster-battery", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
 let browser, site, base;
 const problems = []; // page errors and requests that left the test server, across every page opened here
 
@@ -124,6 +124,58 @@ test("raspberry-pi: every part is labelled and can be hovered, the simplified ca
   await page.mouse.move(b.x + b.width * 0.5 + 180, b.y + b.height * 0.55, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(200);
   const r = await state(page, "raspberry-pi");
   assert.ok(r.rotations > 0 && Math.abs(r.rotation) > 0.3, JSON.stringify(r));
+  await ctx.close();
+});
+
+test("tesla-roadster: a system that has parts opens into them (click, or tap twice), and the back button returns", { timeout: 120000 }, async () => {
+  const id = "tesla-roadster";
+  const view = (page) => page.evaluate((id) => document.getElementById(id).view ?? null, id);
+  const labels = (page) => frameOf(page, id).evaluate(() => [...document.querySelectorAll("#labs .lab")].map((l) => l.textContent).sort());
+  const park = async (page) => { await show(page, id); await page.evaluate((id) => document.getElementById(id).seek(0), id); await page.waitForTimeout(300); };
+  const { ctx, page } = await open();
+  await park(page);
+  assert.equal((await labels(page)).length, 8);
+  // find the battery pack on the finished frame
+  const b = await stageBox(page, id); let at = null;
+  find: for (let fy = 0.3; fy <= 0.7; fy += 0.02) for (let fx = 0.3; fx <= 0.7; fx += 0.02) {
+    await page.mouse.move(b.x + b.width * fx, b.y + b.height * fy);
+    if ((await state(page, id)).part === "battery") { at = [fx, fy]; break find; }
+  }
+  assert.ok(at, "the battery pack could not be hovered");
+  assert.match((await state(page, id)).detail, /6,831 lithium-ion cells.*open its 4 parts/);
+  // clicking the system under the mouse opens it
+  await page.mouse.down(); await page.mouse.up();
+  await page.waitForFunction((id) => document.getElementById(id).view === "battery", id, { timeout: 5000 });
+  assert.deepEqual(await labels(page), ["Cell sheets", "Circuit boards", "Coolant loop", "Enclosure"]);
+  assert.match(await frameOf(page, id).evaluate(() => document.getElementById("tag").textContent), /Battery pack · inside the Tesla Roadster/);
+  const s = await state(page, id);
+  assert.deepEqual([s.part, s.detail, s.playing], [null, "", true], "the opened view should start playing with nothing hovered");
+  await frameOf(page, id).locator("#back").click();
+  await page.waitForFunction((id) => document.getElementById(id).view === null, id, { timeout: 5000 });
+  assert.equal((await labels(page)).length, 8);
+  assert.equal(await frameOf(page, id).locator("#back").isVisible(), false);
+  await ctx.close();
+
+  // touch: the first tap shows the detail, the second opens
+  const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+  await park(t.page);
+  const tb = await stageBox(t.page, id), x = tb.x + tb.width * at[0], y = tb.y + tb.height * at[1];
+  await t.page.touchscreen.tap(x, y); await t.page.waitForTimeout(300);
+  assert.deepEqual([(await state(t.page, id)).part, await view(t.page)], ["battery", null], "one tap should only show the detail");
+  await t.page.touchscreen.tap(x, y);
+  await t.page.waitForFunction((id) => document.getElementById(id).view === "battery", id, { timeout: 5000 });
+  await t.ctx.close();
+});
+
+test("raspberry-pi: a part with nothing inside does not open when clicked", { timeout: 60000 }, async () => {
+  const { ctx, page } = await open();
+  await show(page, "raspberry-pi"); await page.evaluate(() => document.getElementById("raspberry-pi").seek(0)); await page.waitForTimeout(300);
+  const b = await stageBox(page, "raspberry-pi");
+  const h = await hoverUntil(page, "raspberry-pi", b.x + b.width * 0.5, b.y + b.height * 0.55);
+  assert.ok(h.part);
+  await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.getElementById("raspberry-pi").view ?? null), null);
+  assert.equal((await frameOf(page, "raspberry-pi").evaluate(() => document.querySelectorAll("#labs .lab").length)), 8);
   await ctx.close();
 });
 

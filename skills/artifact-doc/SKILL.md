@@ -49,8 +49,8 @@ A document is a text file. See `examples/docs/pi-weather-station.doc.md` for a c
 - Respect every `maxLength`. Count before you write; the checker counts too.
 - Hover details (`*_detail` slots) should say something the picture does not. Leave them out rather than repeat
   the label.
-- `breakdown` takes an `object` from the library. If the object the user wants is not there, say so; adding an
-  object is a separate, reviewed job.
+- `breakdown` takes an `object` from the library. If the object the user wants is not there, build it first by
+  following `skills/artifact/SKILL.md` (look up, source every line, check, render), then use it here.
 
 ## Writing
 - Short. Two or three sentences per section, plain words, one idea each.

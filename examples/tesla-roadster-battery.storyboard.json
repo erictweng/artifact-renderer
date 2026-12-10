@@ -1,0 +1,8 @@
+{
+  "format": "breakdown",
+  "slots": {
+    "object": { "value": "tesla-roadster" },
+    "focus": { "value": "battery" },
+    "title": { "value": "The Roadster's battery pack" }
+  }
+}

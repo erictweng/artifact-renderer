@@ -1,0 +1,87 @@
+---
+name: artifact
+description: Use when asked for an artifact of a thing or a system. Look up, build, render.
+---
+
+# artifact: prompt in, artifact out
+
+Someone names a thing ("a model of the Tesla Roadster") or a system ("how my job-hunt pipeline works"). You return a
+rendered artifact from `~/projects/artifact-renderer`: a clip, a poster, and on request a live page or a single HTML
+file. You pick a format and fill data. You never write animation code, HTML, CSS or JavaScript.
+
+## 1. Pick the format
+| The prompt is about | Format | Notes |
+|---|---|---|
+| A physical object and what is inside it | `breakdown` | Needs an object in the library. Go to section 2. |
+| How a system, pipeline or idea works | `drawing` | The default for systems. Three boxes, one circled. Skins: notepad, whiteboard, chalkboard. |
+| A command, a tool, or "run X and get Y" | `terminal` | Use when there is a real command and a real result. |
+| The user says "3D diagram" | `diagram3d` | Only when asked for. |
+
+`node bin/ar.mjs formats --json` lists every format with its slots and limits, and every object. That list is all
+there is. If nothing fits, say `NO FORMAT FITS: <what it would need>` and stop. Do not bend a format.
+
+## 2. Objects: reuse first, look up second
+The folder `objects/` is the memory. `formats --json` shows each object with the date its facts were checked.
+- **It is there:** use it. Do not research it again.
+- **It is not there:** build it (below), then it is there for next time.
+
+### Look up
+1. Find the facts in sources you can open: the maker's manual or spec page first, then a detailed write-up, then an
+   encyclopedia. Search snippets are not enough for a number; open the page.
+2. Write down, per system: what it is, one fact worth reading, and the address it came from.
+3. A claim with no source does not go in. Drop the claim, or drop the part. Never fill a gap from memory.
+
+### Break it down (two levels)
+- Up to **10 systems** at the top. A system may open into up to **10 parts** of its own. No third level.
+- Pick systems a viewer would name. Open a system only when you have sourced facts about what is inside it.
+- Every system and every part needs: `id`, `label` (22 characters), `detail` (90 characters, one sourced fact),
+  `sources` (addresses), `at`, `explode`, and either `shapes` or `parts`.
+
+### Write `objects/<id>.json`
+Copy the shape of `objects/tesla-roadster.json`. Required at the top: `id` (same as the file name), `name`,
+`caption` (80 characters, must contain "simplified"), `checked` (today, YYYY-MM-DD), `parts`. Put what you could
+not check in `notes`; sizes and positions of inner parts are almost always in that list.
+
+Shapes (sizes in any one real unit; the view scales itself):
+- `box: [w, h, d]`, optional `round: r` · `cylinder: [r, h]` (axis up) · `sphere: [r]`
+- `wedge: [w, h, d]` (full height at -x, nothing at +x) · `tube: [outer r, inner r, length]` (hollow, axis up)
+- `wheel: [r, width]` (upright, axle along z, tyre and rim)
+- on any shape: `color` (#rrggbb, required), `at`, `rotate` (degrees x, y, z), `repeat: {count, step}`,
+  `opacity`, `metal`, `rough`
+
+Space: x is the object's length, y is up, z is its width. A part's `at` is in the object; a part inside a system
+is placed relative to that system. `explode` is how far it travels when things come apart.
+
+### Check, render, look, fix
+```bash
+node bin/ar.mjs object <id>                      # every problem, by part
+node bin/ar.mjs render <storyboard.json>         # about 10 s; writes out/<name>.mp4 and .png
+```
+Storyboard: `{"format":"breakdown","slots":{"object":{"value":"<id>"},"title":{"value":"..."}}}`. Add
+`"focus":{"value":"<system id>"}` for a clip of one system opened up.
+
+**Open the poster and look at it.** Fix what you see by changing `explode` and `at` only, at most two rounds:
+- A part hidden behind another: on screen, +x goes right, +z comes toward the viewer and left, y goes up.
+- Everything tiny: one part travels too far and the view shrank to fit it. Pull it in.
+- A leader line crossing a part: move that part, not the label.
+
+## 3. Systems: drawing and terminal
+Facts come from what the user points at (a repo, a README, notes) or says in the prompt. Read it before writing.
+- Give a slot `"source": "<file or address>"` when you can. Anything made up to show the idea carries
+  `"illustrative": true`, and the caption slot must then say so.
+- `drawing` is exactly three boxes in a row with one circled. If the system needs more, make two artifacts or a
+  document (`skills/artifact-doc`), or say no format fits.
+- Fill the `*_detail` slots with something the picture does not already say.
+
+## 4. Deliver
+- Always: the clip and the poster.
+- A live page (hover, rotate, open a system): `node bin/ar.mjs live <storyboard...> --out <dir>`.
+- One self-contained file: `node bin/ar.mjs export <storyboard>`.
+- Report in plain words: what it shows, the sources, what was **not** checked, and how long the render took.
+- A new object goes on a branch with a small PR. Run `node --test test/objects.test.mjs` first. Never merge it yourself.
+
+## Never
+- Never state a number, name or claim that is not in a source you opened.
+- Never remove or reword the "simplified" caption to sound more certain.
+- Never write code into an object, storyboard or document.
+- Never keep going after two failed fix rounds. Send the best frame and say what is wrong with it.

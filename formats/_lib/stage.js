@@ -81,10 +81,25 @@ function goLive(el, api, setT, timing, live) {
   el.style.userSelect = el.style.webkitUserSelect = "none";
   // pan-y: a vertical swipe still scrolls the page; only a sideways drag rotates
   el.style.touchAction = live.rotate ? "pan-y" : "manipulation";
+  let armed = null;   // a press on the part that is already highlighted: releasing without dragging opens it
   el.addEventListener("pointerdown", (ev) => {
+    // a press on the back button is a plain click: no hover, no drag (capturing the pointer would swallow the click)
+    if (ev.target && ev.target.closest && ev.target.closest("[data-ar-back]")) return;
+    const id = live.open ? live.pick(ev) : null;
+    armed = id != null && id === hover ? { id, x: ev.clientX, y: ev.clientY } : null;
     if (ev.pointerType !== "mouse") setHover(live.pick(ev));      // touch: a tap is a hover, a tap on nothing leaves
     if (live.rotate) { drag = { x: ev.clientX, id: ev.pointerId }; try { el.setPointerCapture(ev.pointerId); } catch (e) { /* gone */ } }
   });
+  // open(id) steps into a part that has parts of its own; open(null) steps back out
+  const openView = (id) => {
+    if (!live.open || !live.open(id)) return;
+    hover = null; if (live.highlight) live.highlight(null);
+    api.redraw();
+    tell({ type: "hover", part: null, detail: null });
+    tell({ type: "view", view: id });
+    tell({ type: "inputs", inputs: live.inputs ? live.inputs() : [] });   // the player restarts the clip for the new view
+  };
+  el.addEventListener("click", (ev) => { if (ev.target && ev.target.closest && ev.target.closest("[data-ar-back]")) openView(null); });
   el.addEventListener("pointermove", (ev) => {
     if (drag && ev.pointerId === drag.id) {
       const dx = ev.clientX - drag.x; drag.x = ev.clientX;
@@ -93,7 +108,11 @@ function goLive(el, api, setT, timing, live) {
     }
     if (ev.pointerType === "mouse") setHover(live.pick(ev));
   });
-  const end = () => { drag = null; };
+  const end = (ev) => {
+    drag = null;
+    if (armed && ev.type === "pointerup" && Math.hypot(ev.clientX - armed.x, ev.clientY - armed.y) < 6) openView(armed.id);
+    armed = null;
+  };
   el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
   el.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse" && !drag) setHover(null); });
   window.addEventListener("message", (ev) => {

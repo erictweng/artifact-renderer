@@ -84,14 +84,20 @@ Interactions
   format in place, without reloading it **[agent]** (the spike reloads; that is not good enough for v1).
 - Touch: tap = hover, tap elsewhere = leave **[agent]**.
 
-Object library: built in code from simple shapes, each part named, with its explode direction and label.
-First object: **Raspberry Pi** (Eric, 34a). Every breakdown shows a "simplified model" caption.
+Object library (`objects/<id>.json`): data only, built from simple shapes (box, rounded box, cylinder, sphere, wedge,
+tube, wheel). **Two levels (Eric, 2026-12-10):** up to 10 systems, each of which may open into up to 10 parts. Every
+system and part has a label, one detail line, and the **sources that line was checked against**; an object carries the
+date it was checked. The folder is the library and the memory: a file dropped in is usable with no other edit, and an
+object that is already there is reused, not researched again.
+First object: **Raspberry Pi** (Eric, 34a). First object made from a prompt: **Tesla Roadster (2008)**. Every breakdown
+shows a "simplified model" caption.
 
 ## Data model
 ```
 storyboard.json   { "format", "slots": { "<id>": {"value", "source"?} | {"value", "illustrative": true} }, "inputs"?: {...} }   (a skin is an enum slot)
 format manifest   { "id", "duration", "slots": [{id, type, maxLength?, required}], "inputs": [{id, min, max, step, default}], "interactions": [...] }
-object            { "id", "name", "caption" (must say "simplified"), "parts": [{id, label, detail, at, explode, shapes: [{box | cylinder, color, at?, repeat?}]}] }   (objects/<id>.json, at most 10 parts)
+object            { "id", "name", "caption" (must say "simplified"), "checked": "YYYY-MM-DD", "notes"?, "parts": [part] }   (at most 10)
+part              { id, label, detail, sources: [http(s)...], at, explode, shapes: [...] | parts: [part without parts] }   (at most 10 inside a system)
 document          a text file (`*.doc.md`): `# Title`, `## sections`, paragraphs, lists, and fenced `artifact <id>` blocks,
                   each containing a storyboard. Prose is escaped text (bold, code and http(s) links only), never HTML.
 ```
@@ -160,7 +166,8 @@ One milestone at a time, each its own PR that Eric merges. No hard date.
 | M2 | Live player and interactions | A mouse-driven browser test passes per format: scrub, hover → pause + detail, rotate (3D), input change in place (F13). Eric tries it on his phone over Tailscale. Reduced motion shows the fallback. |
 | M3 | `export` to one HTML file | The file opens offline with zero network requests, and Eric confirms it runs inside a real Claude artifact (or we have the exact limit that blocks it). |
 | M4 | Object library + Breakdown format, with the Raspberry Pi | The Pi comes apart with every part labelled, hover and rotate work, and the "simplified model" caption shows. |
-| M5 | Documents: file format, `build`, the `artifact-doc` skill, and the first document | A portfolio project page builds from its text file into one HTML page with at least three artifacts, passes the per-artifact browser check, and Eric approves it on desktop and phone. |
+| M5 | Documents: file format, `build`, the `artifact-doc` skill | Built (PR #6): a sample document with three artifacts builds into one page and passes the per-artifact browser check. **The first portfolio page was dropped by Eric on 2026-12-10** ("We don't have to work on portfolio page"). |
+| M6 | Prompt → artifact: objects on demand, two levels, better shapes, sourced facts, the `artifact` skill | From the prompt "a model of the Tesla Roadster": an object file with every detail sourced passes the checker with no other file edited, renders in under 30 s, a system opens into its parts live (click, tap twice, back), and the skill says which format to use for objects and for systems. |
 
 ## Decisions log
 - Engine: HyperFrames, our own formats on top — Eric (2d). Evidence in `docs/mockups/`.
@@ -175,13 +182,19 @@ One milestone at a time, each its own PR that Eric merges. No hard date.
   First object Raspberry Pi — Eric (34a).
 - Document = one scrolling page from a text file — Eric (31a). Written by a skill after outline approval, library
   formats only — Eric (32a).
-- First document is a portfolio project page — Eric (33a). **Which project: not named yet.**
+- ~~First document is a portfolio project page — Eric (33a)~~ Dropped by Eric 2026-12-10: "the point is to be able to create
+  any artifact on the whim when prompted". Target he gave: "a model of the tesla roadster … break down every single component
+  within 30 seconds of rendering".
+- Facts are looked up with sources each time and stored after verifying, for reuse — Eric (2026-12-10). Stored in `objects/`.
+- Two levels, up to 10 systems each opening into up to 10 parts — Eric (2026-12-10).
+- One prompt-to-artifact skill: objects → breakdown; systems → drawing or terminal first; 3D diagram only when asked — Eric (2026-12-10).
+- Opening a system: click it, or tap it a second time; a back button returns **[agent]**.
 - v1 = engine + one document; Tech Swipe second — Eric (35a).
 - Length cap, finished-frame opening, type floor, plain-text rule: carried from rounds 2–4 — Eric (12a, 18a, 10a).
 - Canvas size, in-place input re-run, one-at-a-time playback, touch mapping, clear bottom band — [agent].
 
 ## Open questions / parked
-- **Which portfolio project is the first document** (needed before M5, not before).
+- How far "every single component" should go: two levels give at most 100 parts, and only parts with a sourced fact are added.
 - What Claude's artifact sandbox allows (settled in M3).
 - Whether text inside an artifact is big enough on a phone: 25 px on the canvas is about 7 px on a 390 px-wide
   phone (Eric judges this on his phone in M2). The hover detail is shown by the page at normal text size.

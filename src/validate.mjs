@@ -1,6 +1,7 @@
 // Storyboard validator. Returns { ok, errors: [{code, slot?, message}], values } and never throws on bad input.
 // HyperFrames 0.10.25 does not enforce slot lengths or required slots, so this is the gate before any render.
 import { MAX_LOOP_SECONDS } from "./formats.mjs";
+import { objectIds, loadObject, validateObject } from "./objects.mjs";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const len = (s) => [...s].length; // count characters, not UTF-16 units
@@ -55,6 +56,21 @@ export function validate(storyboard, formats, opts = {}) {
       }
     } else if (spec.type === "color") {
       if (typeof v !== "string" || !HEX.test(v)) { err("wrong_type", `Slot "${spec.id}" must be a colour like #6f62f2.`, spec.id); continue; }
+    } else if (spec.type === "object") {
+      // an object from the library folder; a file dropped in there is usable with no other edit
+      const ids = objectIds();
+      if (typeof v !== "string" || !ids.includes(v)) {
+        err("unknown_object", `Slot "${spec.id}": no object "${v}" in the library. It has: ${ids.join(", ") || "nothing"}.`, spec.id); continue;
+      }
+      const oc = validateObject(loadObject(v), v);
+      if (!oc.ok) { err("bad_object", `Object "${v}" fails its check: ${oc.errors.slice(0, 3).map((e) => e.message).join(" ")}`, spec.id); continue; }
+    } else if (spec.type === "objectPart") {
+      // one system of that object, shown opened into its own parts
+      const o = loadObject(slots[spec.of] && slots[spec.of].value);
+      const opens = o && Array.isArray(o.parts) ? o.parts.filter((p) => p && Array.isArray(p.parts)).map((p) => p.id) : [];
+      if (typeof v !== "string" || !opens.includes(v)) {
+        err("unknown_part", `Slot "${spec.id}": "${v}" is not a system that opens. ${opens.length ? `Those are: ${opens.join(", ")}.` : "This object has none."}`, spec.id); continue;
+      }
     } else if (spec.type === "enum") {
       if (!(spec.options || []).includes(v)) err("wrong_type", `Slot "${spec.id}" must be one of: ${(spec.options || []).join(", ")}.`, spec.id);
     } else {

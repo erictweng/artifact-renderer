@@ -138,6 +138,7 @@
         const d = m.detail; this._detail.replaceChildren();
         if (d) { const b = document.createElement("b"); b.textContent = String(d.title || ""); this._detail.append(b, document.createTextNode(String(d.text || ""))); }
       } else if (m.type === "rotate") { this.rotations++; this.rotation = Number(m.value) || 0; }
+      else if (m.type === "view") { this.view = m.view == null ? null : String(m.view); }
       else if (m.type === "inputs") { this._setInputs(m.inputs || []); this._t = this._hold; this._userPaused = false; this._hover = false; this._detail.textContent = ""; this._send(); this._sync(); }
       else if (m.type === "error") this._fallback("script-error");
     }

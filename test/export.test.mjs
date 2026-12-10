@@ -20,6 +20,7 @@ const CASES = [
   { id: "magnitude", part: null, expect: /holds \d+ of 24 model layers/ },
   { id: "weather-chalkboard", part: '[data-part="box1"]', expect: /Measures the air/ },
   { id: "raspberry-pi", part: null, at: [0.5, 0.55], expect: /Circuit board85 × 56 mm/ },
+  { id: "tesla-roadster", part: null, at: [0.55, 0.61], expect: /Aluminium chassis|Wheels|Seats|Carbon-fibre body/ },
 ];
 const dir = mkdtempSync(join(tmpdir(), "ar-export-test-"));
 const sb = (id) => JSON.parse(readFileSync(join(ROOT, "examples", `${id}.storyboard.json`), "utf8"));
