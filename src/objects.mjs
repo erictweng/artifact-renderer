@@ -52,6 +52,7 @@ export function validateObject(o, fileId) {
       if (!dims || dims.some((x) => x <= 0)) err("bad_shape", `${sat}: sizes must be positive numbers.`);
       if (typeof s.color !== "string" || !HEX.test(s.color)) err("bad_color", `${sat}: colour must look like #1f7a4a.`);
       if (s.at !== undefined && !nums(s.at, 3)) err("bad_position", `${sat}: \`at\` must be [x, y, z].`);
+      if (s.rotate !== undefined && !nums(s.rotate, 3)) err("bad_rotation", `${sat}: \`rotate\` must be [x, y, z] in degrees.`);
       if (s.repeat !== undefined) {
         const c = s.repeat && s.repeat.count;
         if (!nums(c, 3) || !nums(s.repeat.step, 3) || c.some((n) => !Number.isInteger(n) || n < 1) || c[0] * c[1] * c[2] > 200) {

@@ -37,6 +37,7 @@ const addShape = (group, s, part) => {
   const [ox, oy, oz] = s.at || [0, 0, 0], [nx, ny, nz] = (s.repeat && s.repeat.count) || [1, 1, 1], [sx, sy, sz] = (s.repeat && s.repeat.step) || [0, 0, 0];
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
     const m = new THREE.Mesh(geo, mat); m.position.set(ox + i * sx, oy + j * sy, oz + k * sz);
+    if (s.rotate) m.rotation.set(...s.rotate.map((d) => THREE.MathUtils.degToRad(d)));   // degrees about x, y, z
     m.castShadow = m.receiveShadow = true; m.userData.part = part; group.add(m);
   }
 };

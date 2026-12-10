@@ -16,7 +16,8 @@
       "label": "Object from the library",
       "required": true,
       "options": [
-        "raspberry-pi"
+        "raspberry-pi",
+        "tesla-roadster"
       ]
     },
     {
