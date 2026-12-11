@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mount, getSlots, isLive, prog, easeOut, inOut, back as overshoot } from "../../_lib/stage.js";
+import { mount, getSlots, isLive, prog, easeOut, inOut, back as overshoot, tell } from "../../_lib/stage.js";
 
 const LIVE = isLive();
 const v = getSlots();
@@ -133,6 +133,7 @@ function build(viewId) {
   $("tag").textContent = system ? `${system.label} · inside the ${obj.name}` : v.tagline || "";
   $("cap").textContent = obj.caption || "";
   $("back").hidden = !(LIVE && view);
+  $("whole").hidden = !(LIVE && items.length > 1);
   if (!items.length) return;   // a stream that has not sent its first system yet
   // Objects come in any size and unit. Scale and centre the view so that, fully apart, it fills the same room.
   const size = all.getSize(new THREE.Vector3()), mid = all.getCenter(new THREE.Vector3()), across = Math.hypot(size.x, size.z);
@@ -154,7 +155,9 @@ build(v.focus);
 
 const BUILD_END = 7, ANGLE0 = 24, SWING = 28;
 let yaw = 0, hover = null, laidOutFor = null;
-const pose = (cam, t) => { const a = THREE.MathUtils.degToRad(ANGLE0 + SWING * inOut(prog(t, 0, 5.6))) + yaw, back = inOut(prog(t, 0.9, 2.6));
+// together (0 apart .. 1 assembled, live pages only): the pieces go back home and the camera closes in on the whole
+let together = 0, resetTogether = () => {};
+const pose = (cam, t, tg = 0) => { const a = THREE.MathUtils.degToRad(ANGLE0 + SWING * inOut(prog(t, 0, 5.6))) + yaw, back = inOut(prog(t, 0.9, 2.6)) * (1 - tg);
   const k = near + (1 - near) * back, r = (330 - 30 * easeOut(prog(t, 0, 1.2))) * k, at = nearAt.clone().lerp(new THREE.Vector3(0, 8, 0), back);
   cam.position.set(at.x + Math.sin(a) * r, at.y - 8 + 190 * k * (0.4 + 0.6 * back), at.z + Math.cos(a) * r);
   cam.lookAt(at); cam.updateMatrixWorld(); return back; };   // the camera also sits lower while the object is whole
@@ -191,12 +194,13 @@ function layout() {
 
 const draw = (t) => {
   if (laidOutFor !== yaw) layout();
-  const back = pose(camera, t); floor.position.y = floorNear + (floorFar - floorNear) * back;   // the floor stays under the whole object
+  const tg = inOut(together), back = pose(camera, t, tg); let spread = 0; floor.position.y = floorNear + (floorFar - floorNear) * back;   // the floor stays under the whole object
   items.forEach((p) => {
     const e = p.order < 0 ? 0 : easeOut(prog(t, 1.2 + p.order * 0.16, 2.3 + p.order * 0.16));
-    p.group.position.copy(p.home).addScaledVector(p.explode, e);
+    p.group.position.copy(p.home).addScaledVector(p.explode, e * (1 - tg));
+    spread = Math.max(spread, e * (1 - tg));
     if (p.born) p.group.scale.setScalar(Math.max(0.001, overshoot(prog(performance.now() - p.born, 0, 520))));   // a streamed system pops in
-    const show = easeOut(prog(t, 3.3 + p.index * 0.16, 3.7 + p.index * 0.16));
+    const show = easeOut(prog(t, 3.3 + p.index * 0.16, 3.7 + p.index * 0.16)) * (1 - tg);   // labels step aside when it is whole
     const [x, y] = project(camera, toWorld(p.group.position.clone().add(p.centre)));
     const lx = p.side ? 1138 : 312;
     p.lab.style.opacity = show; p.line.style.opacity = p.dot.style.opacity = show;
@@ -208,6 +212,7 @@ const draw = (t) => {
     p.mats.forEach((m) => m.emissive.set(on ? 0x5b4ee0 : 0x000000).multiplyScalar(on ? 0.45 : 1));
     p.lab.classList.toggle("hl", on); p.line.classList.toggle("hl", on); p.dot.classList.toggle("hl", on);
   });
+  if (LIVE) document.documentElement.dataset.spread = spread.toFixed(3).replace(/\.?0+$/, "") || "0";   // read by the tests
   const h = easeOut(prog(t, 0, 0.6)); $("head").style.opacity = h; $("head").style.transform = `translateY(${(1 - h) * 15}px)`;
   $("cap").style.opacity = easeOut(prog(t, 0.3, 0.9));
   renderer.render(scene, camera);
@@ -218,7 +223,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const byId = (id) => items.find((p) => p.def.id === id);
 const live = {
   pick: (ev) => {
-    if (ev.target && ev.target.closest && ev.target.closest("[data-ar-back]")) return null;
+    if (ev.target && ev.target.closest && ev.target.closest("[data-ar-back], [data-ar-button]")) return null;
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -(((ev.clientY - r.top) / r.height) * 2 - 1));
     ray.setFromCamera(ndc, camera);
@@ -274,6 +279,31 @@ function screenReport() {
   return out;
 }
 const stage = mount({ el: $("stage"), duration: 8, buildEnd: BUILD_END, draw, live });
+
+// ---- "Put it together": every piece glides home into one model; pressed again, it comes apart ----
+if (LIVE) {
+  let to = 0, from = 0, t0 = 0, moving = false;
+  const MS = 900, btn = $("whole");
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / MS);
+    together = from + (to - from) * k; stage.redraw();
+    if (k < 1) requestAnimationFrame(step);
+    else { moving = false; document.documentElement.dataset.together = String(to); }
+  };
+  const set = (v) => {
+    to = v ? 1 : 0; from = together; t0 = performance.now();
+    btn.textContent = v ? "Take it apart" : "Put it together";
+    document.documentElement.dataset.together = "moving";
+    if (!moving) { moving = true; requestAnimationFrame(step); }
+  };
+  // the clip stops on its finished frame first, so what moves is the button's doing, not the clip restarting
+  btn.addEventListener("click", () => { if (!STREAM) tell({ type: "park" }); set(to === 0); });
+  // a new view (a system opened, or back out) starts apart again
+  const reset = () => { to = from = together = 0; btn.textContent = "Put it together"; document.documentElement.dataset.together = "0"; };
+  resetTogether = reset;
+  const open0 = live.open; live.open = (id) => { const ok = open0(id); if (ok) reset(); return ok; };
+  document.documentElement.dataset.together = "0";
+}
 window.AR_PROBLEMS = screenReport();
 
 // ---- stream mode: the studio page posts the object a piece at a time ----
@@ -308,7 +338,7 @@ if (STREAM) {
   };
   window.addEventListener("message", (ev) => {
     const m = ev.data; if (!m || m.source !== "ar-studio") return;
-    if (m.type === "reset") { obj.parts = []; obj.name = ""; obj.caption = ""; view = null; rebuild(); }
+    if (m.type === "reset") { obj.parts = []; obj.name = ""; obj.caption = ""; view = null; resetTogether(); rebuild(); }
     else if (m.type === "header") { obj.name = m.name || ""; obj.caption = m.caption || ""; rebuild(); }
     else if (m.type === "part" && m.part && !obj.parts.some((p) => p.id === m.part.id)) { obj.parts.push(m.part); rebuild(m.part.id); }
     else if (m.type === "done" && m.object) { Object.assign(obj, m.object); view = null; rebuild(); }

@@ -29,7 +29,7 @@ export const isLive = () => { try { return window.AR_LIVE === true || new URLSea
 // who the player is: the embedding page, or this same window in a single-file export (where the format is not in
 // an iframe, and window.parent would be whatever site is showing the file)
 const peer = () => (window.AR_INLINE === true ? window : window.parent);
-const tell = (m) => { try { peer().postMessage(Object.assign({ source: "ar-format" }, m), "*"); } catch (e) { /* no player */ } };
+export const tell = (m) => { try { peer().postMessage(Object.assign({ source: "ar-format" }, m), "*"); } catch (e) { /* no player */ } };
 if (isLive()) window.addEventListener("error", (ev) => tell({ type: "error", message: String(ev.message || ev.error || "script error") }));
 // slots the storyboard marked illustrative (the live build writes the list onto <html>)
 export const isIllustrative = (slot) => (document.documentElement.dataset.arIllustrative || "").split(",").includes(slot);
@@ -84,7 +84,8 @@ function goLive(el, api, setT, timing, live) {
   let armed = null;   // a press on the part that is already highlighted: releasing without dragging opens it
   el.addEventListener("pointerdown", (ev) => {
     // a press on the back button is a plain click: no hover, no drag (capturing the pointer would swallow the click)
-    if (ev.target && ev.target.closest && ev.target.closest("[data-ar-back]")) return;
+    // (a format's own buttons, data-ar-button, likewise)
+    if (ev.target && ev.target.closest && ev.target.closest("[data-ar-back], [data-ar-button]")) return;
     const id = live.open ? live.pick(ev) : null;
     armed = id != null && id === hover ? { id, x: ev.clientX, y: ev.clientY } : null;
     if (ev.pointerType !== "mouse") setHover(live.pick(ev));      // touch: a tap is a hover, a tap on nothing leaves

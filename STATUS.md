@@ -1,6 +1,6 @@
 # Status
 
-**2026-12-11 — M12 (check first, then store) merged.** M0–M12 merged (PRs #1–#13). See docs/M12.md.
+**2026-12-11 — M13 ("Put it together" button) built; PR waiting on Eric.** M0–M12 merged (PRs #1–#13). See docs/M13.md.
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
 - Objects on demand (`objects/`, `breakdown` format): two levels, sourced facts, outlines and turned profiles,
@@ -20,7 +20,7 @@ Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thi
 - `skills/artifact/SKILL.md`: object → breakdown; system → flow (drawing for one three-step idea, terminal for a
   command); 3D diagram only when asked. Reuse the library first.
 - Measured once: Nineteenth, opening the repo to a verified system file in 37 s, render 8.5-11.7 s.
-- 132 tests pass (`npm test`, about 7 minutes).
+- 133 tests pass (`npm test`, about 7 minutes).
 
 Not done / not verified
 - Cold runs (M9): fresh agents ran the skill from a prompt alone. Reuse 69 s; a new system 6.3 min; a new object

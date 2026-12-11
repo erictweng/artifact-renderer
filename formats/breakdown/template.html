@@ -19,10 +19,11 @@
   .lab { position: absolute; white-space: nowrap; font-size: 27px; font-weight: 650; }
   .lab.hl { color: #4a3ecb; }
   #cap { position: absolute; left: 72px; bottom: 46px; font-size: 25px; color: #63635c; }
-  /* live pages only, and only while one system is open: steps back out to the whole object */
-  #back { position: absolute; right: 72px; top: 58px; font-size: 26px; font-weight: 650; color: #4a3ecb; background: #fff;
+  /* live pages only: put the pieces together (or apart again); and, while one system is open, back out to the whole */
+  #btns { position: absolute; right: 72px; top: 58px; display: flex; gap: 12px; }
+  #btns > div { font-size: 26px; font-weight: 650; color: #4a3ecb; background: #fff;
     border: 2px solid #cfcbf5; border-radius: 999px; padding: 10px 22px; cursor: pointer; }
-  #back[hidden] { display: none; }
+  #btns > div[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -31,7 +32,7 @@
     <div id="gl"></div><svg id="lines" viewBox="0 0 1440 960"></svg><div id="labs"></div>
     <div id="head"><h1 id="name"></h1><p id="tag"></p></div>
     <div id="cap"></div>
-    <div id="back" data-ar-back hidden>← Whole object</div>
+    <div id="btns"><div id="whole" data-ar-button hidden>Put it together</div><div id="back" data-ar-back hidden>← Whole object</div></div>
   </div>
 </div>
 <script src="assets/scene.js"></script>
