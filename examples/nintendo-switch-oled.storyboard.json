@@ -1,0 +1,14 @@
+{
+  "format": "breakdown",
+  "slots": {
+    "object": {
+      "value": "nintendo-switch-oled"
+    },
+    "title": {
+      "value": "Inside the Switch OLED"
+    },
+    "tagline": {
+      "value": "A 7-inch screen, a 4310 mAh battery and two controllers"
+    }
+  }
+}

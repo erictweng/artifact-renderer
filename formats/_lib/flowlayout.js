@@ -10,6 +10,7 @@
 //    or the wrap from the end of row 1 to the start of row 2, runs along a lane in the free space and comes back in.
 export const AREA = { x0: 108, x1: 1332, y0: 262, y1: 826 };
 export const LIMITS = { steps: 10, columns: 10, oneRowColumns: 5, oneRowStack: 3, twoRowStack: 2 };
+export const MIN_BOX = { w: 180, h: 100 };
 const GAP_X = 46, GAP_X_LABELS = 96, GAP_Y = 34, GAP_ROWS = 66, LANE = 16;
 
 // [{id, to}] -> { rank[], edges[] } (edges hold list indexes; back = a loop to a step listed at or before it)
@@ -46,6 +47,12 @@ export function layout(steps) {
   // a column of one step gets a taller box than a column of three; the row stays centred either way
   const heightFor = (n) => Math.min(rows === 1 ? 220 : 200, (rowH - (n - 1) * GAP_Y) / n);
   // one row of up to 5 columns is centred across the page; two rows start at the left edge, like lines of text
+  // boxes smaller than this cannot hold a label and a note at the 25 px floor: say so before anything renders
+  const minH = Math.min(...stacks.map((c) => heightFor(c.length)));
+  if (W < MIN_BOX.w || minH < MIN_BOX.h) {
+    return { ok: false, why: `boxes would be ${Math.round(W)}×${Math.round(minH)} px; the smallest that holds text is ${MIN_BOX.w}×${MIN_BOX.h}` +
+      (gapX > GAP_X ? ". Words on arrows between neighbouring columns widen every gap; drop them, or use fewer columns" : ""), boxes: [], edges: [] };
+  }
   const used = per * W + (per - 1) * gapX, left = AREA.x0 + (AREA.x1 - AREA.x0 - used) / 2;
   const rowTop = (r) => AREA.y0 + r * (rowH + GAP_ROWS);
   const boxes = steps.map(() => null);
@@ -64,7 +71,7 @@ export function layout(steps) {
   const rowBoxes = (r) => boxes.filter((b) => b.row === r);
   const strip = (key) => {
     if (key === "over") { const t = Math.min(...rowBoxes(0).map((b) => b.y)); return [t - 26, t - 26 - 3 * LANE]; }
-    if (key === "under") { const t = Math.max(...rowBoxes(rows - 1).map((b) => b.y + b.h)) + 22; return [t, Math.min(t + 3 * LANE, 852)]; }
+    if (key === "under") { const t = Math.max(...rowBoxes(rows - 1).map((b) => b.y + b.h)) + 22; return [t, Math.min(t + 3 * LANE, 850)]; }
     const r = Number(key.slice(3)), top = Math.max(...rowBoxes(r).map((b) => b.y + b.h)) + 12, bot = Math.min(...rowBoxes(r + 1).map((b) => b.y)) - 24;
     return [top, bot];
   };
@@ -108,5 +115,6 @@ export function layout(steps) {
     if (!p.key) return { ...p.e, points: p.points, labelAt: p.labelAt, onLine: false };
     return { ...p.e, points: p.src(p.y).concat(p.dst(p.y)), labelAt: [p.mx, p.y], onLine: true };
   });
-  return { ok: true, rows, columns: R, boxes, edges: out };
+  // the caption moves down when a lane runs under the last row, so the two never share a line
+  return { ok: true, rows, columns: R, boxes, edges: out, captionY: byKey.has("under") ? 898 : 878 };
 }

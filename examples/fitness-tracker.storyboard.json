@@ -1,0 +1,10 @@
+{
+  "format": "flow",
+  "slots": {
+    "system": { "value": "fitness-tracker" },
+    "skin": { "value": "whiteboard" },
+    "title": { "value": "How Fitness Tracker works" },
+    "highlight": { "value": "rows" },
+    "highlight_label": { "value": "privacy lives in the DB" }
+  }
+}

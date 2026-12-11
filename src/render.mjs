@@ -59,15 +59,18 @@ export async function render(storyboard, outDir, { name = "artifact", requireSou
   writeFileSync(join(work, "index.html"), compositionHtml(format, v.values));
   writeFileSync(join(work, "package.json"), JSON.stringify({ name: `ar-${name}`, private: true }));
 
+  let selfWarnings = [];
   try {
     if (check && format.selfCheck) {
       report.stage = "check";
       const sc = await selfCheck(work);
       if (!sc.ok) { report.check = { ok: false, errors: sc.errors.map((e) => ({ area: "self", ...e })), warnings: [], allowed: [] }; return report; }
+      selfWarnings = sc.warnings.map((e) => ({ area: "self", ...e }));
     }
     if (check) {
       report.stage = "check";
       report.check = runCheck(work, format);
+      report.check.warnings = selfWarnings.concat(report.check.warnings);
       if (!report.check.ok) return report;
     }
     report.stage = "render";

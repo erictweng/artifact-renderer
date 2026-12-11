@@ -227,4 +227,44 @@ const live = {
     dispose(); build(id); hover = null; laidOutFor = null;
     return true; },
 };
+// Self-check (read by the render before anything is rendered): how much of each part can be seen in the finished
+// frame. Each part is drawn in its own flat colour into a small offscreen image, once with everything and once on
+// its own; seen = its pixels with everything / its pixels alone. A part mostly hidden cannot be read or hovered, so
+// the render warns and names the part that hides it: the fix is "move one of these two", not a guess.
+function screenReport() {
+  const cam = camera.clone(); pose(cam, BUILD_END);
+  const W2 = 360, H2 = 240, rt = new THREE.WebGLRenderTarget(W2, H2), px = new Uint8Array(W2 * H2 * 4);
+  const flat = items.map((_, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color((k + 1) * 20 / 255, 0x40 / 255, 0x80 / 255) }));
+  const saved = [];
+  root.traverse((o) => { if (o.isMesh) { saved.push([o, o.material, o.visible]); o.material = flat[o.userData.item.index]; } if (o.isLineSegments) saved.push([o, o.material, o.visible]); });
+  root.traverse((o) => { if (o.isLineSegments) o.visible = false; });
+  const floorWas = floor.visible, bg = scene.background, env = scene.environment; floor.visible = false; scene.background = null;
+  items.forEach((p) => p.group.position.copy(p.home).add(p.explode));
+  const count = (show) => {
+    items.forEach((p, k) => { p.group.visible = show(k); });
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
+    renderer.readRenderTargetPixels(rt, 0, 0, W2, H2, px); renderer.setRenderTarget(null);
+    const n = items.map(() => 0);
+    for (let q = 0; q < px.length; q += 4) if (px[q + 3] > 0) { const k = Math.round(px[q] / 20) - 1; if (k >= 0 && k < n.length && Math.abs(px[q + 1] - 0x40) < 3) n[k] += 1; }
+    return n;
+  };
+  const together = count(() => true), out = [];
+  items.forEach((p, k) => {
+    const alone = count((m) => m === k)[k];
+    if (alone < 4) return;   // too small to judge at this size
+    const seen = together[k] / alone;
+    if (seen < 0.35) {
+      // who hides it: the part whose pixels sit where this part would be
+      const mine = new Set(); count((m) => m === k); for (let q = 0; q < px.length; q += 4) if (px[q + 3] > 0) mine.add(q);
+      count(() => true); const by = items.map(() => 0); mine.forEach((q) => { const c = Math.round(px[q] / 20) - 1; if (c >= 0 && c !== k && c < by.length) by[c] += 1; });
+      const front = items[by.indexOf(Math.max(...by))];
+      out.push({ severity: "warning", code: "part_hidden", message: `"${p.def.label}" is only ${Math.round(seen * 100)}% visible when apart; "${front ? front.def.label : "another part"}" hides it. Change one of their \`explode\` directions.` });
+    }
+  });
+  items.forEach((p) => { p.group.visible = true; });
+  saved.forEach(([o, m, vis]) => { o.material = m; o.visible = vis; });
+  floor.visible = floorWas; scene.background = bg; scene.environment = env; rt.dispose(); flat.forEach((m) => m.dispose());
+  return out;
+}
 mount({ el: $("stage"), duration: 8, buildEnd: BUILD_END, draw, live });
+window.AR_PROBLEMS = screenReport();

@@ -1,0 +1,323 @@
+{
+ "id": "fitness-tracker",
+ "name": "Fitness Tracker",
+ "caption": "Simplified map, read from the code at 72c77c3.",
+ "checked": "2026-12-10",
+ "repo": {
+  "name": "fitness-tracker",
+  "path": "~/projects/fitness-tracker",
+  "commit": "72c77c3"
+ },
+ "notes": "Read on 2026-12-10 from the code, the SQL migrations, the workflows and docs/design_doc.md at 72c77c3 (branch m5-whoop, the M5 WHOOP commit; main is one merge behind it). Left out: the screens themselves, saved foods and saved meals management, the OAuth consent lock-down that only lets the real Claude connect, the privacy page, the e2e and unit test suites, and the planned move to Eric's own server. Not checked: whether the backup secrets and the R2 bucket are set up in GitHub (the workflow warns and does nothing until they are), and whether migration 0007 has been run against the hosted database.",
+ "steps": [
+  {
+   "id": "signin",
+   "label": "Invite-only sign-in",
+   "note": "Google, no passwords",
+   "who": "Supabase",
+   "detail": "A trigger on auth.users raises not_invited unless your email has an open invite, then makes your profile.",
+   "sources": [
+    "supabase/migrations/0001_init.sql#L157-L182",
+    "src/app/auth/google/route.ts",
+    "src/app/auth/callback/route.ts"
+   ],
+   "to": [
+    "setup"
+   ]
+  },
+  {
+   "id": "setup",
+   "label": "Targets from you",
+   "note": "height, weight, goal",
+   "who": "Eric, once",
+   "detail": "Mifflin-St Jeor resting burn times an activity factor, then the goal: cut -500, maintain 0, bulk +250.",
+   "sources": [
+    "src/app/onboarding/actions.ts",
+    "src/lib/domain/targets.ts#L9-L60"
+   ],
+   "to": [
+    "log",
+    "claude",
+    "whoop"
+   ]
+  },
+  {
+   "id": "log",
+   "label": "You log it",
+   "note": "food, weight, gym",
+   "who": "Eric's phone",
+   "detail": "Quick add, a saved food by servings or grams, or a whole saved meal. Entries copy the food's numbers.",
+   "sources": [
+    "src/app/today/add-sheet.tsx",
+    "src/app/entries/actions.ts",
+    "src/app/foods/actions.ts",
+    "src/app/weight/actions.ts",
+    "src/app/workouts/actions.ts"
+   ],
+   "to": [
+    "rows"
+   ],
+   "steps": [
+    {
+     "id": "pick",
+     "label": "Quick add or saved",
+     "note": "serving or grams",
+     "who": "Eric",
+     "detail": "Quick add takes calories and protein. A saved food scales by servings or grams; a meal logs several.",
+     "sources": [
+      "src/app/today/add-sheet.tsx",
+      "src/app/foods/actions.ts#L60-L110"
+     ],
+     "to": [
+      "check"
+     ]
+    },
+    {
+     "id": "check",
+     "label": "Check it",
+     "note": "unknown is not 0",
+     "who": "the app",
+     "detail": "Protein required by default, fat and carbs optional. Over 5,000 kcal asks you to confirm first.",
+     "sources": [
+      "src/lib/domain/entries.ts#L51-L86"
+     ],
+     "to": [
+      "online"
+     ]
+    },
+    {
+     "id": "online",
+     "label": "Any signal?",
+     "note": "send now or wait",
+     "who": "the phone",
+     "detail": "Online it goes straight to the server; offline it waits on the phone while the app is still open.",
+     "sources": [
+      "src/lib/offline-queue.ts#L9-L30"
+     ],
+     "to": [
+      "send",
+      "queue"
+     ]
+    },
+    {
+     "id": "send",
+     "label": "Upsert by id",
+     "note": "no duplicates",
+     "who": "server action",
+     "detail": "The phone makes the entry id and the server upserts on it, so a retry never writes the entry twice.",
+     "sources": [
+      "src/app/entries/actions.ts#L52-L66"
+     ]
+    },
+    {
+     "id": "queue",
+     "label": "Waiting to sync",
+     "note": "kept on the phone",
+     "who": "localStorage",
+     "detail": "New logs only, keyed by user id. Edits and deletes need a connection, so they are never queued.",
+     "sources": [
+      "src/lib/offline-queue.ts#L9-L30"
+     ],
+     "to": [
+      "retry"
+     ]
+    },
+    {
+     "id": "retry",
+     "label": "Retry when back",
+     "note": "10 tries, then fail",
+     "who": "code",
+     "detail": "A stuck item is skipped, not blocking the rest. After 10 tries it shows failed, with Retry and Discard.",
+     "sources": [
+      "src/lib/domain/queue.ts#L1-L32"
+     ],
+     "to": [
+      {
+       "id": "send",
+       "label": "resend"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "claude",
+   "label": "Or tell Claude",
+   "note": "marked via Claude",
+   "who": "Claude",
+   "detail": "Six tools at /api/mcp: get_day, log_food, log_weight, log_workout, edit_entry, list_recent_foods.",
+   "sources": [
+    "src/app/api/mcp/route.ts",
+    "src/lib/mcp/server.ts#L39-L113",
+    "src/lib/mcp/auth.ts#L16-L30",
+    "docs/CLAUDE-CONNECTOR.md"
+   ],
+   "to": [
+    "rows"
+   ]
+  },
+  {
+   "id": "whoop",
+   "label": "WHOOP fills in",
+   "note": "burn + workouts",
+   "who": "on open",
+   "detail": "Read-only cycles and workouts. A cycle's burn counts toward the app day its start falls on.",
+   "sources": [
+    "src/lib/whoop/sync.ts#L35-L60",
+    "src/lib/domain/whoop.ts#L26-L50",
+    "docs/WHOOP.md"
+   ],
+   "to": [
+    "rows"
+   ]
+  },
+  {
+   "id": "rows",
+   "label": "Your rows only",
+   "note": "the database says no",
+   "who": "Postgres RLS",
+   "detail": "Row-level security on every data table, user_id = auth.uid(). No admin bypass; Claude gets the same.",
+   "sources": [
+    "supabase/migrations/0001_init.sql#L1-L8",
+    "supabase/tests/migration_checks.sql"
+   ],
+   "to": [
+    "today",
+    "trend",
+    "suggest"
+   ],
+   "steps": [
+    {
+     "id": "rls",
+     "label": "Row-level security",
+     "note": "your rows only",
+     "who": "Postgres",
+     "detail": "Select, insert, update and delete policies keyed to auth.uid() on the profile and every data table.",
+     "sources": [
+      "supabase/migrations/0001_init.sql#L48-L147"
+     ],
+     "to": [
+      "admin"
+     ]
+    },
+    {
+     "id": "admin",
+     "label": "Admin sees emails",
+     "note": "not your log",
+     "who": "RPCs",
+     "detail": "Admin powers are a few security-definer RPCs over invites and the user list. Data tables have none.",
+     "sources": [
+      "supabase/migrations/0001_init.sql#L183-L254",
+      "src/app/admin/actions.ts"
+     ],
+     "to": [
+      "limits"
+     ]
+    },
+    {
+     "id": "limits",
+     "label": "Claude's limits",
+     "note": "no deletes",
+     "who": "the DB",
+     "detail": "The connector can read and write entries, not delete rows, change settings or read the WHOOP token.",
+     "sources": [
+      "supabase/migrations/0006_m45_claude_workouts.sql",
+      "supabase/migrations/0007_m5_whoop.sql"
+     ],
+     "to": [
+      "proof"
+     ]
+    },
+    {
+     "id": "proof",
+     "label": "Proved in CI",
+     "note": "every push",
+     "who": "GitHub",
+     "detail": "migration_checks.sql asserts one user cannot read another's rows and the admin cannot read any log.",
+     "sources": [
+      "supabase/tests/migration_checks.sql",
+      ".github/workflows/ci.yml"
+     ],
+     "to": [
+      "export",
+      "wipe",
+      "backup"
+     ]
+    },
+    {
+     "id": "export",
+     "label": "Export a zip",
+     "note": "a CSV per table",
+     "who": "you",
+     "detail": "Every row you logged, paged 1,000 at a time so a big table is not silently cut off.",
+     "sources": [
+      "src/app/export/route.ts",
+      "src/lib/export-data.ts"
+     ]
+    },
+    {
+     "id": "wipe",
+     "label": "Delete account",
+     "note": "cascades now",
+     "who": "you",
+     "detail": "Deleting your login cascades through every table, and the phone's unsent queue is cleared too.",
+     "sources": [
+      "src/app/account/actions.ts"
+     ]
+    },
+    {
+     "id": "backup",
+     "label": "Nightly backup",
+     "note": "encrypted, keep 30",
+     "who": "3 AM job",
+     "detail": "pg_dump encrypted with age to Cloudflare R2. It warns and does nothing until the secrets are set.",
+     "sources": [
+      ".github/workflows/backup.yml",
+      "scripts/backup.sh",
+      "docs/BACKUP.md"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "today",
+   "label": "Today",
+   "note": "what's left today",
+   "who": "the app",
+   "detail": "Calories and protein left, eaten and target. Blank fat or carbs read unknown, never 0. Burn too.",
+   "sources": [
+    "src/app/today/today-view.tsx",
+    "src/lib/domain/entries.ts#L1-L22"
+   ]
+  },
+  {
+   "id": "trend",
+   "label": "History and trend",
+   "note": "7 or 30 days",
+   "who": "charts",
+   "detail": "Calories and protein against the target in force that day. Days you did not log stay gaps, not zeros.",
+   "sources": [
+    "src/app/history/page.tsx",
+    "src/lib/domain/history.ts#L1-L40"
+   ]
+  },
+  {
+   "id": "suggest",
+   "label": "Weekly suggestion",
+   "note": "accept or dismiss",
+   "who": "never auto",
+   "detail": "From your 7-day average weight, plus WHOOP's 14-day burn after a week. A cut never goes below resting.",
+   "sources": [
+    "src/lib/suggest.ts#L43-L77",
+    "src/app/today/suggestion-card.tsx",
+    "src/app/weight/actions.ts#L75-L86"
+   ],
+   "to": [
+    {
+     "id": "setup",
+     "label": "accept"
+    }
+   ]
+  }
+ ]
+}

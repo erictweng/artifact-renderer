@@ -70,6 +70,10 @@ node bin/ar.mjs render <storyboard.json>         # about 10 s; writes out/<name>
 Storyboard: `{"format":"breakdown","slots":{"object":{"value":"<id>"},"title":{"value":"..."}}}`. Add
 `"focus":{"value":"<system id>"}` for a clip of one system opened up.
 
+The render measures how much of each part shows when apart and prints `⚠ part_hidden: "<part>" is only N%
+visible; "<other>" hides it`. Fix that first: change the `explode` of one of those two. Do not write your own
+projection script; the warning already did it.
+
 **Open the poster and look at it.** Fix what you see by changing `explode` and `at` only, at most two rounds:
 - A part hidden behind another: on screen, +x goes right, +z comes toward the viewer and left, y goes up.
 - Everything tiny: one part travels too far and the view shrank to fit it. Pull it in.
@@ -79,6 +83,7 @@ Storyboard: `{"format":"breakdown","slots":{"object":{"value":"<id>"},"title":{"
 Facts come from what the user points at (a repo, a README, notes) or says in the prompt. Read it before writing.
 
 ### Reuse first
+Reusing is the fast path (a cold run took about a minute): verify, render the existing storyboard, report.
 `systems/<id>.json` is the library and the memory, like `objects/`. If the system is there, run
 `node bin/ar.mjs system <id> --verify`: it says whether its repo has moved since it was read. Moved: re-read the
 files it cites and update the steps that changed, then the commit and the date.
@@ -108,6 +113,9 @@ node bin/ar.mjs render examples/<name>.storyboard.json
 A storyboard: `{"format":"flow","slots":{"system":{"value":"<id>"},"skin":{"value":"whiteboard"},"title":{"value":"..."},
 "highlight":{"value":"<step id>"},"highlight_label":{"value":"why"}}}`. Add `"focus"` to show the inside of a step.
 The render measures every box first and stops with `text_does_not_fit` naming the step: shorten that step's text.
+`ar system <id>` also says when boxes would be too small to hold text. Words on arrows between neighbouring
+columns widen every gap on that level; on a crowded level (5 columns, or a fork) leave fork arrows unlabelled and
+let the step names say it.
 Look at the poster: arrows that cross a box, a label far from its line. Two fix rounds at most.
 
 ### The smaller formats

@@ -49,6 +49,12 @@
 - [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
+## M9 — cold runs (PR open)
+- [x] agent: 3 fresh workers from a prompt alone (new object, new system, reuse); timed and checked
+- [x] agent: fixes for what they hit (part_hidden warning, too-small boxes are an error, skill notes)
+- [ ] Eric: merge the M9 PR
+- [ ] Eric: give one prompt of your own
+
 ## Still open from earlier
 - [ ] Eric: phone check on a real phone (M2)
 - [ ] Eric: publish one export as a real Claude artifact (M3)
