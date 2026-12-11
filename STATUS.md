@@ -1,10 +1,14 @@
 # Status
 
-**2026-12-11 — M10 (draft mode) built; PR waiting on Eric.** M0–M9 merged (PRs #1–#10). See docs/M10.md.
+**2026-12-11 — M11 (streaming studio) built; PR waiting on Eric.** M0–M10 merged (PRs #1–#11). See docs/M11.md.
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
 - Objects on demand (`objects/`, `breakdown` format): two levels, sourced facts, outlines and turned profiles,
-  finishes. Library: Raspberry Pi, Tesla Roadster 2008, Tesla Roadster 2026.
+  finishes. Library: Raspberry Pi, Tesla Roadster 2008, Tesla Roadster 2026, Nintendo Switch OLED, Game Boy.
+- Draft mode (M10): `ar draft "<thing>" --check` puts a new object on screen in ~20-60 s from the model's own
+  knowledge (marked unchecked); a background worker then sources every line (~9 min). Library hits: 0.1 s.
+- Studio (M11): `ar studio` (Tailscale :4593). Type a thing; the first system is on screen in ~4-7 s and the
+  whole object in ~17-26 s, drawn while the model writes it.
 - Systems on demand (`systems/`, `flow` format, M8): up to 10 steps with forks, loops and skips, laid out
   automatically in one or two rows; a step can open into 10 of its own. Sources can be files in a repo at a
   commit, and `ar system <id> --verify` checks they exist and whether the repo has moved since.
@@ -13,7 +17,7 @@ Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thi
 - `skills/artifact/SKILL.md`: object → breakdown; system → flow (drawing for one three-step idea, terminal for a
   command); 3D diagram only when asked. Reuse the library first.
 - Measured once: Nineteenth, opening the repo to a verified system file in 37 s, render 8.5-11.7 s.
-- 120 tests pass (`npm test`, about 6.5 minutes).
+- 123 tests pass (`npm test`, about 6.5 minutes).
 
 Not done / not verified
 - Cold runs (M9): fresh agents ran the skill from a prompt alone. Reuse 69 s; a new system 6.3 min; a new object

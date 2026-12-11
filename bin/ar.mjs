@@ -7,6 +7,7 @@
 //   ar export <storyboard.json> [--out f]  one self-contained HTML file (offline, Claude artifacts)
 //   ar doc <file.doc.md> [--out dir]       a document: prose + artifact blocks -> one scrolling page, then checked in a browser
 //   ar object <id>                      check objects/<id>.json
+//   ar studio [--port n]                type a thing, watch its systems appear while the model writes (streaming)
 //   ar draft "<thing>" [--check] [--video] [--model m]   an object on screen in seconds, checked afterwards
 //   ar serve <dir> [--port n]            preview a live build
 import { loadFormats } from "../src/formats.mjs";
@@ -19,6 +20,7 @@ import { buildDoc, checkDoc } from "../src/doc.mjs";
 import { loadObjects, loadObject, validateObject } from "../src/objects.mjs";
 import { loadSystems, loadSystem, validateSystem, verifySources } from "../src/systems.mjs";
 import { draft } from "../src/draft.mjs";
+import { studio } from "../src/stream.mjs";
 import { readFileSync } from "node:fs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -137,10 +139,14 @@ if (cmd === "formats" && flag("--json")) {
     (r.errors || []).forEach((w) => console.log(`    ✗ ${w.code}: ${w.message}`));
     if (r.checker) console.log(r.checker.run ? `  check started in the background: hsub run ${r.checker.run}` : `  ✗ check did not start: ${r.checker.error}`);
   } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
+} else if (cmd === "studio") {
+  // ar studio [--port n]: a page to type a thing into and watch it drawn while the model writes it
+  const s = await studio({ port: Number(opt("--port", 4592)), host: opt("--host", "127.0.0.1") });
+  console.log(`studio at ${s.url}`);
 } else if (cmd === "serve" && file) {
   const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
   console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar draft "<thing>" [--check] [--video] [--model m] | ar system <id> [--verify] | ar serve <dir> [--port n]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar draft "<thing>" [--check] [--video] [--model m] | ar studio [--port n] | ar system <id> [--verify] | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

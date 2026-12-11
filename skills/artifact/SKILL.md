@@ -31,6 +31,8 @@ The folder `objects/` is the memory. `formats --json` shows each object with the
   The draft is written from the model's memory: no sources, `"status": "draft"`, and the caption says the facts are
   unchecked. Say so when you show it. `--check` starts a worker that sources every line, fixes or drops what it
   cannot source, removes the draft status and adds the video (about 10 minutes). Report the check's corrections.
+- **Someone wants to watch it being drawn:** send them the studio (`node bin/ar.mjs studio`, Tailscale port 4593):
+  the first system shows in ~5 s and the rest arrive as the model writes them. Same draft rules as above.
 - **It is not there and nobody is waiting:** build it fully (below), then it is there for next time.
 
 ### Look up
