@@ -1,6 +1,6 @@
 # Status
 
-**2026-12-10 — M8 (system maps) built; PR waiting on Eric.** M0–M7 merged (PRs #1–#8). See docs/M8.md.
+**2026-12-10 — M0–M8 merged (PRs #1–#9).** See docs/M8.md.
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
 - Objects on demand (`objects/`, `breakdown` format): two levels, sourced facts, outlines and turned profiles,

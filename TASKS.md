@@ -41,12 +41,12 @@
 ## M7 — more detail (merged, PR #8)
 - [x] agent: outline and turned-profile shapes, finishes, panel lines; detailed 2008 Roadster; 2026 Roadster from Eric's reference photo
 
-## M8 — system maps (PR open)
+## M8 — system maps (merged, PR #9)
 - [x] agent: `systems/` library (two levels, repo sources at a commit, `ar system <id> --verify`)
 - [x] agent: `flow` format: automatic layout (one or two rows, forks, loops, skips), 4 skins, open / back live
 - [x] agent: render self-check (`text_does_not_fit`) for formats that measure their own text
 - [x] agent: Zoro, Nineteenth and the artifact skill mapped from their code; skill section 3 rewritten
-- [ ] Eric: judge the look; merge the M8 PR
+- [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
 ## Still open from earlier
