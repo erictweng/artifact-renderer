@@ -49,10 +49,10 @@
 - [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
-## M11 — streaming studio (PR open)
+## M11 — streaming studio (merged, PR #12)
 - [x] agent: `ar studio`: streamed draft call, systems shown as they close, framing glides, final swap
 - [x] agent: timed 10 things; thinking kept off (MAX_THINKING_TOKENS=0 + --effort low)
-- [ ] Eric: try the studio; merge the M11 PR
+- [x] Eric: merged #12
 - [ ] later: keep the studio running after a reboot; start the background check from the studio
 
 ## M10 — draft mode (merged, PR #11)
