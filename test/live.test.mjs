@@ -21,7 +21,7 @@ before(async () => {
   await buildLive(NAMES.map((n) => join(EX, `${n}.storyboard.json`)), dir);
   site = await serve(dir); base = site.url;
   browser = await chromium.launch();
-}, { timeout: 300000 });
+}, { timeout: 900000 });   // builds every example first (about 3 to 6 minutes for 18, longer under load)
 after(async () => { if (browser) await browser.close(); if (site) site.server.close(); });
 
 async function open(opts = {}, init) {
