@@ -1,6 +1,6 @@
 # Status
 
-**2026-12-11 — M12 (check first, then store) built; PR waiting on Eric.** M0–M11 merged (PRs #1–#12). See docs/M12.md.
+**2026-12-11 — M12 (check first, then store) merged.** M0–M12 merged (PRs #1–#13). See docs/M12.md.
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
 - Objects on demand (`objects/`, `breakdown` format): two levels, sourced facts, outlines and turned profiles,
