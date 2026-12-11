@@ -1,0 +1,26 @@
+{
+  "id": "flow",
+  "name": "System map",
+  "duration": 8,
+  "posterTime": 0.3,
+  "canvas": { "width": 1440, "height": 960, "fps": 30 },
+  "summary": "A system from the library (systems/<id>.json) draws itself step by step: boxes, arrows, forks and loops, laid out automatically. Up to 10 steps; a step can open into up to 10 of its own. Skins: notepad, whiteboard, chalkboard, terminal.",
+  "slots": [
+    { "id": "system", "type": "system", "label": "System from the library (systems/<id>.json)", "required": true },
+    { "id": "focus", "type": "systemOpen", "of": "system", "label": "Open one step into its own steps (optional)", "required": false },
+    { "id": "skin", "type": "enum", "label": "Skin", "required": true, "options": ["whiteboard", "notepad", "chalkboard", "terminal"] },
+    { "id": "title", "type": "string", "label": "Title", "required": true, "maxLength": 40 },
+    { "id": "highlight", "type": "systemStep", "of": "system", "within": "focus", "label": "Step to circle (optional)", "required": false },
+    { "id": "highlight_label", "type": "string", "label": "Why it is circled", "required": false, "maxLength": 28 }
+  ],
+  "inputs": [],
+  "interactions": ["scrub", "hover"],
+  "selfCheck": true,
+  "lintAllow": ["nested_structure_needs_subcomposition", "non_deterministic_code"],
+  "lintAllowWhy": "The stage is one element by design (one draw function), so it is not split into sub-compositions. rough.js contains Math.random but is always given a fixed seed here, and a test compares two renders pixel for pixel.",
+  "assets": [
+    { "from": "node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2", "to": "fonts/caveat-700.woff2" },
+    { "from": "node_modules/@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2", "to": "fonts/permanent-marker-400.woff2" },
+    { "from": "node_modules/@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2", "to": "fonts/patrick-hand-400.woff2" }
+  ]
+}

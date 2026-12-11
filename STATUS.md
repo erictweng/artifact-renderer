@@ -1,32 +1,28 @@
 # Status
 
-**2026-12-10 — M0–M7 merged (PRs #1–#8).** Latest: M7 more detail + 2026 Roadster (see docs/M7.md).
+**2026-12-10 — M8 (system maps) built; PR waiting on Eric.** M0–M7 merged (PRs #1–#8). See docs/M8.md.
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
-- Objects on demand: a file dropped into `objects/` can be rendered with no other edit.
-- Two levels: up to 10 systems, each opening into up to 10 parts. Clips take a `focus` slot; live pages open a
-  system on click (or a second tap) and have a back button.
-- Shapes: box, rounded box, cylinder, sphere, wedge, tube, wheel, with rotate, repeat and opacity. The view scales
-  itself to any object size and unit.
-- Every detail line must list the sources it was checked against, and an object carries the date checked.
-- `skills/artifact/SKILL.md`: pick the format (object → breakdown; system → drawing or terminal; 3D diagram only
-  when asked), reuse the library first, otherwise look up, write, check, render, look, fix.
-- Tesla Roadster (2008), made from the prompt: 8 systems, 4 of which open into 11 parts. Renders in 9 to 12 s.
-- 94 tests pass (`npm test`, about 6 minutes).
+- Objects on demand (`objects/`, `breakdown` format): two levels, sourced facts, outlines and turned profiles,
+  finishes. Library: Raspberry Pi, Tesla Roadster 2008, Tesla Roadster 2026.
+- Systems on demand (`systems/`, `flow` format, M8): up to 10 steps with forks, loops and skips, laid out
+  automatically in one or two rows; a step can open into 10 of its own. Sources can be files in a repo at a
+  commit, and `ar system <id> --verify` checks they exist and whether the repo has moved since.
+  Library: Zoro (Prepare opens into 10 steps), Nineteenth invite cascade, the artifact skill itself.
+- Formats measuring their own text (`"selfCheck": true`) stop the render with `text_does_not_fit` before rendering.
+- `skills/artifact/SKILL.md`: object → breakdown; system → flow (drawing for one three-step idea, terminal for a
+  command); 3D diagram only when asked. Reuse the library first.
+- Measured once: Nineteenth, opening the repo to a verified system file in 37 s, render 8.5-11.7 s.
+- 110 tests pass (`npm test`, about 7.5 minutes).
 
 Not done / not verified
-- **No fresh agent has run the `artifact` skill from a prompt alone.** The Roadster was written by the agent that
-  wrote the skill, following its steps.
-- Look-up and writing time is not measured. Only the render is (under 30 s).
-- The Roadster's inner part sizes and positions, and its wheel and tyre sizes, are not checked (listed in its `notes`).
-- "Every single component" is not met: 19 labelled things, limited to parts with a sourced fact.
-- The systems path (drawing, terminal from a prompt) is instructions in the skill only; nothing new was built or tried for it.
+- **No fresh agent has run the `artifact` skill from a prompt alone**, for an object or a system.
+- The 37 s look-up was done by the agent that built the format; a fresh agent will be slower.
+- A system whose code is not in git (for example `hsub`) cannot cite its files yet.
+- The Roadsters' inner sizes and positions are guesses (listed in their `notes`).
 - Nothing has run on a real phone or in Safari (open since M2). No export has run inside a real Claude artifact (open since M3).
 
 Known gaps
-- Objects are plain shapes. The Roadster reads as "a car", not as a Roadster.
-- A system's leader line points at the middle of its parts (the "Wheels" line points under the chassis).
-- `drawing` is fixed at three boxes; a system with more steps needs several artifacts or a document.
 - Text inside an artifact is about 7 px tall on a 390 px-wide phone.
-
-Next: Eric tries a prompt of his own; then widen what systems can be drawn (more than three boxes) if that is where it falls short.
+- Crowded flow levels (stacks in two rows) have small boxes: notes must stay around 16 characters.
+- Lane labels for several loops sit close together in the gap between rows.

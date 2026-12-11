@@ -13,11 +13,12 @@ file. You pick a format and fill data. You never write animation code, HTML, CSS
 | The prompt is about | Format | Notes |
 |---|---|---|
 | A physical object and what is inside it | `breakdown` | Needs an object in the library. Go to section 2. |
-| How a system, pipeline or idea works | `drawing` | The default for systems. Three boxes, one circled. Skins: notepad, whiteboard, chalkboard. |
+| How a real system or pipeline works (more than 3 steps, forks, loops) | `flow` | The default for systems. Needs a system in the library. Go to section 3. Skins: whiteboard, notepad, chalkboard, terminal. |
+| One idea in three steps | `drawing` | Three boxes, one circled. Good for "how X works" in one breath. |
 | A command, a tool, or "run X and get Y" | `terminal` | Use when there is a real command and a real result. |
 | The user says "3D diagram" | `diagram3d` | Only when asked for. |
 
-`node bin/ar.mjs formats --json` lists every format with its slots and limits, and every object. That list is all
+`node bin/ar.mjs formats --json` lists every format with its slots and limits, every object and every system. That list is all
 there is. If nothing fits, say `NO FORMAT FITS: <what it would need>` and stop. Do not bend a format.
 
 ## 2. Objects: reuse first, look up second
@@ -74,12 +75,45 @@ Storyboard: `{"format":"breakdown","slots":{"object":{"value":"<id>"},"title":{"
 - Everything tiny: one part travels too far and the view shrank to fit it. Pull it in.
 - A leader line crossing a part: move that part, not the label.
 
-## 3. Systems: drawing and terminal
+## 3. Systems: `flow` first (also drawing and terminal)
 Facts come from what the user points at (a repo, a README, notes) or says in the prompt. Read it before writing.
+
+### Reuse first
+`systems/<id>.json` is the library and the memory, like `objects/`. If the system is there, run
+`node bin/ar.mjs system <id> --verify`: it says whether its repo has moved since it was read. Moved: re-read the
+files it cites and update the steps that changed, then the commit and the date.
+
+### Read the system
+- For one of the user's repos: its README, the entry points, the scheduled jobs, the main modules' top comments.
+  Write down per step: what happens, who or what runs it (Eric, cron, an LLM, code), and the files that show it.
+- A step you cannot point at a file or a page for does not go in.
+
+### Write `systems/<id>.json`
+- `id`, `name`, `caption` (must say "simplified"; keep it under about 55 characters so it fits on one line),
+  `checked` (date), `repo: {name, path, commit}` for a repo (the short sha you read), `notes` (what was left out).
+- Up to **10 steps**. A step may open into up to **10 steps** of its own (`steps`). No third level.
+- Each step: `id`, `label` (22), `note` (30, shown under the label), `who` (14, shown as a tab on the box),
+  `detail` (110, hover), `sources` (paths inside the repo like `zoro/ingest.py` or `zoro/ingest.py#L10-L40`, or
+  http(s) pages), `to` (the step ids it leads to; `{ "id", "label" }` for a word on the arrow, 12 characters).
+- An arrow to an earlier step is a loop; it is drawn under the row. Arrows only join steps on the same level.
+- Layout is automatic: 1-5 columns is one row, 6-10 wrap into two. A column holds 3 steps in one row, 2 in two.
+  `ar system <id>` says when it does not fit; group steps, or move detail into a step that opens.
+- Crowded levels have small boxes: keep notes to about 16 characters there, `who` to one or two words.
+
+### Check, render, look, fix
+```bash
+node bin/ar.mjs system <id> --verify           # limits, sources, and every repo path exists at the commit
+node bin/ar.mjs render examples/<name>.storyboard.json
+```
+A storyboard: `{"format":"flow","slots":{"system":{"value":"<id>"},"skin":{"value":"whiteboard"},"title":{"value":"..."},
+"highlight":{"value":"<step id>"},"highlight_label":{"value":"why"}}}`. Add `"focus"` to show the inside of a step.
+The render measures every box first and stops with `text_does_not_fit` naming the step: shorten that step's text.
+Look at the poster: arrows that cross a box, a label far from its line. Two fix rounds at most.
+
+### The smaller formats
 - Give a slot `"source": "<file or address>"` when you can. Anything made up to show the idea carries
   `"illustrative": true`, and the caption slot must then say so.
-- `drawing` is exactly three boxes in a row with one circled. If the system needs more, make two artifacts or a
-  document (`skills/artifact-doc`), or say no format fits.
+- `drawing` is exactly three boxes in a row with one circled: one idea in one breath, not a whole system.
 - Fill the `*_detail` slots with something the picture does not already say.
 
 ## 4. Deliver

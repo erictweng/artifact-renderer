@@ -11,7 +11,7 @@ import { buildLive } from "../src/live.mjs";
 import { serve } from "../src/serve.mjs";
 
 const EX = join(ROOT, "examples");
-const NAMES = ["opencli", "magnitude", "raspberry-pi", "tesla-roadster", "tesla-roadster-battery", "tesla-roadster-2026", "tesla-roadster-2026-thrust", "cold-gas-thrust", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
+const NAMES = ["opencli", "magnitude", "raspberry-pi", "tesla-roadster", "tesla-roadster-battery", "tesla-roadster-2026", "tesla-roadster-2026-thrust", "cold-gas-thrust", "zoro", "zoro-prepare", "artifact-skill", "nineteenth", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
 let browser, site, base;
 const problems = []; // page errors and requests that left the test server, across every page opened here
 
@@ -21,7 +21,7 @@ before(async () => {
   await buildLive(NAMES.map((n) => join(EX, `${n}.storyboard.json`)), dir);
   site = await serve(dir); base = site.url;
   browser = await chromium.launch();
-}, { timeout: 300000 });
+}, { timeout: 900000 });   // builds every example first (about 3 to 6 minutes for 18, longer under load)
 after(async () => { if (browser) await browser.close(); if (site) site.server.close(); });
 
 async function open(opts = {}, init) {
@@ -164,6 +164,44 @@ test("tesla-roadster: a system that has parts opens into them (click, or tap twi
   assert.deepEqual([(await state(t.page, id)).part, await view(t.page)], ["battery", null], "one tap should only show the detail");
   await t.page.touchscreen.tap(x, y);
   await t.page.waitForFunction((id) => document.getElementById(id).view === "battery", id, { timeout: 5000 });
+  await t.ctx.close();
+});
+
+test("zoro: a step shows its detail on hover; a step with steps inside opens (click, or tap twice), and back returns", { timeout: 120000 }, async () => {
+  const id = "zoro";
+  const boxes = (page) => frameOf(page, id).evaluate(() => [...document.querySelectorAll("[data-part]")].map((e) => e.dataset.part));
+  const park = async (page) => { await show(page, id); await page.evaluate((id) => document.getElementById(id).seek(0), id); await page.waitForTimeout(300); };
+  const { ctx, page } = await open();
+  await park(page);
+  assert.equal((await boxes(page)).length, 10);
+  // hover a step that does not open: its detail, with who runs it
+  const [sx, sy] = await partPoint(page, id, '[data-part="screen"]');
+  await hoverUntil(page, id, sx, sy);
+  assert.equal((await state(page, id)).part, "screen");
+  assert.match((await state(page, id)).detail, /code: Title, level and location rules/);
+  await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(400);
+  assert.equal(await page.evaluate((id) => document.getElementById(id).view ?? null, id), null, "a step with nothing inside must not open");
+  // Prepare opens into its 10 steps
+  const [px, py] = await partPoint(page, id, '[data-part="prepare"]');
+  await hoverUntil(page, id, px, py);
+  assert.match((await state(page, id)).detail, /open its 10 steps/);
+  await page.mouse.down(); await page.mouse.up();
+  await page.waitForFunction((id) => document.getElementById(id).view === "prepare", id, { timeout: 5000 });
+  assert.deepEqual((await boxes(page)).sort(), ["company", "coverage", "critic", "drafts", "fit", "parent", "posting", "result", "role", "tailor"]);
+  assert.equal(await frameOf(page, id).locator("#back").isVisible(), true);
+  await frameOf(page, id).locator("#back").click();
+  await page.waitForFunction((id) => document.getElementById(id).view === null, id, { timeout: 5000 });
+  assert.equal((await boxes(page)).length, 10);
+  assert.equal(await frameOf(page, id).locator("#back").isVisible(), false);
+  await ctx.close();
+  // touch: the first tap shows the detail, the second opens
+  const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+  await park(t.page);
+  const [tx, ty] = await partPoint(t.page, id, '[data-part="prepare"]');
+  await t.page.touchscreen.tap(tx, ty); await t.page.waitForTimeout(300);
+  assert.equal((await state(t.page, id)).part, "prepare", "one tap should only show the detail");
+  await t.page.touchscreen.tap(tx, ty);
+  await t.page.waitForFunction((id) => document.getElementById(id).view === "prepare", id, { timeout: 5000 });
   await t.ctx.close();
 });
 

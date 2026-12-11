@@ -2,6 +2,7 @@
 // HyperFrames 0.10.25 does not enforce slot lengths or required slots, so this is the gate before any render.
 import { MAX_LOOP_SECONDS } from "./formats.mjs";
 import { objectIds, loadObject, validateObject } from "./objects.mjs";
+import { systemIds, loadSystem, validateSystem, stepsOf } from "./systems.mjs";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const len = (s) => [...s].length; // count characters, not UTF-16 units
@@ -70,6 +71,29 @@ export function validate(storyboard, formats, opts = {}) {
       const opens = o && Array.isArray(o.parts) ? o.parts.filter((p) => p && Array.isArray(p.parts)).map((p) => p.id) : [];
       if (typeof v !== "string" || !opens.includes(v)) {
         err("unknown_part", `Slot "${spec.id}": "${v}" is not a system that opens. ${opens.length ? `Those are: ${opens.join(", ")}.` : "This object has none."}`, spec.id); continue;
+      }
+    } else if (spec.type === "system") {
+      // a system from the library folder (systems/<id>.json), usable as soon as the file is there
+      const ids = systemIds();
+      if (typeof v !== "string" || !ids.includes(v)) {
+        err("unknown_system", `Slot "${spec.id}": no system "${v}" in the library. It has: ${ids.join(", ") || "nothing"}.`, spec.id); continue;
+      }
+      const sc = validateSystem(loadSystem(v), v);
+      if (!sc.ok) { err("bad_system", `System "${v}" fails its check: ${sc.errors.slice(0, 3).map((e) => e.message).join(" ")}`, spec.id); continue; }
+    } else if (spec.type === "systemOpen") {
+      // one step of that system, shown opened into its own steps
+      const sys = loadSystem(slots[spec.of] && slots[spec.of].value);
+      const opens = sys && Array.isArray(sys.steps) ? sys.steps.filter((p) => p && Array.isArray(p.steps)).map((p) => p.id) : [];
+      if (typeof v !== "string" || !opens.includes(v)) {
+        err("unknown_step", `Slot "${spec.id}": "${v}" is not a step that opens. ${opens.length ? `Those are: ${opens.join(", ")}.` : "This system has none."}`, spec.id); continue;
+      }
+    } else if (spec.type === "systemStep") {
+      // a step on the level being shown (the whole system, or inside the opened step)
+      const sys = loadSystem(slots[spec.of] && slots[spec.of].value);
+      const shown = sys && Array.isArray(sys.steps) ? stepsOf(sys, spec.within && slots[spec.within] ? slots[spec.within].value : null) : null;
+      const ids = shown ? shown.map((p) => p && p.id) : [];
+      if (typeof v !== "string" || !ids.includes(v)) {
+        err("unknown_step", `Slot "${spec.id}": "${v}" is not a step on this screen. ${ids.length ? `Those are: ${ids.join(", ")}.` : ""}`.trim(), spec.id); continue;
       }
     } else if (spec.type === "enum") {
       if (!(spec.options || []).includes(v)) err("wrong_type", `Slot "${spec.id}" must be one of: ${(spec.options || []).join(", ")}.`, spec.id);
