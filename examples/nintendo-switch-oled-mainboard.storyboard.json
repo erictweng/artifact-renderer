@@ -1,0 +1,17 @@
+{
+  "format": "breakdown",
+  "slots": {
+    "object": {
+      "value": "nintendo-switch-oled"
+    },
+    "focus": {
+      "value": "mainboard"
+    },
+    "title": {
+      "value": "The Switch OLED main board"
+    },
+    "tagline": {
+      "value": "Tegra, memory, 64 GB of flash and the radios on one board"
+    }
+  }
+}

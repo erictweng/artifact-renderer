@@ -1,0 +1,427 @@
+{
+ "id": "nintendo-switch-oled",
+ "name": "Nintendo Switch - OLED Model",
+ "units": "mm",
+ "caption": "Simplified model of the Switch OLED. The inside layout is approximate.",
+ "checked": "2026-12-10",
+ "notes": "Facts come from Nintendo's technical specs, Nintendo's OLED overview FAQ, Nintendo's OLED system diagram and iFixit's OLED teardown. Checked and used: outside size 242 x 102 x 13.9 mm with Joy-Con attached, 320 g alone and 420 g with Joy-Con, 7.0 inch 1280x720 OLED touch screen, 4310 mAh lithium-ion battery rated 4.5-9 hours, NVIDIA custom Tegra, 64 GB storage, Wi-Fi a/b/g/n/ac and Bluetooth 4.1, accelerometer, gyroscope and brightness sensor, the labelled parts on the top, bottom and back, the wide metal stand with the microSD slot under it, and iFixit's chip finds (Micron LPDDR4, Samsung NAND, Samsung S2DOS04 power chip, TDK-InvenSense accelerometer) and its note that the fan and heat sink shrank. Not published and therefore drawn by eye: the width of the console section and of each Joy-Con, the thickness, size and position of every part inside (battery, board, chips, fan, heat pipe, rumble motors, Joy-Con cells), and the size of the buttons, sticks and vents. The dock that comes in the box is not modelled; the OLED's dock has two USB 2.0 ports, a USB-C power port, HDMI and a wired LAN port.",
+ "parts": [
+  {
+   "id": "body",
+   "label": "Console body",
+   "detail": "242 x 102 x 13.9 mm with the Joy-Con on; 420 g together, 320 g on its own.",
+   "sources": [
+    "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+    "https://www.nintendo.com/my/hardware/switch/modal/specs/body_oled.html"
+   ],
+   "at": [0, 0, 0],
+   "explode": [0, 0, 0],
+   "shapes": [
+    {"box": [170, 102, 13.9], "round": 4, "color": "#33373c", "finish": "plastic", "edges": true}
+   ]
+  },
+  {
+   "id": "screen",
+   "label": "7-inch OLED screen",
+   "detail": "A 7.0 inch 1280 x 720 touch screen: one thin Samsung-made OLED panel.",
+   "sources": [
+    "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+    "https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep"
+   ],
+   "at": [0, 0, 6.4],
+   "explode": [-42, 63, 162],
+   "shapes": [
+    {"box": [163, 96, 1.4], "round": 0.6, "color": "#101216", "finish": "glass"},
+    {"box": [155, 87, 0.8], "color": "#2a6ad6", "finish": "glass", "at": [0, 0, 0.6]}
+   ]
+  },
+  {
+   "id": "battery",
+   "label": "Battery",
+   "detail": "Lithium-ion, 4310 mAh. Nintendo rates it at 4.5 to 9 hours per charge.",
+   "sources": [
+    "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+    "https://www.nintendo.com/my/hardware/switch/modal/specs/body_oled.html"
+   ],
+   "at": [-34, -4, 0],
+   "explode": [-78, -176, 63],
+   "shapes": [
+    {"box": [92, 70, 4.4], "round": 2, "color": "#3a3e45", "finish": "plastic"},
+    {"box": [34, 20, 0.3], "color": "#c9ccd1", "at": [-18, 16, 2.4]},
+    {"box": [16, 6, 1.2], "color": "#b9873a", "finish": "metal", "at": [36, -28, 1.6]}
+   ]
+  },
+  {
+   "id": "mainboard",
+   "label": "Main board",
+   "detail": "One board behind the battery holds the processor, memory, storage and radios.",
+   "sources": [
+    "https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep",
+    "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"
+   ],
+   "at": [42, -2, 0],
+   "explode": [98, -65, 35],
+   "parts": [
+    {
+     "id": "board",
+     "label": "Circuit board",
+     "detail": "The console's one main board; in the OLED model more parts are soldered to it.",
+     "sources": ["https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep"],
+     "at": [0, 0, 0],
+     "explode": [0, 0, 0],
+     "shapes": [
+      {"box": [74, 74, 1.2], "color": "#1d5440", "metal": 0.05, "rough": 0.7}
+     ]
+    },
+    {
+     "id": "soc",
+     "label": "Tegra processor",
+     "detail": "An NVIDIA custom Tegra chip: the console's processor and graphics in one package.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [-12, 6, 1.4],
+     "explode": [-22, 30, 26],
+     "shapes": [
+      {"box": [17, 17, 1.6], "color": "#b9bcc2", "metal": 0.8, "rough": 0.35}
+     ]
+    },
+    {
+     "id": "ram",
+     "label": "Memory",
+     "detail": "LPDDR4 memory; iFixit found Micron parts where earlier Switches used Samsung.",
+     "sources": ["https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep"],
+     "at": [10, 12, 1.3],
+     "explode": [24, 36, 22],
+     "shapes": [
+      {"box": [12, 13, 1.2], "color": "#26282c", "metal": 0.2, "rough": 0.5}
+     ]
+    },
+    {
+     "id": "storage",
+     "label": "64 GB storage",
+     "detail": "64 GB of Samsung flash, twice the first Switch; a microSD card adds up to 2 TB.",
+     "sources": [
+      "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+      "https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep"
+     ],
+     "at": [13, -11, 1.3],
+     "explode": [32, -8, 24],
+     "shapes": [
+      {"box": [11, 12, 1.1], "color": "#2b2d31", "metal": 0.2, "rough": 0.5}
+     ]
+    },
+    {
+     "id": "pmic",
+     "label": "Display power chip",
+     "detail": "A Samsung S2DOS04 power management chip, new in the OLED model for its screen.",
+     "sources": ["https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep"],
+     "at": [-16, -14, 1.2],
+     "explode": [-30, -26, 20],
+     "shapes": [
+      {"box": [8, 8, 1], "color": "#3a3c41", "metal": 0.3, "rough": 0.5}
+     ]
+    },
+    {
+     "id": "motion",
+     "label": "Motion sensors",
+     "detail": "Accelerometer and gyroscope; iFixit found a TDK-InvenSense accelerometer here.",
+     "sources": [
+      "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+      "https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep"
+     ],
+     "at": [-2, -24, 1.2],
+     "explode": [-6, -38, 18],
+     "shapes": [
+      {"box": [6, 6, 1.2], "color": "#4a4d53", "metal": 0.4, "rough": 0.5}
+     ]
+    },
+    {
+     "id": "radio",
+     "label": "Wi-Fi and Bluetooth",
+     "detail": "Wi-Fi 802.11 a/b/g/n/ac and Bluetooth 4.1; the OLED dock adds a wired LAN port.",
+     "sources": [
+      "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+      "https://en-americas-support.nintendo.com/app/answers/detail/a_id/55834/"
+     ],
+     "at": [22, 22, 1.2],
+     "explode": [36, 28, 16],
+     "shapes": [
+      {"box": [10, 7, 1], "color": "#8d9298", "metal": 0.6, "rough": 0.4}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cooling",
+   "label": "Fan and heat sink",
+   "detail": "Air comes in at the bottom, over a heat pipe and fins, and out the vent on top.",
+   "sources": [
+    "https://en-americas-support.nintendo.com/app/answers/detail/a_id/56429/",
+    "https://www.ifixit.com/News/53272/nintendo-switch-oled-teardown-more-than-screen-deep"
+   ],
+   "at": [10, 26, 0],
+   "explode": [108, 137, -39],
+   "shapes": [
+    {"cylinder": [16, 5], "rotate": [90, 0, 0], "color": "#26282c", "finish": "plastic"},
+    {"cylinder": [5, 5.6], "rotate": [90, 0, 0], "color": "#4a4d53", "finish": "plastic"},
+    {"box": [0.8, 11, 5], "color": "#c08a52", "finish": "metal", "at": [-21, 6, 0], "repeat": {"count": [16, 1, 1], "step": [1.7, 0, 0]}},
+    {"box": [42, 4.5, 2.4], "round": 1.2, "color": "#c08a52", "finish": "metal", "at": [-14, -10, 0]}
+   ]
+  },
+  {
+   "id": "stand",
+   "label": "Wide stand",
+   "detail": "A metal stand the width of the back; it holds any angle and hides the microSD slot.",
+   "sources": [
+    "https://en-americas-support.nintendo.com/app/answers/detail/a_id/55834/",
+    "https://en-americas-support.nintendo.com/app/answers/detail/a_id/56429/"
+   ],
+   "at": [0, -3, -7.8],
+   "explode": [41, -64, -161],
+   "shapes": [
+    {"box": [150, 88, 1.2], "round": 0.5, "color": "#9fa4ab", "finish": "brushed", "edges": true},
+    {"box": [150, 5, 3], "round": 1.4, "color": "#7d828a", "finish": "brushed", "at": [0, 46, 0]},
+    {"box": [18, 13, 1], "color": "#22242a", "at": [-52, 12, -1.1]}
+   ]
+  },
+  {
+   "id": "top-edge",
+   "label": "Top edge",
+   "detail": "Power and volume buttons, the game card slot, headphone jack, sensor and air vent.",
+   "sources": ["https://en-americas-support.nintendo.com/app/answers/detail/a_id/56429/"],
+   "at": [0, 50.2, 0],
+   "explode": [-13, 103, -9],
+   "shapes": [
+    {"box": [9, 2.6, 6], "round": 1.2, "color": "#b9bcc2", "finish": "metal", "at": [-62, 0, 0]},
+    {"box": [6, 2.6, 6], "round": 1.2, "color": "#b9bcc2", "finish": "metal", "at": [-50, 0, 0], "repeat": {"count": [2, 1, 1], "step": [9, 0, 0]}},
+    {"box": [1.3, 2.8, 5], "color": "#1a1c20", "at": [-18, 0, 0], "repeat": {"count": [16, 1, 1], "step": [2.6, 0, 0]}},
+    {"cylinder": [1.8, 2.8], "color": "#2a5bd0", "finish": "glass", "at": [27, 0, 0]},
+    {"cylinder": [3.4, 3], "color": "#16181c", "at": [38, 0, 0]},
+    {"box": [27, 2.8, 4.5], "round": 1.2, "color": "#22242a", "at": [60, 0, 1]}
+   ]
+  },
+  {
+   "id": "bottom-edge",
+   "label": "Bottom edge",
+   "detail": "Stereo speakers on each side of the USB-C connector, with the air intake between.",
+   "sources": [
+    "https://en-americas-support.nintendo.com/app/answers/detail/a_id/56429/",
+    "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"
+   ],
+   "at": [0, -50.2, 0],
+   "explode": [-25, -129, -8],
+   "shapes": [
+    {"box": [24, 2.6, 5], "color": "#1a1c20", "at": [-50, 0, 0]},
+    {"box": [24, 2.6, 5], "color": "#1a1c20", "at": [50, 0, 0]},
+    {"box": [1.3, 2.8, 4.5], "color": "#1a1c20", "at": [-31, 0, 0], "repeat": {"count": [9, 1, 1], "step": [2.6, 0, 0]}},
+    {"box": [1.3, 2.8, 4.5], "color": "#1a1c20", "at": [9, 0, 0], "repeat": {"count": [9, 1, 1], "step": [2.6, 0, 0]}},
+    {"box": [11, 3.4, 7], "round": 1.6, "color": "#aeb1b6", "finish": "metal", "at": [0, 0, 0]}
+   ]
+  },
+  {
+   "id": "joycon-left",
+   "label": "Left Joy-Con",
+   "detail": "Slides off the rail and works as its own controller; Nintendo lists it at 1.7 oz.",
+   "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+   "at": [-103, 0, 0],
+   "explode": [-73, 70, -9],
+   "parts": [
+    {
+     "id": "shell-l",
+     "label": "Left shell",
+     "detail": "The left controller's shell. It is the lighter of the pair at about 1.7 oz.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, 0, 0],
+     "explode": [0, 0, 0],
+     "shapes": [
+      {"box": [36, 102, 13.9], "round": 4, "color": "#2f6fd0", "finish": "plastic", "edges": true}
+     ]
+    },
+    {
+     "id": "stick-l",
+     "label": "Left stick",
+     "detail": "On the left controller the stick sits above the direction buttons.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, 26, 7.4],
+     "explode": [0, 26, 44],
+     "shapes": [
+      {"cylinder": [10, 2], "rotate": [90, 0, 0], "color": "#1a1c20", "finish": "plastic", "at": [0, 0, -1.4]},
+      {"cylinder": [8.5, 4], "rotate": [90, 0, 0], "color": "#26282c", "finish": "rubber"}
+     ]
+    },
+    {
+     "id": "buttons-l",
+     "label": "Direction buttons",
+     "detail": "Four separate direction buttons, with minus and Capture above them.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, -16, 7.2],
+     "explode": [0, -30, 40],
+     "shapes": [
+      {"cylinder": [4.6, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [0, 10, 0]},
+      {"cylinder": [4.6, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [0, -10, 0]},
+      {"cylinder": [4.6, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [-10, 0, 0]},
+      {"cylinder": [4.6, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [10, 0, 0]},
+      {"cylinder": [3, 1.6], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [-9, 23, 0]},
+      {"cylinder": [3.4, 1.6], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [8, -28, 0]}
+     ]
+    },
+    {
+     "id": "rail-l",
+     "label": "Rail and release",
+     "detail": "The rail slides onto the console; a release button on the back unlocks it.",
+     "sources": [
+      "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+      "https://en-americas-support.nintendo.com/app/answers/detail/a_id/56429/"
+     ],
+     "at": [17, 0, 0],
+     "explode": [30, 0, -28],
+     "shapes": [
+      {"box": [3.5, 96, 9.5], "color": "#9fa4ab", "finish": "metal"},
+      {"box": [8, 8, 2.2], "round": 1, "color": "#d7d9dd", "at": [-9, 40, -6]}
+     ]
+    },
+    {
+     "id": "battery-l",
+     "label": "Joy-Con battery",
+     "detail": "A lithium-ion cell: about 20 hours of play, about 3.5 hours to charge.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, -6, -2.5],
+     "explode": [-46, -52, -24],
+     "shapes": [
+      {"box": [26, 46, 4], "round": 1, "color": "#3a3e45", "finish": "plastic"}
+     ]
+    },
+    {
+     "id": "rumble-l",
+     "label": "HD Rumble",
+     "detail": "The HD Rumble motor. Both Joy-Con have one.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, 24, -3],
+     "explode": [-40, 46, -28],
+     "shapes": [
+      {"box": [17, 12, 5], "round": 1, "color": "#4a4d53", "finish": "metal"}
+     ]
+    },
+    {
+     "id": "motion-l",
+     "label": "Accelerometer, gyro",
+     "detail": "Both Joy-Con carry an accelerometer and a gyroscope for motion controls.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, -36, -2],
+     "explode": [-34, -56, -20],
+     "shapes": [
+      {"box": [8, 8, 1.4], "color": "#8d9298", "metal": 0.6, "rough": 0.4}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "joycon-right",
+   "label": "Right Joy-Con",
+   "detail": "About 1.8 oz: it carries the two sensors the left controller does not have.",
+   "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+   "at": [103, 0, 0],
+   "explode": [112, -32, 26],
+   "parts": [
+    {
+     "id": "shell-r",
+     "label": "Right shell",
+     "detail": "The right controller's shell, listed at about 1.8 oz.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, 0, 0],
+     "explode": [0, 0, 0],
+     "shapes": [
+      {"box": [36, 102, 13.9], "round": 4, "color": "#d04a3a", "finish": "plastic", "edges": true}
+     ]
+    },
+    {
+     "id": "abxy",
+     "label": "A B X Y buttons",
+     "detail": "A, B, X and Y with plus and HOME; R, ZR and SL/SR sit on the edges.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, 24, 7.2],
+     "explode": [0, 34, 40],
+     "shapes": [
+      {"cylinder": [4.8, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [0, 10, 0]},
+      {"cylinder": [4.8, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [0, -10, 0]},
+      {"cylinder": [4.8, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [-10, 0, 0]},
+      {"cylinder": [4.8, 2], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [10, 0, 0]},
+      {"cylinder": [3, 1.6], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [9, 20, 0]},
+      {"cylinder": [3.4, 1.6], "rotate": [90, 0, 0], "color": "#d7d9dd", "at": [-8, -20, 0]}
+     ]
+    },
+    {
+     "id": "stick-r",
+     "label": "Right stick",
+     "detail": "On the right controller the stick sits below the A, B, X and Y buttons.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, -14, 7.4],
+     "explode": [0, -22, 44],
+     "shapes": [
+      {"cylinder": [10, 2], "rotate": [90, 0, 0], "color": "#1a1c20", "finish": "plastic", "at": [0, 0, -1.4]},
+      {"cylinder": [8.5, 4], "rotate": [90, 0, 0], "color": "#26282c", "finish": "rubber"}
+     ]
+    },
+    {
+     "id": "nfc",
+     "label": "amiibo reader",
+     "detail": "The NFC reader for amiibo is under the right stick; only this Joy-Con has one.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, -14, 2.5],
+     "explode": [46, -40, 30],
+     "shapes": [
+      {"cylinder": [9, 1.4], "rotate": [90, 0, 0], "color": "#c9a227", "finish": "metal"}
+     ]
+    },
+    {
+     "id": "ir-camera",
+     "label": "IR motion camera",
+     "detail": "An infrared motion camera in the bottom end, on the right controller only.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, -45, 3],
+     "explode": [40, -62, 28],
+     "shapes": [
+      {"box": [11, 8, 4], "round": 1, "color": "#1a1c20", "finish": "plastic"},
+      {"cylinder": [2.6, 3], "color": "#5a1f1f", "finish": "glass", "at": [0, -2.5, 0]}
+     ]
+    },
+    {
+     "id": "rail-r",
+     "label": "Rail and release",
+     "detail": "The rail slides onto the console; a release button on the back unlocks it.",
+     "sources": [
+      "https://www.nintendo.com/us/gaming-systems/switch/tech-specs/",
+      "https://en-americas-support.nintendo.com/app/answers/detail/a_id/56429/"
+     ],
+     "at": [-17, 0, 0],
+     "explode": [-30, 0, -28],
+     "shapes": [
+      {"box": [3.5, 96, 9.5], "color": "#9fa4ab", "finish": "metal"},
+      {"box": [8, 8, 2.2], "round": 1, "color": "#d7d9dd", "at": [9, 40, -6]}
+     ]
+    },
+    {
+     "id": "battery-r",
+     "label": "Joy-Con battery",
+     "detail": "A lithium-ion cell: about 20 hours of play, about 3.5 hours to charge.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, -6, -2.5],
+     "explode": [46, -52, -24],
+     "shapes": [
+      {"box": [26, 46, 4], "round": 1, "color": "#3a3e45", "finish": "plastic"}
+     ]
+    },
+    {
+     "id": "rumble-r",
+     "label": "HD Rumble",
+     "detail": "The HD Rumble motor. Both Joy-Con have one.",
+     "sources": ["https://www.nintendo.com/us/gaming-systems/switch/tech-specs/"],
+     "at": [0, 24, -3],
+     "explode": [40, 46, -28],
+     "shapes": [
+      {"box": [17, 12, 5], "round": 1, "color": "#4a4d53", "finish": "metal"}
+     ]
+    }
+   ]
+  }
+ ]
+}

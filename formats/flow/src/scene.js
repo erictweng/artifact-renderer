@@ -137,13 +137,13 @@ function build(focus) {
   // circle the highlighted step
   const hi = circled ? shown.findIndex((p) => p.id === circled) : -1;
   // the circled step gets a second outline in the highlight colour, just outside its box (an ellipse would cover
-  // the text of its neighbours in a stack)
-  if (hi >= 0) { const b = L.boxes[hi]; stroke(rc.rectangle(b.x - 11, b.y - 11, b.w + 22, b.h + 22, { stroke: S.hl, strokeWidth: S.width + 0.5, roughness: S.roughness + 0.3, bowing: S.bowing, seed: 3 }), 5.6, 6.1); }
+  // the text of its neighbours in a stack); its top edge clears the who-runs-it tab
+  if (hi >= 0) { const b = L.boxes[hi]; stroke(rc.rectangle(b.x - 11, b.y - 26, b.w + 22, b.h + 32, { stroke: S.hl, strokeWidth: S.width + 0.5, roughness: S.roughness + 0.3, bowing: S.bowing, seed: 3 }), 5.6, 6.1); }
   const cap = SYS.caption || "";
   let cs = 26; while (cs > FLOOR && widthOf(cap, cs) > 1100) cs -= 1;
   if (widthOf(cap, cs) > 1150) problems.push({ code: "text_does_not_fit", message: `The caption is too wide for the page at ${FLOOR} px. Shorten it.` });
   if (widthOf(title || "", Math.round(50 * S.k)) > 1100) problems.push({ code: "text_does_not_fit", message: "The title is too wide for the page. Shorten it." });
-  write(cap, 190, 878, cs, 6.1, S.soft);
+  write(cap, 190, L.captionY, cs, 6.1, S.soft);
   hits.forEach((h) => svg.append(h.el));   // on top of the ink, so the pointer finds them
   probe.remove();
   pen = el("circle", { r: 7, fill: S.pen }); pen.style.pointerEvents = "none"; svg.append(pen);

@@ -11,7 +11,7 @@ import { buildLive } from "../src/live.mjs";
 import { serve } from "../src/serve.mjs";
 
 const EX = join(ROOT, "examples");
-const NAMES = ["opencli", "magnitude", "raspberry-pi", "tesla-roadster", "tesla-roadster-battery", "tesla-roadster-2026", "tesla-roadster-2026-thrust", "cold-gas-thrust", "zoro", "zoro-prepare", "artifact-skill", "nineteenth", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
+const NAMES = ["opencli", "magnitude", "raspberry-pi", "tesla-roadster", "tesla-roadster-battery", "tesla-roadster-2026", "tesla-roadster-2026-thrust", "cold-gas-thrust", "zoro", "zoro-prepare", "artifact-skill", "nineteenth", "fitness-tracker", "nintendo-switch-oled", "nintendo-switch-oled-mainboard", "weather-notepad", "weather-whiteboard", "weather-chalkboard"];
 let browser, site, base;
 const problems = []; // page errors and requests that left the test server, across every page opened here
 

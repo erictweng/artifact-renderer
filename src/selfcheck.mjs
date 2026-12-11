@@ -13,10 +13,12 @@ export async function selfCheck(workdir, { timeoutMs = 20000 } = {}) {
     await page.goto(`${site.url}/index.html`);
     await page.waitForFunction(() => document.documentElement.dataset.ready === "1" && Array.isArray(window.AR_PROBLEMS), null, { timeout: timeoutMs });
     const problems = await page.evaluate(() => window.AR_PROBLEMS);
-    const all = errors.concat(problems.map((p) => ({ code: String(p.code), message: String(p.message) })));
-    return { ok: all.length === 0, errors: all };
+    // a problem is an error unless the format marks it a warning (shown, but the render goes on)
+    const item = (p) => ({ code: String(p.code), message: String(p.message) });
+    const all = errors.concat(problems.filter((p) => p.severity !== "warning").map(item));
+    return { ok: all.length === 0, errors: all, warnings: problems.filter((p) => p.severity === "warning").map(item) };
   } catch (e) {
-    return { ok: false, errors: [{ code: "self_check_failed", message: String(e.message || e).slice(0, 300) }] };
+    return { ok: false, warnings: [], errors: [{ code: "self_check_failed", message: String(e.message || e).slice(0, 300) }] };
   } finally {
     await browser.close(); site.server.close();
   }

@@ -50,5 +50,6 @@
     "requestanimationframe_in_composition",
     "nested_structure_needs_subcomposition"
   ],
-  "lintAllowWhy": "three.js ships Math.random and requestAnimationFrame in code paths this format never calls; every frame is drawn by setT(t). The stage is one element by design (one draw function), so it is not split into sub-compositions."
+  "lintAllowWhy": "three.js ships Math.random and requestAnimationFrame in code paths this format never calls; every frame is drawn by setT(t). The stage is one element by design (one draw function), so it is not split into sub-compositions.",
+  "selfCheck": true
 }

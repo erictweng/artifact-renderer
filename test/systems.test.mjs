@@ -110,3 +110,13 @@ test("flow storyboards: system, open step and circled step are checked against t
   assert.match(html, /<script type="application\/json" id="ar-system">/);
   assert.equal(html.includes("zoro/ingest.py"), false, "sources stay out of the page");
 });
+
+test("layout: boxes too small to hold text are a named error, with the cause when it is arrow words (found by cold run 2)", () => {
+  // the shape of the fitness tracker's "log" level: a fork after step 3, a retry loop back
+  const steps = [{ id: "pick", to: ["check"] }, { id: "check", to: ["online"] }, { id: "online", to: [{ id: "send", label: "online" }, { id: "queue", label: "offline" }] },
+    { id: "send" }, { id: "queue", to: ["retry"] }, { id: "retry", to: [{ id: "send", label: "resend" }] }];
+  assert.equal(layout(steps.map((s) => ({ ...s, to: (s.to || []).map((t) => (typeof t === "string" ? t : t.id)) }))).ok, true);
+  const L = layout(steps);
+  assert.equal(L.ok, false);
+  assert.match(L.why, /smallest that holds text.*Words on arrows/);
+});
