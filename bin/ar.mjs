@@ -7,6 +7,7 @@
 //   ar export <storyboard.json> [--out f]  one self-contained HTML file (offline, Claude artifacts)
 //   ar doc <file.doc.md> [--out dir]       a document: prose + artifact blocks -> one scrolling page, then checked in a browser
 //   ar object <id>                      check objects/<id>.json
+//   ar draft "<thing>" [--check] [--video] [--model m]   an object on screen in seconds, checked afterwards
 //   ar serve <dir> [--port n]            preview a live build
 import { loadFormats } from "../src/formats.mjs";
 import { validate } from "../src/validate.mjs";
@@ -17,6 +18,7 @@ import { exportHtml } from "../src/export.mjs";
 import { buildDoc, checkDoc } from "../src/doc.mjs";
 import { loadObjects, loadObject, validateObject } from "../src/objects.mjs";
 import { loadSystems, loadSystem, validateSystem, verifySources } from "../src/systems.mjs";
+import { draft } from "../src/draft.mjs";
 import { readFileSync } from "node:fs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -24,7 +26,7 @@ import { dirname, resolve } from "node:path";
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (f) => rest.includes(f);
 const opt = (f, d) => (rest.includes(f) ? rest[rest.indexOf(f) + 1] : d);
-const file = rest.find((a, i) => !a.startsWith("--") && !["--out", "--title", "--port", "--host"].includes(rest[i - 1]));
+const file = rest.find((a, i) => !a.startsWith("--") && !["--out", "--title", "--port", "--host", "--model"].includes(rest[i - 1]));
 
 const printErrors = (errors) => errors.forEach((e) => console.error(`  ✗ ${e.code}${e.slot ? ` [${e.slot}]` : ""}: ${e.message}`));
 
@@ -108,7 +110,7 @@ if (cmd === "formats" && flag("--json")) {
   const r = validateObject(o, file);
   if (!r.ok) { console.error(`✗ ${file}: ${r.errors.length} problem(s)`); r.errors.forEach((e) => console.error(`  ✗ ${e.code}: ${e.message}`)); process.exit(1); }
   const inner = o.parts.filter((p) => p.parts);
-  console.log(`✓ ${file}: "${o.name}", ${o.parts.length} systems, ${inner.length} of them open into ${inner.reduce((n, p) => n + p.parts.length, 0)} parts, checked ${o.checked}`);
+  console.log(`✓ ${file}: "${o.name}", ${o.parts.length} systems, ${inner.length} of them open into ${inner.reduce((n, p) => n + p.parts.length, 0)} parts, ${o.status === "draft" ? "DRAFT (facts unchecked)" : `checked ${o.checked}`}`);
   inner.forEach((p) => console.log(`    ${p.id}: ${p.parts.map((c) => c.label).join(", ")}`));
 } else if (cmd === "system" && file) {
   // ar system <id> [--verify]: check systems/<id>.json; --verify also checks every repo path exists at the commit
@@ -124,10 +126,21 @@ if (cmd === "formats" && flag("--json")) {
     if (!v.ok) { v.problems.forEach((p) => console.error(`  ✗ source: ${p}`)); process.exit(1); }
     console.log(`  sources: ${v.checkedFiles} repo file(s) exist at ${sys.repo ? sys.repo.commit : "-"}` + (v.behind ? `; the repo has moved ${v.behind} commit(s) since, so re-check before trusting it` : v.behind === 0 ? "; the repo has not moved since" : ""));
   }
+} else if (cmd === "draft" && file) {
+  try {
+    const r = await draft(file, { model: opt("--model", "sonnet"), check: flag("--check"), video: flag("--video") });
+    const t = Object.entries(r.times).map(([k, v]) => `${k} ${v} s`).join(" · ");
+    console.log(`✓ ${r.reused ? "reused" : "drafted"} ${r.id}${r.draft ? " (DRAFT: facts unchecked)" : ""} in ${r.total.toFixed(1)} s  [${t}]` +
+      (r.usd ? `  $${r.usd.toFixed(3)}` : "") + (r.rounds ? `  ${r.rounds} repair round(s): ${[...new Set(r.fixed)].join(", ")}` : ""));
+    console.log(`  page: ${r.dir}/index.html   (served at /${r.url} by: ar serve out/live)`);
+    (r.warnings || []).forEach((w) => console.log(`    ⚠ ${w.code}: ${w.message}`));
+    (r.errors || []).forEach((w) => console.log(`    ✗ ${w.code}: ${w.message}`));
+    if (r.checker) console.log(r.checker.run ? `  check started in the background: hsub run ${r.checker.run}` : `  ✗ check did not start: ${r.checker.error}`);
+  } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
 } else if (cmd === "serve" && file) {
   const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
   console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar system <id> [--verify] | ar serve <dir> [--port n]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar draft "<thing>" [--check] [--video] [--model m] | ar system <id> [--verify] | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

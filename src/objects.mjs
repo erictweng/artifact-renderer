@@ -36,6 +36,11 @@ export function forPage(o) {
   return { id: o.id, name: o.name, caption: o.caption, parts: o.parts.map(part) };
 }
 
+// A draft (`"status": "draft"`) is written in one model call from what the model already knows, so it can be on
+// screen in seconds. It may have no sources and no `checked` date, but its caption must say the facts are unchecked,
+// and a background check later sources every line and removes the status (see src/draft.mjs).
+export const isDraft = (o) => !!o && o.status === "draft";
+
 export function validateObject(o, fileId) {
   const errors = [];
   const err = (code, message) => errors.push({ code, message });
@@ -46,7 +51,11 @@ export function validateObject(o, fileId) {
   // a library object is never a faithful model, and every clip must say so
   if (typeof o.caption !== "string" || !/simplified/i.test(o.caption)) err("no_simplified_caption", "`caption` must say the model is simplified.");
   else if (len(o.caption) > 80) err("too_long", `caption is ${len(o.caption)} characters; the limit is 80.`);
-  if (typeof o.checked !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o.checked)) err("not_checked", "`checked` must be the date (YYYY-MM-DD) the facts were checked against their sources.");
+  const draft = isDraft(o);
+  if (o.status !== undefined && !draft) err("bad_status", "`status` is \"draft\" or absent (absent means every line was checked).");
+  if (draft && typeof o.caption === "string" && !/unchecked/i.test(o.caption)) err("draft_not_marked", "A draft's caption must say its facts are unchecked.");
+  if (!draft && (typeof o.checked !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o.checked))) err("not_checked", "`checked` must be the date (YYYY-MM-DD) the facts were checked against their sources.");
+  const draftSources = (p) => p.sources === undefined || (Array.isArray(p.sources) && p.sources.every((u) => typeof u === "string" && URL_OK.test(u)));
   if (!Array.isArray(o.parts) || o.parts.length < 2) { err("no_parts", "An object needs at least 2 parts."); return { ok: false, errors }; }
 
   const shapes = (list, at) => list.forEach((s, k) => {
@@ -101,7 +110,7 @@ export function validateObject(o, fileId) {
       if (typeof p.detail !== "string" || !p.detail.trim()) err("missing_detail", `${at}: every part needs a detail line for hover.`);
       else if (len(p.detail) > MAX_DETAIL) err("too_long", `${at}: detail is ${len(p.detail)} characters; the limit is ${MAX_DETAIL}.`);
       // what a viewer reads about a real thing must point at where it was checked
-      if (!Array.isArray(p.sources) || !p.sources.length || !p.sources.every((u) => typeof u === "string" && URL_OK.test(u))) {
+      if (draft ? !draftSources(p) : !Array.isArray(p.sources) || !p.sources.length || !p.sources.every((u) => typeof u === "string" && URL_OK.test(u))) {
         err("no_source", `${at}: \`sources\` must list at least one http(s) address its detail was checked against.`);
       }
       if (!nums(p.at, 3)) err("bad_position", `${at}: \`at\` must be [x, y, z].`);

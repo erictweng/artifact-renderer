@@ -21,10 +21,17 @@ file. You pick a format and fill data. You never write animation code, HTML, CSS
 `node bin/ar.mjs formats --json` lists every format with its slots and limits, every object and every system. That list is all
 there is. If nothing fits, say `NO FORMAT FITS: <what it would need>` and stop. Do not bend a format.
 
-## 2. Objects: reuse first, look up second
+## 2. Objects: reuse first, then draft, then check
 The folder `objects/` is the memory. `formats --json` shows each object with the date its facts were checked.
 - **It is there:** use it. Do not research it again.
-- **It is not there:** build it (below), then it is there for next time.
+- **It is not there and someone is waiting (the default):** draft it, show it, and check it in the background:
+  ```bash
+  node bin/ar.mjs draft "<the thing>" --check      # ~20-45 s: one model call, on screen at out/live/draft/<id>/
+  ```
+  The draft is written from the model's memory: no sources, `"status": "draft"`, and the caption says the facts are
+  unchecked. Say so when you show it. `--check` starts a worker that sources every line, fixes or drops what it
+  cannot source, removes the draft status and adds the video (about 10 minutes). Report the check's corrections.
+- **It is not there and nobody is waiting:** build it fully (below), then it is there for next time.
 
 ### Look up
 1. Find the facts in sources you can open: the maker's manual or spec page first, then a detailed write-up, then an

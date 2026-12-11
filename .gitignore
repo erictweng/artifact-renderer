@@ -8,3 +8,4 @@ docs/mockups/**/build/
 docs/mockups/**/.work-*/
 formats/*/composition/index.html
 formats/*/composition/
+.scratch/
