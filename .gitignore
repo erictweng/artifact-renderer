@@ -9,3 +9,4 @@ docs/mockups/**/.work-*/
 formats/*/composition/index.html
 formats/*/composition/
 .scratch/
+.project-state.json
