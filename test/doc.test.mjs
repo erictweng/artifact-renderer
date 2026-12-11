@@ -47,7 +47,7 @@ test("a block that names a format, slot or object that does not exist fails the 
   let r = bad({ format: "hologram", slots: {} });
   assert.deepEqual(codes(r), [[3, "unknown_format"]]); assert.match(r.errors[0].message, /artifact "x".*hologram/);
   r = bad({ format: "breakdown", slots: { object: { value: "toaster" }, title: { value: "x" } } });
-  assert.deepEqual(codes(r), [[3, "wrong_type"]]); assert.match(r.errors[0].message, /raspberry-pi/);
+  assert.deepEqual(codes(r), [[3, "unknown_object"]]); assert.match(r.errors[0].message, /raspberry-pi/);
   r = bad({ format: "breakdown", slots: { object: { value: "raspberry-pi" }, title: { value: "x" }, sparkle: { value: "y" } } });
   assert.deepEqual(codes(r), [[3, "unknown_slot"]]);
   r = bad({ format: "terminal", slots: { name: { value: "n" }, tagline: { value: "t" }, command: { value: "ls", illustrative: true }, log1: { value: "l" }, result1: { value: "r" }, badge: { value: "b" } } });

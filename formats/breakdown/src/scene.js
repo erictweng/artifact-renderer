@@ -1,17 +1,19 @@
 // Breakdown: a simplified object from the library comes apart and every part is labelled.
-// The object is data (objects/<id>.json): the storyboard only names it. Labels and details come from the library,
-// and the object's own "simplified model" caption is always shown.
+// The object is data (objects/<id>.json, put into the page by the build): the storyboard only names it. Labels and
+// details come from the library, and the object's own "simplified model" caption is always shown.
+// Two levels: the object's systems, and (for a system that has parts of its own) that system opened up.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mount, getSlots, isLive, prog, easeOut, inOut } from "../../_lib/stage.js";
-import { OBJECTS } from "../../../objects/index.js";
 
 const LIVE = isLive();
 const v = getSlots();
 const W = 1440, H = 960;
 const $ = (id) => document.getElementById(id);
-const obj = OBJECTS[v.object];
-if (!obj) throw new Error(`breakdown: no object "${v.object}" in the library`);
+const data = $("ar-object");
+if (!data) throw new Error("breakdown: the page carries no object data");
+const obj = JSON.parse(data.textContent);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 // renders use the capture's pixel ratio untouched; a live page caps it so a 3x phone does not draw 4320 px wide
@@ -27,40 +29,87 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-80, 200
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -140, right: 140, top: 140, bottom: -140 });
 scene.add(sun);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ opacity: 0.12 }));
-floor.rotation.x = -Math.PI / 2; floor.position.y = -34; floor.receiveShadow = true; scene.add(floor);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const camera = new THREE.PerspectiveCamera(30, W / H, 1, 2000);
 
-// ---- the object, from library data ----
-const addShape = (group, s, part) => {
-  const geo = s.box ? new THREE.BoxGeometry(...s.box) : new THREE.CylinderGeometry(s.cylinder[0], s.cylinder[0], s.cylinder[1], 24);
-  const mat = new THREE.MeshStandardMaterial({ color: s.color, metalness: s.metal ?? 0.1, roughness: s.rough ?? 0.6 });
+// ---- shapes: the whole vocabulary an object file can use ----
+const std = (s, color = s.color) => new THREE.MeshStandardMaterial({ color, metalness: s.metal ?? 0.1, roughness: s.rough ?? 0.6,
+  transparent: s.opacity !== undefined && s.opacity < 1, opacity: s.opacity ?? 1, side: s.tube || s.wheel ? THREE.DoubleSide : THREE.FrontSide });
+const ring = (outer, inner, length) => new THREE.LatheGeometry([[inner, -length / 2], [outer, -length / 2], [outer, length / 2], [inner, length / 2], [inner, -length / 2]]
+  .map(([x, y]) => new THREE.Vector2(x, y)), 36);
+// -> [[geometry, material], ...]; most shapes are one mesh, a wheel is a tyre and a rim
+function meshesFor(s) {
+  if (s.box) return [[s.round ? new RoundedBoxGeometry(s.box[0], s.box[1], s.box[2], 4, s.round) : new THREE.BoxGeometry(...s.box), std(s)]];
+  if (s.cylinder) return [[new THREE.CylinderGeometry(s.cylinder[0], s.cylinder[0], s.cylinder[1], 36), std(s)]];
+  if (s.sphere) return [[new THREE.SphereGeometry(s.sphere[0], 36, 24), std(s)]];
+  if (s.tube) return [[ring(s.tube[0], s.tube[1], s.tube[2]), std(s)]];                       // hollow, axis up
+  if (s.wedge) {                                                                              // full height at the -x end, down to nothing at +x
+    const [w, h, d] = s.wedge, tri = new THREE.Shape();
+    tri.moveTo(-w / 2, -h / 2); tri.lineTo(w / 2, -h / 2); tri.lineTo(-w / 2, h / 2); tri.closePath();
+    const g = new THREE.ExtrudeGeometry(tri, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2);
+    return [[g, std(s)]];
+  }
+  const [r, width] = s.wheel;                                                                 // stands upright, axle along z
+  const tyre = ring(r, r * 0.64, width), rim = new THREE.CylinderGeometry(r * 0.64, r * 0.64, width * 0.86, 36);
+  tyre.rotateX(Math.PI / 2); rim.rotateX(Math.PI / 2);
+  return [[tyre, new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.9, side: THREE.DoubleSide })], [rim, std({ ...s, metal: s.metal ?? 0.8, rough: s.rough ?? 0.35 })]];
+}
+const addShape = (group, s, item) => {
+  const made = meshesFor(s);
   const [ox, oy, oz] = s.at || [0, 0, 0], [nx, ny, nz] = (s.repeat && s.repeat.count) || [1, 1, 1], [sx, sy, sz] = (s.repeat && s.repeat.step) || [0, 0, 0];
-  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) for (const [geo, mat] of made) {
     const m = new THREE.Mesh(geo, mat); m.position.set(ox + i * sx, oy + j * sy, oz + k * sz);
-    m.castShadow = m.receiveShadow = true; m.userData.part = part; group.add(m);
+    if (s.rotate) m.rotation.set(...s.rotate.map((d) => THREE.MathUtils.degToRad(d)));   // degrees about x, y, z
+    m.castShadow = m.receiveShadow = true; m.userData.item = item; group.add(m);
   }
 };
-let moving = 0;
-const parts = obj.parts.map((def, index) => {
-  const group = new THREE.Group(), part = { def, group, index };
-  def.shapes.forEach((s) => addShape(group, s, part));
-  group.position.set(...def.at); scene.add(group);
-  part.home = new THREE.Vector3(...def.at); part.explode = new THREE.Vector3(...def.explode);
-  part.centre = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3()).sub(part.home);   // where its leader line points
-  part.order = part.explode.lengthSq() ? moving++ : -1;                                               // parts leave one after another
-  part.mats = [...new Set(group.children.map((m) => m.material))];
-  return part;
-});
-const meshes = parts.flatMap((p) => p.group.children);
 
-// ---- labels: two fixed columns, joined to their parts by leader lines ----
+// ---- one view: the whole object (its systems), or one system opened into its parts ----
 const NS = "http://www.w3.org/2000/svg";
-parts.forEach((p) => {
-  p.lab = document.createElement("div"); p.lab.className = "lab"; p.lab.textContent = p.def.label; $("labs").append(p.lab);
-  p.line = document.createElementNS(NS, "line"); p.dot = document.createElementNS(NS, "circle"); p.dot.setAttribute("r", 5);
-  $("lines").append(p.line, p.dot);
-});
-$("name").textContent = v.title || ""; $("tag").textContent = v.tagline || ""; $("cap").textContent = obj.caption;
+const FIT_ACROSS = 182, FIT_UP = 152;   // the room between the label columns and between title and caption, in scene units
+let view = null, root = null, items = [], meshes = [], fit = 1;
+const toWorld = (local) => local.clone().multiplyScalar(fit).add(root.position);
+
+function build(viewId) {
+  view = viewId || null;
+  const system = view ? obj.parts.find((p) => p.id === view) : null;
+  root = new THREE.Group(); scene.add(root);
+  let moving = 0;
+  const all = new THREE.Box3();
+  items = (system ? system.parts : obj.parts).map((def, index) => {
+    const group = new THREE.Group(), item = { def, group, index };
+    // a system is drawn from the parts inside it
+    if (def.parts) def.parts.forEach((c) => { const g = new THREE.Group(); g.position.set(...c.at); c.shapes.forEach((s) => addShape(g, s, item)); group.add(g); });
+    else def.shapes.forEach((s) => addShape(group, s, item));
+    group.position.set(...def.at); root.add(group);
+    item.home = new THREE.Vector3(...def.at); item.explode = new THREE.Vector3(...def.explode);
+    const box = new THREE.Box3().setFromObject(group);
+    item.centre = box.getCenter(new THREE.Vector3()).sub(item.home);                                  // where its leader line points
+    all.union(box).union(box.clone().translate(item.explode));
+    item.order = item.explode.lengthSq() ? moving++ : -1;                                             // parts leave one after another
+    item.mats = new Set(); group.traverse((m) => { if (m.isMesh) item.mats.add(m.material); });
+    item.lab = document.createElement("div"); item.lab.className = "lab"; item.lab.textContent = def.label; $("labs").append(item.lab);
+    item.line = document.createElementNS(NS, "line"); item.dot = document.createElementNS(NS, "circle"); item.dot.setAttribute("r", 5);
+    $("lines").append(item.line, item.dot);
+    return item;
+  });
+  meshes = []; root.traverse((m) => { if (m.isMesh) meshes.push(m); });
+  // Objects come in any size and unit. Scale and centre the view so that, fully apart, it fills the same room.
+  const size = all.getSize(new THREE.Vector3()), mid = all.getCenter(new THREE.Vector3()), across = Math.hypot(size.x, size.z);
+  fit = Math.min(FIT_ACROSS / across, FIT_UP / (0.85 * size.y + 0.53 * across));
+  root.scale.setScalar(fit); root.position.set(-mid.x * fit, 12 - mid.y * fit, -mid.z * fit);
+  floor.position.y = 12 - (size.y / 2) * fit - 14;
+  $("name").textContent = v.title || "";
+  $("tag").textContent = system ? `${system.label} · inside the ${obj.name}` : v.tagline || "";
+  $("cap").textContent = obj.caption;
+  $("back").hidden = !(LIVE && view);
+}
+function dispose() {
+  scene.remove(root);
+  root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  $("labs").replaceChildren(); $("lines").replaceChildren();
+}
+build(v.focus);
 
 const BUILD_END = 7, ANGLE0 = 24, SWING = 28;
 let yaw = 0, hover = null, laidOutFor = null;
@@ -72,7 +121,7 @@ const project = (cam, p3) => { const p = p3.clone().project(cam); return [(p.x +
 const finalCam = camera.clone();
 function layout() {
   pose(finalCam, BUILD_END);
-  const at = parts.map((p) => ({ p, xy: project(finalCam, p.home.clone().add(p.explode).add(p.centre)) })).sort((a, b) => a.xy[0] - b.xy[0]);
+  const at = items.map((p) => ({ p, xy: project(finalCam, toWorld(p.home.clone().add(p.explode).add(p.centre))) })).sort((a, b) => a.xy[0] - b.xy[0]);
   const nLeft = Math.ceil(at.length / 2);
   [at.slice(0, nLeft), at.slice(nLeft)].forEach((col, side) => {
     const rows = col.map((_, k) => (col.length === 1 ? 500 : 270 + k * (520 / (col.length - 1)))), lx = side ? 1138 : 312;
@@ -92,7 +141,7 @@ function layout() {
     tryOrder([], col.map((_, i) => i));
     best.order.forEach((i, r) => { col[i].p.side = side; col[i].p.y = rows[r]; });
   });
-  parts.forEach((p) => { p.lab.style.top = p.y + "px"; p.lab.style.left = (p.side ? 1150 : 300) + "px";
+  items.forEach((p) => { p.lab.style.top = p.y + "px"; p.lab.style.left = (p.side ? 1150 : 300) + "px";
     p.lab.style.transform = `translate(${p.side ? 0 : -100}%, -50%)`; });
   laidOutFor = yaw;
 }
@@ -100,11 +149,11 @@ function layout() {
 const draw = (t) => {
   if (laidOutFor !== yaw) layout();
   pose(camera, t);
-  parts.forEach((p) => {
+  items.forEach((p) => {
     const e = p.order < 0 ? 0 : easeOut(prog(t, 1.2 + p.order * 0.16, 2.3 + p.order * 0.16));
     p.group.position.copy(p.home).addScaledVector(p.explode, e);
     const show = easeOut(prog(t, 3.3 + p.index * 0.16, 3.7 + p.index * 0.16));
-    const [x, y] = project(camera, p.group.position.clone().add(p.centre));
+    const [x, y] = project(camera, toWorld(p.group.position.clone().add(p.centre)));
     const lx = p.side ? 1138 : 312;
     p.lab.style.opacity = show; p.line.style.opacity = p.dot.style.opacity = show;
     p.dot.setAttribute("cx", x); p.dot.setAttribute("cy", y);
@@ -122,14 +171,23 @@ const draw = (t) => {
 
 // ---- live interaction (mount() only wires this up on a live page) ----
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const byId = (id) => items.find((p) => p.def.id === id);
 const live = {
-  pick: (ev) => { const r = renderer.domElement.getBoundingClientRect();
+  pick: (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest("[data-ar-back]")) return null;
+    const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -(((ev.clientY - r.top) / r.height) * 2 - 1));
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(meshes)[0];
-    return hit ? hit.object.userData.part.def.id : null; },
-  detail: (id) => { const d = parts.find((p) => p.def.id === id).def; return { title: d.label, text: d.detail }; },
-  highlight: (id) => { hover = id == null ? null : parts.find((p) => p.def.id === id); },
+    return hit ? hit.object.userData.item.def.id : null; },
+  detail: (id) => { const d = byId(id).def;
+    return { title: d.label, text: d.detail + (d.parts ? ` Click it, or tap it again, to open its ${d.parts.length} parts.` : "") }; },
+  highlight: (id) => { hover = id == null ? null : byId(id); },
   rotate: (dx) => { yaw += dx * 0.006; return yaw; },
+  // step into a system that has parts of its own, or (null) back out to the whole object
+  open: (id) => {
+    if (id == null ? !view : view || !byId(id) || !byId(id).def.parts) return false;
+    dispose(); build(id); hover = null; laidOutFor = null;
+    return true; },
 };
 mount({ el: $("stage"), duration: 8, buildEnd: BUILD_END, draw, live });

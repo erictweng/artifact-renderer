@@ -25,14 +25,19 @@
 - [x] Eric: approve the look of the Pi, merge
 
 ## M5 — documents, the `artifact-doc` skill, first portfolio page
-### System (PR open)
-- [x] agent: document text format, `ar doc` (check → render → page), line-numbered errors
-- [x] agent: browser page check at desktop and phone width; keyboard play/pause
-- [x] agent: `skills/artifact-doc/SKILL.md`; sample document with three artifacts
-- [ ] Eric: merge the M5 system PR
+### System (merged, PR #6)
+- [x] agent: document text format, `ar doc`, browser page check, keyboard play/pause, `artifact-doc` skill, sample document
+- [x] Eric: dropped the first portfolio page (2026-12-10); the goal is prompt → artifact
 
-### First document (not started)
-- [ ] Eric: name the portfolio project for the first document, and where its facts come from
-- [ ] agent: outline from the sources, using the skill → Eric approves or edits
-- [ ] agent: write and build the page (at least three artifacts)
-- [ ] Eric: approve the page on desktop and phone
+## M6 — prompt → artifact (PR open)
+- [x] agent: objects on demand (drop a file in `objects/`, nothing else to edit)
+- [x] agent: two levels (10 systems × 10 parts), `focus` slot, open / back on live pages
+- [x] agent: shapes: rounded box, sphere, wedge, tube, wheel, rotate, opacity; the view fits any size
+- [x] agent: every detail line needs sources; objects carry the date checked
+- [x] agent: `skills/artifact/SKILL.md`; Tesla Roadster (2008) made from the prompt
+- [ ] Eric: judge the Roadster's look; merge the M6 PR
+- [ ] Eric: try a prompt of your own (the skill has only been followed by the agent that wrote it)
+
+## Still open from earlier
+- [ ] Eric: phone check on a real phone (M2)
+- [ ] Eric: publish one export as a real Claude artifact (M3)

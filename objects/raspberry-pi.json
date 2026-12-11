@@ -29,6 +29,9 @@
      "metal": 0.05,
      "rough": 0.7
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   },
   {
@@ -56,6 +59,9 @@
      "metal": 0.8,
      "rough": 0.35
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   },
   {
@@ -83,6 +89,9 @@
      "metal": 0.2,
      "rough": 0.5
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   },
   {
@@ -137,6 +146,9 @@
       ]
      }
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   },
   {
@@ -164,6 +176,9 @@
      "metal": 0.85,
      "rough": 0.3
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   },
   {
@@ -211,6 +226,9 @@
       9
      ]
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   },
   {
@@ -273,6 +291,9 @@
       0
      ]
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   },
   {
@@ -315,8 +336,12 @@
       0
      ]
     }
+   ],
+   "sources": [
+    "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/"
    ]
   }
  ],
- "source": "Part facts checked against raspberrypi.com/products/raspberry-pi-4-model-b/specifications on 2026-12-09. Shapes and positions are approximate."
+ "checked": "2026-12-09",
+ "notes": "Part facts checked against the official spec page. Shapes and positions are approximate."
 }

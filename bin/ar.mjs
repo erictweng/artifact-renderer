@@ -6,6 +6,7 @@
 //   ar live <storyboard.json...> [--out dir]   embeddable live versions + a test page
 //   ar export <storyboard.json> [--out f]  one self-contained HTML file (offline, Claude artifacts)
 //   ar doc <file.doc.md> [--out dir]       a document: prose + artifact blocks -> one scrolling page, then checked in a browser
+//   ar object <id>                      check objects/<id>.json
 //   ar serve <dir> [--port n]            preview a live build
 import { loadFormats } from "../src/formats.mjs";
 import { validate } from "../src/validate.mjs";
@@ -14,7 +15,7 @@ import { buildLive } from "../src/live.mjs";
 import { serve } from "../src/serve.mjs";
 import { exportHtml } from "../src/export.mjs";
 import { buildDoc, checkDoc } from "../src/doc.mjs";
-import { loadObjects } from "../src/objects.mjs";
+import { loadObjects, loadObject, validateObject } from "../src/objects.mjs";
 import { readFileSync } from "node:fs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -28,7 +29,8 @@ const printErrors = (errors) => errors.forEach((e) => console.error(`  ✗ ${e.c
 
 if (cmd === "formats" && flag("--json")) {
   // everything a document author (or the artifact-doc skill) may use: formats with their slots, and library objects
-  const objects = Object.values(loadObjects()).map((o) => ({ id: o.id, name: o.name, parts: o.parts.map((p) => p.label) }));
+  const objects = Object.values(loadObjects()).map((o) => ({ id: o.id, name: o.name, checked: o.checked,
+    parts: o.parts.map((p) => (p.parts ? { id: p.id, label: p.label, opensInto: p.parts.map((c) => c.label) } : { id: p.id, label: p.label })) }));
   console.log(JSON.stringify({ formats: Object.values(loadFormats()).map(({ dir, lintAllow, lintAllowWhy, assets, ...f }) => f), objects }, null, 2));
 } else if (cmd === "formats") {
   for (const f of Object.values(loadFormats())) {
@@ -96,10 +98,19 @@ if (cmd === "formats" && flag("--json")) {
       console.log(`  page check passed · preview: ar serve ${out}`);
     }
   }
+} else if (cmd === "object" && file) {
+  // ar object <id>: check objects/<id>.json (shape, limits, labels, and that every detail names its sources)
+  const o = loadObject(file);
+  if (!o) { console.error(`✗ no objects/${file}.json. The library has: ${Object.keys(loadObjects()).join(", ")}`); process.exit(1); }
+  const r = validateObject(o, file);
+  if (!r.ok) { console.error(`✗ ${file}: ${r.errors.length} problem(s)`); r.errors.forEach((e) => console.error(`  ✗ ${e.code}: ${e.message}`)); process.exit(1); }
+  const inner = o.parts.filter((p) => p.parts);
+  console.log(`✓ ${file}: "${o.name}", ${o.parts.length} systems, ${inner.length} of them open into ${inner.reduce((n, p) => n + p.parts.length, 0)} parts, checked ${o.checked}`);
+  inner.forEach((p) => console.log(`    ${p.id}: ${p.parts.map((c) => c.label).join(", ")}`));
 } else if (cmd === "serve" && file) {
   const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
   console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar serve <dir> [--port n]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

@@ -12,12 +12,16 @@
   "slots": [
     {
       "id": "object",
-      "type": "enum",
-      "label": "Object from the library",
-      "required": true,
-      "options": [
-        "raspberry-pi"
-      ]
+      "type": "object",
+      "label": "Object from the library (objects/<id>.json)",
+      "required": true
+    },
+    {
+      "id": "focus",
+      "type": "objectPart",
+      "of": "object",
+      "label": "Open one system into its own parts (optional)",
+      "required": false
     },
     {
       "id": "title",

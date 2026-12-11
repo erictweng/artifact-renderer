@@ -3,6 +3,7 @@ import { build as esbuild } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync, statSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { loadFormats, ROOT } from "./formats.mjs";
+import { loadObject, forPage } from "./objects.mjs";
 
 const blankDefault = (s) => (s.type === "number" ? (s.min ?? 0) : s.type === "color" ? "#888888" : s.type === "enum" ? s.options[0] : "");
 
@@ -10,7 +11,7 @@ const blankDefault = (s) => (s.type === "number" ? (s.min ?? 0) : s.type === "co
 // a slot that was not filled must show nothing, never another card's data.
 export function variablesFor(format, values = null) {
   return format.slots.map((s) => {
-    const v = { id: s.id, type: s.type, role: s.type === "color" ? "style" : "content", label: s.label,
+    const v = { id: s.id, type: ["object", "objectPart"].includes(s.type) ? "string" : s.type, role: s.type === "color" ? "style" : "content", label: s.label,
       default: values && values[s.id] !== undefined ? values[s.id] : blankDefault(s) };
     if (s.maxLength) v.maxLength = s.maxLength;
     if (s.options) v.options = s.options.map((o) => ({ value: o, label: o }));
@@ -23,6 +24,11 @@ export function compositionHtml(format, values = null, { illustrative = [] } = {
   let t = readFileSync(join(format.dir, "template.html"), "utf8");
   if (!t.includes("<html lang=")) throw new Error(`${format.id}: template.html must start its tag as <html lang=...> on one line`);
   if (illustrative.length) t = t.replace("<html ", () => `<html data-ar-illustrative="${illustrative.filter((id) => /^\w+$/.test(id)).join(",")}" `);
+  // a format that shows a library object gets that object's data put in the page (data, not code)
+  const objSlot = format.slots.find((s) => s.type === "object");
+  const obj = objSlot && values && values[objSlot.id] ? loadObject(values[objSlot.id]) : null;
+  if (obj) t = t.replace('<script src="assets/scene.js">', () =>
+    `<script type="application/json" id="ar-object">${JSON.stringify(forPage(obj)).replace(/</g, "\\u003c")}</script>\n<script src="assets/scene.js">`);
   // the attribute is single-quoted in the template, so escape & and ' inside the JSON
   const json = JSON.stringify(variablesFor(format, values)).replace(/&/g, "&amp;").replace(/'/g, "&#39;");
   return t.replace("__VARIABLES__", () => json).replaceAll("__DURATION__", String(format.duration));

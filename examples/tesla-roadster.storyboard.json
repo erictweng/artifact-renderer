@@ -1,0 +1,8 @@
+{
+  "format": "breakdown",
+  "slots": {
+    "object": { "value": "tesla-roadster" },
+    "title": { "value": "Inside the 2008 Tesla Roadster" },
+    "tagline": { "value": "An electric drivetrain in a small sports car" }
+  }
+}
