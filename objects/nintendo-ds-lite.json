@@ -1,0 +1,764 @@
+{
+  "id": "nintendo-ds-lite",
+  "name": "Nintendo DS Lite",
+  "caption": "Simplified model · checked against sources",
+  "checked": "2026-12-11",
+  "notes": "Sizes and positions of parts are estimates. Only the closed size (133 × 73.9 × 21.5 mm) comes from Nintendo's fact sheet; internal layout, battery position, board shape and speaker placement are approximate.",
+  "parts": [
+    {
+      "id": "lower-shell",
+      "label": "Lower shell",
+      "detail": "Closed, the whole handheld is 133 mm wide, 73.9 mm long and 21.5 mm tall.",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        -30,
+        0
+      ],
+      "shapes": [
+        {
+          "box": [
+            133,
+            6,
+            74
+          ],
+          "r": 3,
+          "color": "#e8e9ec",
+          "finish": "plastic",
+          "at": [
+            0,
+            -3,
+            0
+          ]
+        },
+        {
+          "box": [
+            36,
+            3,
+            2
+          ],
+          "color": "#b9bcc2",
+          "finish": "plastic",
+          "at": [
+            0,
+            -3,
+            37.5
+          ]
+        }
+      ],
+      "sources": [
+        "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+      ]
+    },
+    {
+      "id": "battery",
+      "label": "Battery",
+      "detail": "A rechargeable lithium-ion battery pack, 1000 mAh.",
+      "at": [
+        -28,
+        2,
+        -12
+      ],
+      "explode": [
+        -90,
+        16,
+        20
+      ],
+      "shapes": [
+        {
+          "box": [
+            46,
+            5,
+            34
+          ],
+          "r": 1,
+          "color": "#3a3d44",
+          "finish": "plastic"
+        },
+        {
+          "box": [
+            30,
+            0.3,
+            20
+          ],
+          "color": "#d8dade",
+          "finish": "paint",
+          "at": [
+            0,
+            2.7,
+            0
+          ]
+        }
+      ],
+      "sources": [
+        "https://web.archive.org/web/2010id_/http://www.nintendo.com/consumer/downloads/DSLite_English.pdf",
+        "https://en.wikipedia.org/wiki/Nintendo_DS_Lite"
+      ]
+    },
+    {
+      "id": "mainboard",
+      "label": "Mainboard",
+      "detail": "Carries the two processors: one ARM9 and one ARM7.",
+      "at": [
+        0,
+        5,
+        0
+      ],
+      "explode": [
+        0,
+        18,
+        62
+      ],
+      "parts": [
+        {
+          "id": "pcb",
+          "label": "Circuit board",
+          "detail": "The lower motherboard, which sits under the upper case.",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "explode": [
+            0,
+            0,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                120,
+                1.2,
+                62
+              ],
+              "color": "#1f6e46",
+              "finish": "plastic"
+            }
+          ],
+          "sources": [
+            "https://www.ifixit.com/Guide/Nintendo+DS+Lite+Teardown/42650"
+          ]
+        },
+        {
+          "id": "cpu",
+          "label": "Main chip",
+          "detail": "Processors: an ARM946E-S at 67 MHz and an ARM7TDMI at 33 MHz.",
+          "at": [
+            0,
+            1.5,
+            -4
+          ],
+          "explode": [
+            0,
+            20,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                17,
+                1.6,
+                17
+              ],
+              "color": "#26282c",
+              "finish": "plastic",
+              "edges": true
+            }
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nintendo_DS_Lite"
+          ]
+        },
+        {
+          "id": "ram",
+          "label": "Memory",
+          "detail": "4 MB of PSRAM is the main system memory.",
+          "at": [
+            24,
+            1.4,
+            -4
+          ],
+          "explode": [
+            18,
+            16,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                11,
+                1.4,
+                13
+              ],
+              "color": "#33363c",
+              "finish": "plastic",
+              "edges": true
+            }
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nintendo_DS_Lite"
+          ]
+        },
+        {
+          "id": "wifi",
+          "label": "Wi-Fi module",
+          "detail": "A small separate Wi-Fi board for IEEE 802.11 and Nintendo's own wireless format.",
+          "at": [
+            -28,
+            1.8,
+            14
+          ],
+          "explode": [
+            -18,
+            18,
+            8
+          ],
+          "shapes": [
+            {
+              "box": [
+                22,
+                2.2,
+                18
+              ],
+              "color": "#b9bcc2",
+              "finish": "metal"
+            }
+          ],
+          "sources": [
+            "https://www.ifixit.com/Guide/Nintendo+DS+Lite+Teardown/42650",
+            "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+          ]
+        }
+      ],
+      "sources": [
+        "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+      ]
+    },
+    {
+      "id": "card-slots",
+      "label": "Card slots",
+      "detail": "Slot-1 takes DS Game Cards. Slot-2 takes Game Boy Advance Game Paks.",
+      "at": [
+        0,
+        3,
+        0
+      ],
+      "explode": [
+        0,
+        8,
+        -75
+      ],
+      "shapes": [
+        {
+          "box": [
+            38,
+            4,
+            32
+          ],
+          "color": "#9ca0a8",
+          "finish": "metal",
+          "at": [
+            24,
+            0,
+            -20
+          ]
+        },
+        {
+          "box": [
+            62,
+            5,
+            24
+          ],
+          "color": "#55585f",
+          "finish": "plastic",
+          "at": [
+            0,
+            -1,
+            26
+          ]
+        }
+      ],
+      "sources": [
+        "https://web.archive.org/web/2010id_/http://www.nintendo.com/consumer/downloads/DSLite_English.pdf"
+      ]
+    },
+    {
+      "id": "top-face",
+      "label": "Controls deck",
+      "detail": "Control Pad, A, B, X and Y face buttons, and Start and Select buttons.",
+      "at": [
+        0,
+        10,
+        0
+      ],
+      "explode": [
+        0,
+        48,
+        0
+      ],
+      "parts": [
+        {
+          "id": "faceplate",
+          "label": "Faceplate",
+          "detail": "The upper case of the base, which separates from the motherboard.",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "explode": [
+            0,
+            0,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                31,
+                3,
+                74
+              ],
+              "r": 1,
+              "color": "#f1f2f4",
+              "finish": "plastic",
+              "at": [
+                -51,
+                0,
+                0
+              ]
+            },
+            {
+              "box": [
+                31,
+                3,
+                74
+              ],
+              "r": 1,
+              "color": "#f1f2f4",
+              "finish": "plastic",
+              "at": [
+                51,
+                0,
+                0
+              ]
+            },
+            {
+              "box": [
+                71,
+                3,
+                12
+              ],
+              "color": "#f1f2f4",
+              "finish": "plastic",
+              "at": [
+                0,
+                0,
+                -31
+              ]
+            },
+            {
+              "box": [
+                71,
+                3,
+                12
+              ],
+              "color": "#f1f2f4",
+              "finish": "plastic",
+              "at": [
+                0,
+                0,
+                31
+              ]
+            }
+          ],
+          "sources": [
+            "https://www.ifixit.com/Guide/Nintendo+DS+Lite+Teardown/42650"
+          ]
+        },
+        {
+          "id": "dpad",
+          "label": "D-pad",
+          "detail": "The D-pad, which Nintendo calls the Control Pad.",
+          "at": [
+            -51,
+            2.5,
+            -3
+          ],
+          "explode": [
+            -24,
+            22,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                17,
+                2.5,
+                6
+              ],
+              "r": 1,
+              "color": "#c4c7cd",
+              "finish": "plastic"
+            },
+            {
+              "box": [
+                6,
+                2.5,
+                17
+              ],
+              "r": 1,
+              "color": "#c4c7cd",
+              "finish": "plastic"
+            }
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nintendo_DS_Lite"
+          ]
+        },
+        {
+          "id": "buttons",
+          "label": "A B X Y",
+          "detail": "The A, B, X and Y face buttons.",
+          "at": [
+            51,
+            2.5,
+            -3
+          ],
+          "explode": [
+            24,
+            22,
+            0
+          ],
+          "shapes": [
+            {
+              "cylinder": [
+                3.6,
+                2.5
+              ],
+              "color": "#c4c7cd",
+              "finish": "plastic",
+              "at": [
+                -7,
+                0,
+                0
+              ]
+            },
+            {
+              "cylinder": [
+                3.6,
+                2.5
+              ],
+              "color": "#c4c7cd",
+              "finish": "plastic",
+              "at": [
+                7,
+                0,
+                0
+              ]
+            },
+            {
+              "cylinder": [
+                3.6,
+                2.5
+              ],
+              "color": "#c4c7cd",
+              "finish": "plastic",
+              "at": [
+                0,
+                0,
+                -7
+              ]
+            },
+            {
+              "cylinder": [
+                3.6,
+                2.5
+              ],
+              "color": "#c4c7cd",
+              "finish": "plastic",
+              "at": [
+                0,
+                0,
+                7
+              ]
+            }
+          ],
+          "sources": [
+            "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+          ]
+        },
+        {
+          "id": "start-select",
+          "label": "Start / Select",
+          "detail": "The Start and Select buttons.",
+          "at": [
+            50,
+            2,
+            18
+          ],
+          "explode": [
+            20,
+            18,
+            24
+          ],
+          "shapes": [
+            {
+              "cylinder": [
+                2,
+                1.5
+              ],
+              "color": "#aeb1b8",
+              "finish": "plastic",
+              "repeat": {
+                "count": [
+                  1,
+                  1,
+                  2
+                ],
+                "step": [
+                  0,
+                  0,
+                  8
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+          ]
+        }
+      ],
+      "sources": [
+        "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+      ]
+    },
+    {
+      "id": "touch-screen",
+      "label": "Touch screen",
+      "detail": "A backlit 3-inch TFT color LCD, 256 × 192 pixels, with a transparent analog touch screen.",
+      "at": [
+        0,
+        10.5,
+        0
+      ],
+      "explode": [
+        0,
+        82,
+        22
+      ],
+      "shapes": [
+        {
+          "box": [
+            69,
+            2,
+            48
+          ],
+          "color": "#9ca0a8",
+          "finish": "metal"
+        },
+        {
+          "box": [
+            62,
+            0.6,
+            46
+          ],
+          "color": "#3f6fa8",
+          "finish": "glass",
+          "at": [
+            0,
+            1.4,
+            0
+          ]
+        }
+      ],
+      "sources": [
+        "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+      ]
+    },
+    {
+      "id": "top-screen",
+      "label": "Top screen",
+      "detail": "A backlit 3-inch transmissive TFT color LCD, 256 × 192 pixels.",
+      "at": [
+        0,
+        45,
+        -48
+      ],
+      "explode": [
+        0,
+        92,
+        -10
+      ],
+      "shapes": [
+        {
+          "box": [
+            69,
+            48,
+            2
+          ],
+          "color": "#2a2c31",
+          "finish": "plastic",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "rotate": [
+            -15,
+            0,
+            0
+          ]
+        },
+        {
+          "box": [
+            62,
+            46,
+            0.6
+          ],
+          "color": "#4b86c2",
+          "finish": "glass",
+          "at": [
+            0,
+            0.4,
+            1.4
+          ],
+          "rotate": [
+            -15,
+            0,
+            0
+          ]
+        }
+      ],
+      "sources": [
+        "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf"
+      ]
+    },
+    {
+      "id": "lid",
+      "label": "Lid + speakers",
+      "detail": "Hinged lid with stereo speakers on either side of the top screen.",
+      "at": [
+        0,
+        45,
+        -51
+      ],
+      "explode": [
+        78,
+        55,
+        -20
+      ],
+      "shapes": [
+        {
+          "box": [
+            133,
+            72,
+            6
+          ],
+          "r": 3,
+          "color": "#eef0f3",
+          "finish": "plastic",
+          "rotate": [
+            -15,
+            0,
+            0
+          ],
+          "at": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "box": [
+            1.5,
+            1.5,
+            0.6
+          ],
+          "color": "#44474d",
+          "at": [
+            -55,
+            -4,
+            2.9
+          ],
+          "rotate": [
+            -15,
+            0,
+            0
+          ],
+          "repeat": {
+            "count": [
+              3,
+              3,
+              1
+            ],
+            "step": [
+              4,
+              4,
+              -1.07
+            ]
+          }
+        },
+        {
+          "box": [
+            1.5,
+            1.5,
+            0.6
+          ],
+          "color": "#44474d",
+          "at": [
+            47,
+            -4,
+            2.9
+          ],
+          "rotate": [
+            -15,
+            0,
+            0
+          ],
+          "repeat": {
+            "count": [
+              3,
+              3,
+              1
+            ],
+            "step": [
+              4,
+              4,
+              -1.07
+            ]
+          }
+        },
+        {
+          "cylinder": [
+            4.5,
+            100
+          ],
+          "rotate": [
+            0,
+            0,
+            90
+          ],
+          "color": "#d4d6da",
+          "finish": "plastic",
+          "at": [
+            0,
+            -36,
+            10
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nintendo_DS_Lite"
+      ]
+    }
+  ],
+  "check": {
+    "score": 0.8,
+    "by": "check",
+    "date": "2026-12-11"
+  }
+}

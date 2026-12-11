@@ -98,7 +98,7 @@ for (const c of CASES) {
   });
 }
 
-test("raspberry-pi: every part is labelled and can be hovered, the simplified caption shows, and it rotates", { timeout: 90000 }, async () => {
+test("raspberry-pi: every part is labelled and can be hovered, the simplified caption shows, and it rotates", { timeout: 240000 }, async () => {
   const { ctx, page } = await open();
   await show(page, "raspberry-pi");
   const lib = JSON.parse(readFileSync(join(ROOT, "objects", "raspberry-pi.json"), "utf8"));

@@ -49,11 +49,19 @@
 - [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
+## M12 — check first, then store; studio service (PR open)
+- [x] agent: drafts never written to objects/; pending/<id>/ queue, at most 3 checks at once
+- [x] agent: worker hands over page + copied words per line; ar opens every page and scores (80%, no line < 50%)
+- [x] agent: held objects: ar review/approve/reject/recheck and the studio Review page
+- [x] agent: launchd plist for the studio (ops/studio-service.sh)
+- [ ] Eric: load the studio service in a Terminal (Hermes may not run launchctl bootstrap)
+- [ ] Eric: review anything held; merge the M12 PR
+
 ## M11 — streaming studio (merged, PR #12)
 - [x] agent: `ar studio`: streamed draft call, systems shown as they close, framing glides, final swap
 - [x] agent: timed 10 things; thinking kept off (MAX_THINKING_TOKENS=0 + --effort low)
 - [x] Eric: merged #12
-- [ ] later: keep the studio running after a reboot; start the background check from the studio
+- [x] keep the studio running after a reboot; start the check from the studio (M12)
 
 ## M10 — draft mode (merged, PR #11)
 - [x] agent: `ar draft` (library first, one model call, local fixes, page without video), `--check` worker

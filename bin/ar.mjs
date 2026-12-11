@@ -8,7 +8,10 @@
 //   ar doc <file.doc.md> [--out dir]       a document: prose + artifact blocks -> one scrolling page, then checked in a browser
 //   ar object <id>                      check objects/<id>.json
 //   ar studio [--port n]                type a thing, watch its systems appear while the model writes (streaming)
-//   ar draft "<thing>" [--check] [--video] [--model m]   an object on screen in seconds, checked afterwards
+//   ar draft "<thing>" [--no-check] [--video] [--model m]   an object on screen in seconds; checked before it is stored
+//   ar review                           what is waiting: being checked, held for a person (score, weak lines)
+//   ar grade <id> [--dry]               open every source of a finished check and score it (--dry: print only)
+//   ar approve <id> | ar reject <id> | ar recheck <id>   a person's decision on a held object
 //   ar serve <dir> [--port n]            preview a live build
 import { loadFormats } from "../src/formats.mjs";
 import { validate } from "../src/validate.mjs";
@@ -20,6 +23,7 @@ import { buildDoc, checkDoc } from "../src/doc.mjs";
 import { loadObjects, loadObject, validateObject } from "../src/objects.mjs";
 import { loadSystems, loadSystem, validateSystem, verifySources } from "../src/systems.mjs";
 import { draft } from "../src/draft.mjs";
+import { listPending, grade, settle, approve, reject, recheck, PASS } from "../src/factcheck.mjs";
 import { studio } from "../src/stream.mjs";
 import { readFileSync } from "node:fs";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -130,15 +134,33 @@ if (cmd === "formats" && flag("--json")) {
   }
 } else if (cmd === "draft" && file) {
   try {
-    const r = await draft(file, { model: opt("--model", "sonnet"), check: flag("--check"), video: flag("--video") });
+    const r = await draft(file, { model: opt("--model", "sonnet"), check: !flag("--no-check"), video: flag("--video") });
     const t = Object.entries(r.times).map(([k, v]) => `${k} ${v} s`).join(" · ");
     console.log(`✓ ${r.reused ? "reused" : "drafted"} ${r.id}${r.draft ? " (DRAFT: facts unchecked)" : ""} in ${r.total.toFixed(1)} s  [${t}]` +
       (r.usd ? `  $${r.usd.toFixed(3)}` : "") + (r.rounds ? `  ${r.rounds} repair round(s): ${[...new Set(r.fixed)].join(", ")}` : ""));
     console.log(`  page: ${r.dir}/index.html   (served at /${r.url} by: ar serve out/live)`);
     (r.warnings || []).forEach((w) => console.log(`    ⚠ ${w.code}: ${w.message}`));
     (r.errors || []).forEach((w) => console.log(`    ✗ ${w.code}: ${w.message}`));
-    if (r.checker) console.log(r.checker.run ? `  check started in the background: hsub run ${r.checker.run}` : `  ✗ check did not start: ${r.checker.error}`);
+    if (!r.reused && r.state !== "drafted") console.log(`  fact check ${r.state}: it goes into the library only at ${PASS * 100}% or more (ar review)`);
+    else if (r.state && r.state !== "in_library") console.log(`  already waiting: ${r.state} (ar review)`);
   } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
+} else if (cmd === "review") {
+  const all = listPending().filter((s) => s.state !== "rejected");
+  if (!all.length) console.log("nothing waiting");
+  for (const s of all) {
+    console.log(`${s.id.padEnd(32)} ${s.state.padEnd(10)} ${s.score != null ? `${Math.round(s.score * 100)}%` : ""}`);
+    (s.problems || []).forEach((p) => console.log(`    ${p}`));
+  }
+} else if (cmd === "grade" && file) {
+  const g = flag("--dry") ? await grade(file) : null;
+  if (g) {
+    for (const l of g.lines) console.log(`${String(Math.round(l.score * 100)).padStart(4)}%  ${l.where.padEnd(28)} ${l.why || "ok"}`);
+    g.problems.forEach((p) => console.log(`  ✗ ${p}`));
+    console.log(`score ${Math.round(g.score * 100)}%: ${g.pass ? "would go into the library" : `would be held for review (needs ${PASS * 100}%, no line under 50%)`}`);
+  } else { const s = await settle(file); console.log(`${file}: ${s.state}${s.score != null ? ` (${Math.round(s.score * 100)}%)` : ""}`); }
+} else if (["approve", "reject", "recheck"].includes(cmd) && file) {
+  try { const s = await ({ approve, reject, recheck })[cmd](file); console.log(`${file}: ${s.state}${s.libraryId ? ` -> objects/${s.libraryId}.json` : ""}`); }
+  catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
 } else if (cmd === "studio") {
   // ar studio [--port n]: a page to type a thing into and watch it drawn while the model writes it
   const s = await studio({ port: Number(opt("--port", 4592)), host: opt("--host", "127.0.0.1") });
@@ -147,6 +169,6 @@ if (cmd === "formats" && flag("--json")) {
   const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
   console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar draft "<thing>" [--check] [--video] [--model m] | ar studio [--port n] | ar system <id> [--verify] | ar serve <dir> [--port n]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar draft "<thing>" [--no-check] [--video] [--model m] | ar review | ar grade <id> [--dry] | ar approve|reject|recheck <id> | ar studio [--port n] | ar system <id> [--verify] | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

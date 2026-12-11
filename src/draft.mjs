@@ -1,19 +1,21 @@
 // Draft mode: an object on screen in seconds, checked afterwards.
 //
-//   ar draft "<thing>"            reuse it if the library has it; otherwise one model call writes objects/<id>.json
-//                                 from what the model already knows ("status": "draft", caption says "unchecked"),
-//                                 the validator and the page's own part_hidden check run, one repair call if needed,
-//                                 and a live page (no video) is built at out/live/draft/<id>/.
-//   ar draft "<thing>" --check    also starts a background worker that sources every line (skills/artifact/SKILL.md),
-//                                 fixes or drops what it cannot source, removes the draft status and adds the video.
+//   ar draft "<thing>"            reuse it if the library has it (or it is already waiting in pending/); otherwise one
+//                                 model call writes it from what the model already knows ("status": "draft", caption
+//                                 says "unchecked") into pending/<id>/draft.json, NOT the library; the validator and
+//                                 the page's own part_hidden check run, repairs if needed, and a live page (no video) is
+//                                 built at out/live/draft/<id>/. Then the fact check is queued (src/factcheck.mjs): it
+//                                 goes into objects/ only if it scores 80% or more, otherwise it waits for a person.
+//   ar draft "<thing>" --no-check   draft only (nothing is queued; it never reaches the library)
 //
 // The speed comes from skipping research, the agent loop and the video render; nothing is skipped silently: an
-// unchecked object says so on screen until the check has run.
+// unchecked object says so on screen, and is never stored as if it were checked.
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, loadFormats } from "./formats.mjs";
-import { OBJECTS_DIR, MAX_PARTS, MAX_LABEL, MAX_DETAIL, SHAPES, FINISHES, objectIds, loadObject, validateObject, isDraft } from "./objects.mjs";
+import { OBJECTS_DIR, MAX_PARTS, MAX_LABEL, MAX_DETAIL, SHAPES, FINISHES, objectIds, loadObject, validateObject, isDraft, stageObject } from "./objects.mjs";
+import { findPending, savePending, queueCheck, getState } from "./factcheck.mjs";
 import { validate } from "./validate.mjs";
 import { buildArtifact, writeIndex } from "./live.mjs";
 import { selfCheck } from "./selfcheck.mjs";
@@ -21,13 +23,16 @@ import { selfCheck } from "./selfcheck.mjs";
 export const DRAFT_DIR = join(ROOT, "out", "live", "draft");
 const slug = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
 const words = (s) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+// the words of a name that must be asked for: all outside brackets, and the ones with a digit inside them
+// ("Tesla Roadster (2026 reveal)" is found by "Tesla Roadster 2026")
+export const nameWords = (name) => [...words(String(name).replace(/\([^)]*\)/g, " ")), ...words((String(name).match(/\([^)]*\)/g) || []).join(" ")).filter((w) => /\d/.test(w))];
 
 // The library is checked first: same id, or every word of an object's name appears in what was asked for.
 export function findInLibrary(thing, dir = OBJECTS_DIR) {
   const want = new Set(words(thing)), id = slug(thing);
   for (const oid of objectIds(dir)) {
     const o = loadObject(oid, dir);
-    if (oid === id || (o && words(o.name).every((w) => want.has(w)))) return o;
+    if (oid === id || (o && nameWords(o.name).every((w) => want.has(w)))) return o;
   }
   return null;
 }
@@ -141,7 +146,12 @@ ${JSON.stringify(ask)}`,
   return r;
 }
 
-// Build the page for an object: the breakdown, live, with no video unless asked for.
+// Build the page for an object: the breakdown, live, with no video unless asked for. The object is staged for the
+// build only, so a draft can be drawn without being put in the library.
+export async function buildPage(o, { video = false } = {}) {
+  const unstage = stageObject(o);
+  try { return await page(o, { video }); } finally { unstage(); }
+}
 async function page(o, { video = false } = {}) {
   const formats = loadFormats(), sb = { format: "breakdown", slots: { object: { value: o.id }, title: { value: o.name.slice(0, 40) } } };
   const v = validate(sb, formats);
@@ -168,7 +178,7 @@ export function listDrafts() {
 
 // firstCall: the first model call made some other way (the studio streams it); onValid(o): called with the valid
 // object as soon as it is written, before its page is built
-export async function draft(thing, { model = "sonnet", check = false, video = false, firstCall = null, onValid = null } = {}) {
+export async function draft(thing, { model = "sonnet", check = true, video = false, firstCall = null, onValid = null, pending = undefined } = {}) {
   const t0 = Date.now(), times = {};
   const lap = (k, s) => { times[k] = Math.round((Date.now() - s) / 100) / 10; };
 
@@ -176,9 +186,14 @@ export async function draft(thing, { model = "sonnet", check = false, video = fa
   if (have) {
     if (onValid) onValid(have, { times: {}, total: (Date.now() - t0) / 1000, reused: true });
     const s = Date.now(); const p = await page(have, { video }); lap("page", s);
-    const out = { reused: true, id: have.id, draft: isDraft(have), ...p, times, total: (Date.now() - t0) / 1000 };
-    if (check && isDraft(have)) out.checker = startCheck(have.id);   // a draft already shown can be checked later
-    return out;
+    return { reused: true, id: have.id, draft: false, state: "in_library", ...p, times, total: (Date.now() - t0) / 1000 };
+  }
+  // already drafted and waiting for its check (or for a person): show that one again, do not draft or check it twice
+  const waiting = findPending(thing, slug(thing), { pending });
+  if (waiting) {
+    if (onValid) onValid(waiting.draft, { times: {}, total: (Date.now() - t0) / 1000, reused: true, state: waiting.state.state });
+    const s = Date.now(); const p = await buildPage(waiting.draft, { video }); lap("page", s);
+    return { reused: true, id: waiting.draft.id, draft: true, state: waiting.state.state, ...p, times, total: (Date.now() - t0) / 1000 };
   }
 
   const system = systemPrompt();
@@ -205,36 +220,16 @@ export async function draft(thing, { model = "sonnet", check = false, video = fa
   }
   if (errs.length) writeFileSync(join(DRAFT_DIR, "last-invalid.json"), JSON.stringify(o, null, 1));
   if (errs.length) throw new Error(`draft is still invalid after ${rounds} repair(s): ${errs.slice(0, 5).map((e) => e.message).join(" | ")}`);
-  if (existsSync(join(OBJECTS_DIR, `${o.id}.json`))) o.id = `${o.id}-draft`;
-  writeFileSync(join(OBJECTS_DIR, `${o.id}.json`), JSON.stringify(o, null, 2) + "\n");
+  // the model often gives the id of a family already in the library ("raspberry-pi" for a Raspberry Pi 5)
+  if (existsSync(join(OBJECTS_DIR, `${o.id}.json`))) o.id = slug(o.name || thing);
+  if (existsSync(join(OBJECTS_DIR, `${o.id}.json`))) o.id = `${o.id}-new`;
+  o.status = "draft";
+  savePending(o, { thing }, { pending });   // pending/<id>/, never the library
   if (onValid) onValid(o, { times: { ...times }, total: (Date.now() - t0) / 1000 });
 
-  s = Date.now(); const p = await page(o); lap("page", s);
+  s = Date.now(); const p = await buildPage(o); lap("page", s);
   // the page measures how much of each part shows when apart; report what it found (the check fixes it later)
   s = Date.now(); const sc = await selfCheck(p.art); lap("selfcheck", s);
-  const out = { reused: false, id: o.id, draft: true, model, rounds, fixed, usd, ...p, warnings: sc.warnings || [], errors: sc.errors || [], times, total: (Date.now() - t0) / 1000 };
-  if (check) out.checker = startCheck(o.id);
-  return out;
-}
-
-// The background check: a worker with the full skill sources every line, then rebuilds the page with its video.
-export function checkPrompt(id) {
-  return `objects/${id}.json in ${ROOT} is a DRAFT: written from a model's memory with no sources ("status": "draft").
-Make it a checked library object, following ${join(ROOT, "skills/artifact/SKILL.md")} section 2 ("Look up" and "Write"):
-1. For every system and part, open a source that supports its detail line. Fix the line to what the source says,
-   or drop the part if nothing supports it. Add the addresses to its "sources".
-2. Remove "status", set "checked" to today's date, change the caption so it no longer says "unchecked", and list what
-   you could not check (sizes, positions) in "notes".
-3. Run: node bin/ar.mjs object ${id}   until it reports no problems.
-4. Run: node bin/ar.mjs draft ${id} --video   (rebuilds out/live/draft/${id}/ with the checked object and its video).
-   If it prints a part_hidden warning, change the explode of one of the two parts it names and run it again (twice at most).
-Do not commit. Finish with a short list of what changed from the draft (facts corrected, parts dropped).`;
-}
-
-export function startCheck(id) {
-  const r = spawnSync("hsub", ["--backend", "claude", "--background", "--cwd", ROOT, "--timeout", "1800", "--auto-resume", "0",
-    "--max-turns", "120", "--claude-permission-mode", "acceptEdits", "--allowed-tools", "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch",
-    "--project-name", "Artifact Renderer", "--mini", `check draft ${id}`, "--visibility", "low", "--risk", "low", checkPrompt(id)], { encoding: "utf8" });
-  const m = /started (\S+)/.exec(r.stdout || "");
-  return m ? { run: m[1] } : { error: (r.stderr || r.stdout || "hsub failed").slice(0, 300) };
+  const state = check ? queueCheck(o.id, { pending }).state : "drafted";
+  return { reused: false, id: o.id, draft: true, state, model, rounds, fixed, usd, ...p, warnings: sc.warnings || [], errors: sc.errors || [], times, total: (Date.now() - t0) / 1000 };
 }

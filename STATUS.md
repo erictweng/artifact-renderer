@@ -1,12 +1,15 @@
 # Status
 
-**2026-12-11 — M11 (streaming studio) merged.** M0–M11 merged (PRs #1–#12). See docs/M11.md.
+**2026-12-11 — M12 (check first, then store) built; PR waiting on Eric.** M0–M11 merged (PRs #1–#12). See docs/M12.md.
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
 - Objects on demand (`objects/`, `breakdown` format): two levels, sourced facts, outlines and turned profiles,
-  finishes. Library: Raspberry Pi, Tesla Roadster 2008, Tesla Roadster 2026, Nintendo Switch OLED, Game Boy.
-- Draft mode (M10): `ar draft "<thing>" --check` puts a new object on screen in ~20-60 s from the model's own
-  knowledge (marked unchecked); a background worker then sources every line (~9 min). Library hits: 0.1 s.
+  finishes. Library: Raspberry Pi, Tesla Roadster 2008, Tesla Roadster 2026, Nintendo Switch OLED, Game Boy;
+  through the M12 check: PlayStation 5 (88%), Raspberry Pi 5 (90%), Tesla Model 3 (90%), Nintendo DS Lite (80%).
+- Draft mode (M10): `ar draft "<thing>"` puts a new object on screen in ~20-60 s from the model's own
+  knowledge (marked unchecked). Library hits: 0.1 s.
+- Check first (M12): drafts wait in `pending/`; a worker sources every line, `ar` opens every source and scores it.
+  80%+ with no line under 50% goes into the library; anything else is held for a person (`ar review`, studio Review).
 - Studio (M11): `ar studio` (Tailscale :4593). Type a thing; the first system is on screen in ~4-7 s and the
   whole object in ~17-26 s, drawn while the model writes it.
 - Systems on demand (`systems/`, `flow` format, M8): up to 10 steps with forks, loops and skips, laid out
@@ -17,7 +20,7 @@ Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thi
 - `skills/artifact/SKILL.md`: object → breakdown; system → flow (drawing for one three-step idea, terminal for a
   command); 3D diagram only when asked. Reuse the library first.
 - Measured once: Nineteenth, opening the repo to a verified system file in 37 s, render 8.5-11.7 s.
-- 123 tests pass (`npm test`, about 6.5 minutes).
+- 132 tests pass (`npm test`, about 7 minutes).
 
 Not done / not verified
 - Cold runs (M9): fresh agents ran the skill from a prompt alone. Reuse 69 s; a new system 6.3 min; a new object

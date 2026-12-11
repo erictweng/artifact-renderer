@@ -1,0 +1,261 @@
+{
+  "id": "tesla-model-3",
+  "score": 0.9,
+  "by": "check",
+  "date": "2026-12-11",
+  "pass": true,
+  "lines": [
+    {
+      "where": "body",
+      "text": "A mid-size sedan 185.8 in (4,720 mm) long, with no front grille.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Dimensions Exterior Dimensions Rear-Wheel Drive Long Range Measurement Inches Measurement mm A Overall length 185.8 4720",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tesla_Model_3",
+          "quote": "one of the most striking and noticeable design choices on the Model 3 was the lack of a front grille",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tesla_Model_3",
+          "quote": "the Tesla Model 3 is a battery electric powered mid-size sedan with a fastback body style built by Tesla, Inc.",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "glass",
+      "text": "A glass roof over the cabin, from the same glass as the Tesla Solar Roof.",
+      "score": 0.8,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Tesla_Model_3",
+          "quote": "All trim levels include an expansive glass roof developed by the Tesla Glass Group from the same glass used for the Tesla Solar Roof",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "the roof, windshields and windows in Model 3 are excellent at protecting you from UV (ultraviolet) rays",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "battery",
+      "text": "A floor-mounted 400V lithium-ion pack, made of many liquid-cooled cells.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/sites/default/files/downloads/Model_3_Emergency_Response_Guide_en.pdf",
+          "quote": "Model 3 is equipped with a floor mounted 400V lithium-ion high voltage battery. The battery is made up of many cells that are liquid cooled with coolant",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "battery/tray",
+      "text": "A large section of the undercarriage houses the pack, under the floor pan.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/sites/default/files/downloads/Model_3_Emergency_Response_Guide_en.pdf",
+          "quote": "The high voltage battery is located under the floor pan. A large section of the undercarriage houses the high voltage battery",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "battery/modules",
+      "text": "Four longitudinal modules; the Long Range version carries 4,416 cells.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Tesla_Model_3",
+          "quote": "battery packs are made of four longitudinal modules, each containing the groups (bricks). The standard range version carries 2976 cells arranged in 96 groups of 31; the long range version carries 4416 cells arranged in 96 groups of 46",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "rear-drive",
+      "text": "The drive unit turns DC from the pack into 3-phase AC to power the wheels.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/sites/default/files/downloads/Model_3_Emergency_Response_Guide_en.pdf",
+          "quote": "the drive units convert direct current (DC) from the high voltage battery into 3 phase alternating current (AC) that the drive units use to power the wheels",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "rear-drive/motor",
+      "text": "AC permanent magnet synchronous rear motor, liquid cooled, variable frequency drive.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Rear motor AC permanent magnet synchronous motor, liquid cooled, with variable frequency drive",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "rear-drive/gearbox",
+      "text": "A single-speed fixed gear gearbox with a 9.03:1 ratio.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Transmission Specifications Type Single speed fixed gear gearbox Ratio 9.03:1",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "rear-drive/inverter",
+      "text": "The inverter uses 24 pairs of silicon carbide MOSFET chips rated for 650 volts.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Tesla_Model_3",
+          "quote": "The inverter for the Model 3 drive unit uses 24 pairs of silicon carbide (SiC) MOSFET chips rated for 650 volts",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "wheels",
+      "text": "Factory wheels are 18, 19 or 20 inch, on 235-section tyres.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Wheel Specifications Factory Wheel Type Location Size Offset (mm) 18\" Front/Rear 18 x 8.5J 38 19\" Front/Rear 19 x 8.5J 38 20\" Front / Rear 20 x 9.0J 20 x 10.0J 34 45",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Tire Specifications Factory Tire Size 18\" 19\" 20\" Location Size Front/Rear 235/45R18 Front/Rear 235/40R19 Front / Rear 235/35R20 275/30R20",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "cabin",
+      "text": "Five seats, with a split rear seat that can fold forward.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Folding Rear Seats Model 3 has a split rear seat that can fold forward",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Maximum total cargo volume with 5 passengers 24.1 cu ft 682 L",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "screen",
+      "text": "A centre-mounted 15.4 inch (39 cm) touchscreen controls many features.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "use the touchscreen to control many features that in traditional cars are controlled using physical buttons",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tesla_Model_3",
+          "quote": "Center-mounted 15.4-inch (39 cm) touchscreen",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "frunk",
+      "text": "Storage under the hood: 3.1 cu ft (88 L), limit 110 lb (50 kg).",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Cargo Volume Front trunk 3.1 cu ft 88 L Behind 2nd row 21 cu ft 594 L",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "Caution: Never load more than 110 lbs (50 kg) in the front trunk. Doing so can cause damage",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+          "quote": "To open the front trunk, ensure Model 3 is in Park and then do one of the following before pulling the hood open",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        }
+      ]
+    }
+  ],
+  "problems": []
+}
