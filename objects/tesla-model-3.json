@@ -1,0 +1,978 @@
+{
+  "id": "tesla-model-3",
+  "name": "Tesla Model 3",
+  "caption": "Simplified model · sizes and positions are estimates",
+  "notes": "Sizes and positions are estimates: the shapes are schematic and the parts are not to scale or in exact places. Every detail line is checked against the source listed with its part; details vary by trim, model year and market.",
+  "parts": [
+    {
+      "id": "body",
+      "label": "Body shell",
+      "detail": "A mid-size sedan 185.8 in (4,720 mm) long, with no front grille.",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        900,
+        0
+      ],
+      "shapes": [
+        {
+          "extrude": {
+            "points": [
+              [
+                -2350,
+                420
+              ],
+              [
+                -2360,
+                850
+              ],
+              [
+                -2250,
+                1050
+              ],
+              [
+                -1850,
+                1100
+              ],
+              [
+                1050,
+                950
+              ],
+              [
+                1750,
+                850
+              ],
+              [
+                2200,
+                700
+              ],
+              [
+                2350,
+                520
+              ],
+              [
+                2330,
+                260
+              ],
+              [
+                1850,
+                220
+              ],
+              [
+                1780,
+                520
+              ],
+              [
+                1620,
+                680
+              ],
+              [
+                1440,
+                730
+              ],
+              [
+                1260,
+                680
+              ],
+              [
+                1100,
+                520
+              ],
+              [
+                1030,
+                220
+              ],
+              [
+                -1030,
+                220
+              ],
+              [
+                -1100,
+                520
+              ],
+              [
+                -1260,
+                680
+              ],
+              [
+                -1440,
+                730
+              ],
+              [
+                -1620,
+                680
+              ],
+              [
+                -1780,
+                520
+              ],
+              [
+                -1850,
+                250
+              ],
+              [
+                -2250,
+                280
+              ]
+            ],
+            "depth": 1800,
+            "bevel": 70
+          },
+          "color": "#b3202a",
+          "finish": "paint"
+        },
+        {
+          "box": [
+            60,
+            70,
+            380
+          ],
+          "color": "#eef4ff",
+          "finish": "glass",
+          "at": [
+            2270,
+            660,
+            640
+          ],
+          "rotate": [
+            0,
+            0,
+            -35
+          ],
+          "repeat": {
+            "count": [
+              1,
+              1,
+              2
+            ],
+            "step": [
+              0,
+              0,
+              -1280
+            ]
+          }
+        },
+        {
+          "box": [
+            50,
+            110,
+            460
+          ],
+          "color": "#6e0c12",
+          "finish": "plastic",
+          "at": [
+            -2360,
+            900,
+            620
+          ],
+          "repeat": {
+            "count": [
+              1,
+              1,
+              2
+            ],
+            "step": [
+              0,
+              0,
+              -1240
+            ]
+          }
+        },
+        {
+          "box": [
+            190,
+            120,
+            230
+          ],
+          "color": "#b3202a",
+          "finish": "paint",
+          "r": 50,
+          "at": [
+            800,
+            1050,
+            1020
+          ],
+          "repeat": {
+            "count": [
+              1,
+              1,
+              2
+            ],
+            "step": [
+              0,
+              0,
+              -2040
+            ]
+          }
+        },
+        {
+          "box": [
+            180,
+            35,
+            20
+          ],
+          "color": "#d0d3d8",
+          "finish": "chrome",
+          "at": [
+            -800,
+            880,
+            915
+          ],
+          "repeat": {
+            "count": [
+              2,
+              1,
+              1
+            ],
+            "step": [
+              1050,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "sources": [
+        "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+        "https://en.wikipedia.org/wiki/Tesla_Model_3"
+      ]
+    },
+    {
+      "id": "glass",
+      "label": "Glass roof",
+      "detail": "A glass roof over the cabin, from the same glass as the Tesla Solar Roof.",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        -200,
+        1750,
+        0
+      ],
+      "shapes": [
+        {
+          "extrude": {
+            "points": [
+              [
+                -1750,
+                1095
+              ],
+              [
+                -1000,
+                1390
+              ],
+              [
+                -350,
+                1445
+              ],
+              [
+                250,
+                1400
+              ],
+              [
+                1100,
+                950
+              ]
+            ],
+            "depth": 1500,
+            "bevel": 50
+          },
+          "color": "#25303b",
+          "finish": "glass",
+          "opacity": 0.75
+        },
+        {
+          "box": [
+            70,
+            430,
+            1520
+          ],
+          "color": "#141518",
+          "finish": "plastic",
+          "at": [
+            -250,
+            1220,
+            0
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Tesla_Model_3",
+        "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf"
+      ]
+    },
+    {
+      "id": "battery",
+      "label": "Battery pack",
+      "detail": "A floor-mounted 400V lithium-ion pack, made of many liquid-cooled cells.",
+      "at": [
+        0,
+        260,
+        0
+      ],
+      "explode": [
+        0,
+        -650,
+        0
+      ],
+      "parts": [
+        {
+          "id": "tray",
+          "label": "Pack case",
+          "detail": "A large section of the undercarriage houses the pack, under the floor pan.",
+          "at": [
+            0,
+            -50,
+            0
+          ],
+          "explode": [
+            0,
+            -280,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                2000,
+                60,
+                1450
+              ],
+              "color": "#7c828a",
+              "finish": "brushed",
+              "r": 20
+            },
+            {
+              "box": [
+                2000,
+                100,
+                50
+              ],
+              "color": "#5d636b",
+              "finish": "metal",
+              "at": [
+                0,
+                60,
+                -700
+              ],
+              "repeat": {
+                "count": [
+                  1,
+                  1,
+                  2
+                ],
+                "step": [
+                  0,
+                  0,
+                  1400
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "https://www.tesla.com/sites/default/files/downloads/Model_3_Emergency_Response_Guide_en.pdf"
+          ]
+        },
+        {
+          "id": "modules",
+          "label": "Cell modules",
+          "detail": "Four longitudinal modules; the Long Range version carries 4,416 cells.",
+          "at": [
+            0,
+            30,
+            0
+          ],
+          "explode": [
+            0,
+            0,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                1850,
+                90,
+                290
+              ],
+              "color": "#3f8f6b",
+              "finish": "metal",
+              "at": [
+                0,
+                0,
+                -495
+              ],
+              "repeat": {
+                "count": [
+                  1,
+                  1,
+                  4
+                ],
+                "step": [
+                  0,
+                  0,
+                  330
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tesla_Model_3"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.tesla.com/sites/default/files/downloads/Model_3_Emergency_Response_Guide_en.pdf"
+      ]
+    },
+    {
+      "id": "rear-drive",
+      "label": "Rear drive unit",
+      "detail": "The drive unit turns DC from the pack into 3-phase AC to power the wheels.",
+      "at": [
+        -1440,
+        370,
+        0
+      ],
+      "explode": [
+        -1300,
+        100,
+        500
+      ],
+      "parts": [
+        {
+          "id": "motor",
+          "label": "Electric motor",
+          "detail": "AC permanent magnet synchronous rear motor, liquid cooled, variable frequency drive.",
+          "at": [
+            0,
+            0,
+            -170
+          ],
+          "explode": [
+            0,
+            0,
+            -380
+          ],
+          "shapes": [
+            {
+              "cylinder": [
+                170,
+                360
+              ],
+              "color": "#a9aeb5",
+              "finish": "brushed",
+              "rotate": [
+                90,
+                0,
+                0
+              ]
+            },
+            {
+              "tube": [
+                185,
+                165,
+                30
+              ],
+              "color": "#6c727a",
+              "finish": "metal",
+              "rotate": [
+                90,
+                0,
+                0
+              ],
+              "at": [
+                0,
+                0,
+                -120
+              ],
+              "repeat": {
+                "count": [
+                  1,
+                  1,
+                  5
+                ],
+                "step": [
+                  0,
+                  0,
+                  60
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf"
+          ]
+        },
+        {
+          "id": "gearbox",
+          "label": "Reduction gear",
+          "detail": "A single-speed fixed gear gearbox with a 9.03:1 ratio.",
+          "at": [
+            0,
+            0,
+            100
+          ],
+          "explode": [
+            0,
+            0,
+            250
+          ],
+          "shapes": [
+            {
+              "cylinder": [
+                200,
+                150
+              ],
+              "color": "#8d939b",
+              "finish": "metal",
+              "rotate": [
+                90,
+                0,
+                0
+              ]
+            },
+            {
+              "cylinder": [
+                35,
+                900
+              ],
+              "color": "#4a4e55",
+              "finish": "metal",
+              "rotate": [
+                90,
+                0,
+                0
+              ]
+            }
+          ],
+          "sources": [
+            "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf"
+          ]
+        },
+        {
+          "id": "inverter",
+          "label": "Inverter",
+          "detail": "The inverter uses 24 pairs of silicon carbide MOSFET chips rated for 650 volts.",
+          "at": [
+            0,
+            230,
+            -60
+          ],
+          "explode": [
+            0,
+            380,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                330,
+                110,
+                380
+              ],
+              "color": "#d2a13a",
+              "finish": "metal",
+              "r": 30
+            }
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tesla_Model_3"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.tesla.com/sites/default/files/downloads/Model_3_Emergency_Response_Guide_en.pdf"
+      ]
+    },
+    {
+      "id": "wheels",
+      "label": "Wheels",
+      "detail": "Factory wheels are 18, 19 or 20 inch, on 235-section tyres.",
+      "at": [
+        0,
+        335,
+        0
+      ],
+      "explode": [
+        0,
+        -150,
+        1500
+      ],
+      "shapes": [
+        {
+          "wheel": [
+            335,
+            235
+          ],
+          "color": "#17181a",
+          "finish": "rubber",
+          "at": [
+            -1440,
+            0,
+            800
+          ],
+          "repeat": {
+            "count": [
+              2,
+              1,
+              1
+            ],
+            "step": [
+              2880,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wheel": [
+            335,
+            235
+          ],
+          "color": "#17181a",
+          "finish": "rubber",
+          "at": [
+            -1440,
+            0,
+            -800
+          ],
+          "repeat": {
+            "count": [
+              2,
+              1,
+              1
+            ],
+            "step": [
+              2880,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wheel": [
+            235,
+            245
+          ],
+          "color": "#8f949c",
+          "finish": "metal",
+          "at": [
+            -1440,
+            0,
+            800
+          ],
+          "repeat": {
+            "count": [
+              2,
+              1,
+              1
+            ],
+            "step": [
+              2880,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wheel": [
+            235,
+            245
+          ],
+          "color": "#8f949c",
+          "finish": "metal",
+          "at": [
+            -1440,
+            0,
+            -800
+          ],
+          "repeat": {
+            "count": [
+              2,
+              1,
+              1
+            ],
+            "step": [
+              2880,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "sources": [
+        "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf"
+      ]
+    },
+    {
+      "id": "cabin",
+      "label": "Seats",
+      "detail": "Five seats, with a split rear seat that can fold forward.",
+      "at": [
+        -200,
+        450,
+        0
+      ],
+      "explode": [
+        -2300,
+        1100,
+        500
+      ],
+      "shapes": [
+        {
+          "box": [
+            500,
+            140,
+            500
+          ],
+          "color": "#e6e2da",
+          "finish": "plastic",
+          "r": 50,
+          "at": [
+            250,
+            0,
+            -370
+          ],
+          "repeat": {
+            "count": [
+              1,
+              1,
+              2
+            ],
+            "step": [
+              0,
+              0,
+              740
+            ]
+          }
+        },
+        {
+          "box": [
+            140,
+            650,
+            500
+          ],
+          "color": "#e6e2da",
+          "finish": "plastic",
+          "r": 60,
+          "at": [
+            -30,
+            350,
+            -370
+          ],
+          "rotate": [
+            0,
+            0,
+            12
+          ],
+          "repeat": {
+            "count": [
+              1,
+              1,
+              2
+            ],
+            "step": [
+              0,
+              0,
+              740
+            ]
+          }
+        },
+        {
+          "box": [
+            480,
+            150,
+            1350
+          ],
+          "color": "#d8d3c9",
+          "finish": "plastic",
+          "r": 50,
+          "at": [
+            -650,
+            30,
+            0
+          ]
+        },
+        {
+          "box": [
+            150,
+            550,
+            1350
+          ],
+          "color": "#d8d3c9",
+          "finish": "plastic",
+          "r": 60,
+          "at": [
+            -920,
+            330,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            18
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf"
+      ]
+    },
+    {
+      "id": "screen",
+      "label": "Touchscreen",
+      "detail": "A centre-mounted 15.4 inch (39 cm) touchscreen controls many features.",
+      "at": [
+        650,
+        950,
+        0
+      ],
+      "explode": [
+        1100,
+        1200,
+        700
+      ],
+      "shapes": [
+        {
+          "box": [
+            30,
+            220,
+            355
+          ],
+          "color": "#101216",
+          "finish": "glass",
+          "r": 8
+        },
+        {
+          "box": [
+            8,
+            190,
+            320
+          ],
+          "color": "#4a86c8",
+          "finish": "plastic",
+          "at": [
+            -20,
+            0,
+            0
+          ]
+        },
+        {
+          "box": [
+            140,
+            60,
+            70
+          ],
+          "color": "#33363b",
+          "finish": "plastic",
+          "at": [
+            80,
+            -90,
+            0
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf",
+        "https://en.wikipedia.org/wiki/Tesla_Model_3"
+      ]
+    },
+    {
+      "id": "frunk",
+      "label": "Front trunk",
+      "detail": "Storage under the hood: 3.1 cu ft (88 L), limit 110 lb (50 kg).",
+      "at": [
+        1550,
+        620,
+        0
+      ],
+      "explode": [
+        1700,
+        500,
+        0
+      ],
+      "shapes": [
+        {
+          "box": [
+            550,
+            40,
+            900
+          ],
+          "color": "#2b2d31",
+          "finish": "plastic",
+          "at": [
+            0,
+            -150,
+            0
+          ]
+        },
+        {
+          "box": [
+            40,
+            300,
+            900
+          ],
+          "color": "#34373c",
+          "finish": "plastic",
+          "at": [
+            -275,
+            0,
+            0
+          ],
+          "repeat": {
+            "count": [
+              2,
+              1,
+              1
+            ],
+            "step": [
+              550,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "box": [
+            550,
+            300,
+            40
+          ],
+          "color": "#34373c",
+          "finish": "plastic",
+          "at": [
+            0,
+            0,
+            -450
+          ],
+          "repeat": {
+            "count": [
+              1,
+              1,
+              2
+            ],
+            "step": [
+              0,
+              0,
+              900
+            ]
+          }
+        }
+      ],
+      "sources": [
+        "https://www.tesla.com/ownersmanual/model3/en_us/Owners_Manual.pdf"
+      ]
+    }
+  ],
+  "checked": "2026-12-11",
+  "check": {
+    "score": 0.9,
+    "by": "check",
+    "date": "2026-12-11"
+  }
+}

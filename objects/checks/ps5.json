@@ -1,0 +1,276 @@
+{
+  "id": "ps5",
+  "score": 0.88,
+  "by": "check",
+  "date": "2026-12-11",
+  "pass": true,
+  "lines": [
+    {
+      "where": "side-front",
+      "text": "White side panel; it pops off with a gentle lift-and-slide motion.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "Both white panels pop off with a gentle lift-and-slide motion\u2014allowing immediate access to the M.2 SSD expansion slot",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "side-back",
+      "text": "The second white panel; with both off, the SSD slot and fan are reachable.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "Both white panels pop off with a gentle lift-and-slide motion\u2014allowing immediate access to the M.2 SSD expansion slot",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The side panels are removable, allowing access to components such as the SSD expansion slot and the optional Ultra HD Blu-ray drive.",
+          "confidence": 0.75,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "core",
+      "text": "The black central unit, with blue LEDs at the edges and two front USB ports.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The launch model features a two-tone design with a black central unit flanked by white side panels, matching the DualSense controller. Blue LEDs accent the edges.",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "Add those to the duo of USB ports on the front (one Type A, one Type C), and you've got a reasonably well-connected console.",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard",
+      "text": "Carries the custom AMD processor, 16 GB of GDDR6 RAM and 825 GB of SSD storage.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "AMD custom 8-core / 16-thread 3.5 GHz Zen 2 CPU AMD custom RDNA 2 GPU (2230 MHz with 36 compute units) 16 GB GDDR6 RAM 825 GB of SSD storage",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/pcb",
+      "text": "The motherboard; the storage chips and controller are soldered straight to it.",
+      "score": 0.75,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The flash memory chips and controller are soldered directly to the motherboard, providing 5.5 GB/s of raw bandwidth via a 12-channel interface.",
+          "confidence": 0.75,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/apu",
+      "text": "Custom AMD chip: an 8-core Zen 2 CPU and an RDNA 2 GPU with 36 compute units.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "AMD custom 8-core / 16-thread 3.5 GHz Zen 2 CPU AMD custom RDNA 2 GPU (2230 MHz with 36 compute units) 16 GB GDDR6 RAM 825 GB of SSD storage",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/gddr6",
+      "text": "16 GB of GDDR6 RAM, shared between the CPU and GPU.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "AMD custom 8-core / 16-thread 3.5 GHz Zen 2 CPU AMD custom RDNA 2 GPU (2230 MHz with 36 compute units) 16 GB GDDR6 RAM 825 GB of SSD storage",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The PlayStation 5 includes 16 GB of GDDR6 SDRAM connected via a 256-bit interface and capable of reaching a peak bandwidth of 448 GB/s. This unified memory pool is shared between the CPU and GPU.",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/ssd",
+      "text": "825 GB of built-in solid-state storage, of which 667 GB is free for games.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "AMD custom 8-core / 16-thread 3.5 GHz Zen 2 CPU AMD custom RDNA 2 GPU (2230 MHz with 36 compute units) 16 GB GDDR6 RAM 825 GB of SSD storage",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The PlayStation 5 features 825 GB of built-in solid-state storage, of which 667 GB is available to the user for game installation.",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "cooling",
+      "text": "A 120 mm fan and a large heat sink, with liquid metal between chip and heat sink.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "The PS5 implements \u201comnidirectional\u201d cooling, with this thick 120 mm squirrel cage pulling in cool air from both sides.",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "A layer of liquid metal between the chip and the heat sink improves heat transfer.",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "cooling/fan",
+      "text": "A thick 120 mm fan that pulls in cool air from both sides.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "The PS5 implements \u201comnidirectional\u201d cooling, with this thick 120 mm squirrel cage pulling in cool air from both sides.",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The console's cooling system uses a double-sided intake fan that is 120 mm (4.7 in) in diameter and 45 mm (1.8 in) thick, paired with a large heat sink utilizing a heat pipe design",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "cooling/heatsink",
+      "text": "Silver fin stacks and copper heat pipes; the fan blows the heat away.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "All the while, the heat radiating through the silver fin stacks is blown away by the fan.",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "Sony claims their combination of copper heat pipes and heatsinks is just as effective.",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "disc-drive",
+      "text": "An Ultra HD Blu-ray drive; it also plays standard Blu-ray and DVD, but not CDs.",
+      "score": 0.8,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The standard model includes an Ultra HD Blu-ray drive supporting Ultra HD Blu-ray, standard Blu-ray, and DVD formats, but not CDs or 3D Blu-rays.",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "psu",
+      "text": "A boot-shaped 350-watt power supply, enclosed inside the console.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "Hanging out below the giant heatsink is the PS5's boot-shaped 350-watt enclosed power supply\u2014which is more than enough for the tested 200W draw at full load",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/PlayStation_5",
+          "quote": "The console uses a 350-watt internal power supply and is designed to consume less energy while in rest mode compared to the PlayStation 4.",
+          "confidence": 0.8,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "stand",
+      "text": "A base that keeps the console stable, standing vertically or lying on its side.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Teardown/PlayStation+5+Teardown/138280",
+          "quote": "To keep this curvy guy stable, Sony includes a thoughtfully designed stand. With just a bit of fiddling, it allows the PS5 to either pose vertically or lie gracefully on its side.",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

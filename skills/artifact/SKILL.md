@@ -21,19 +21,23 @@ file. You pick a format and fill data. You never write animation code, HTML, CSS
 `node bin/ar.mjs formats --json` lists every format with its slots and limits, every object and every system. That list is all
 there is. If nothing fits, say `NO FORMAT FITS: <what it would need>` and stop. Do not bend a format.
 
-## 2. Objects: reuse first, then draft, then check
-The folder `objects/` is the memory. `formats --json` shows each object with the date its facts were checked.
+## 2. Objects: reuse first, then draft; checked and scored before anything is stored
+The folder `objects/` is the library, and it only ever holds checked objects. `formats --json` shows each with its date.
 - **It is there:** use it. Do not research it again.
-- **It is not there and someone is waiting (the default):** draft it, show it, and check it in the background:
+- **It is not there (the default):** draft it and show it; the fact check is queued by itself:
   ```bash
-  node bin/ar.mjs draft "<the thing>" --check      # ~20-45 s: one model call, on screen at out/live/draft/<id>/
+  node bin/ar.mjs draft "<the thing>"      # ~20-45 s: one model call, on screen at out/live/draft/<id>/
   ```
-  The draft is written from the model's memory: no sources, `"status": "draft"`, and the caption says the facts are
-  unchecked. Say so when you show it. `--check` starts a worker that sources every line, fixes or drops what it
-  cannot source, removes the draft status and adds the video (about 10 minutes). Report the check's corrections.
-- **Someone wants to watch it being drawn:** send them the studio (`node bin/ar.mjs studio`, Tailscale port 4593):
-  the first system shows in ~5 s and the rest arrive as the model writes them. Same draft rules as above.
-- **It is not there and nobody is waiting:** build it fully (below), then it is there for next time.
+  The draft is written from the model's memory, kept in `pending/<id>/` (never `objects/`), and its caption says the
+  facts are unchecked. Say so when you show it. A worker then sources every line and writes, per line, the page and
+  the words copied from it; `ar` opens every page itself and scores it. **80% or more with no line under 50%: it goes
+  into the library. Anything else is held for a person** (`ar review`, or the studio's Review page). Never put a
+  held object in the library yourself; tell Eric it is waiting and why (`ar review` prints the weak lines).
+- **Someone wants to watch it being drawn:** send them the studio (Tailscale port 4593): the first system shows in
+  ~5 s, and the page then shows the check's progress and result. Same rules as above.
+- **You are building it fully by hand:** write `pending/<id>/checked.json` and `pending/<id>/facts.json` (the format
+  is in `src/factcheck.mjs` `checkPrompt`), then `node bin/ar.mjs grade <id> --dry` to see the score and
+  `node bin/ar.mjs grade <id>` to settle it. Do not write to `objects/` directly.
 
 ### Look up
 1. Find the facts in sources you can open: the maker's manual or spec page first, then a detailed write-up, then an
@@ -47,7 +51,7 @@ The folder `objects/` is the memory. `formats --json` shows each object with the
 - Every system and every part needs: `id`, `label` (22 characters), `detail` (90 characters, one sourced fact),
   `sources` (addresses), `at`, `explode`, and either `shapes` or `parts`.
 
-### Write `objects/<id>.json`
+### Write the object (into `pending/<id>/checked.json`; it reaches `objects/<id>.json` only through the grade)
 Copy the shape of `objects/tesla-roadster.json`. Required at the top: `id` (same as the file name), `name`,
 `caption` (80 characters, must contain "simplified"), `checked` (today, YYYY-MM-DD), `parts`. Put what you could
 not check in `notes`; sizes and positions of inner parts are almost always in that list.

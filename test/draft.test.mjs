@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "../src/formats.mjs";
 import { validateObject, isDraft } from "../src/objects.mjs";
-import { autofix, parseReply, findInLibrary, systemPrompt, checkPrompt } from "../src/draft.mjs";
+import { autofix, parseReply, findInLibrary, systemPrompt } from "../src/draft.mjs";
 
 const pi = () => JSON.parse(readFileSync(join(ROOT, "objects", "raspberry-pi.json"), "utf8"));
 const asDraft = (o) => {
@@ -51,13 +51,13 @@ test("a reply with small JSON slips still parses; one that is not JSON does not"
 test("the library is checked first, by id or by every word of an object's name", () => {
   assert.equal(findInLibrary("raspberry-pi").id, "raspberry-pi");
   assert.equal(findInLibrary("show me a Raspberry Pi 4 Model B broken down").id, "raspberry-pi");
-  assert.equal(findInLibrary("a Raspberry Pi 5"), null);   // a different model is not reused
+  assert.equal(findInLibrary("a Raspberry Pi 3"), null);   // a different model is not reused
   assert.equal(findInLibrary("a toaster"), null);
+  assert.equal(findInLibrary("Tesla Roadster 2026").id, "tesla-roadster-2026");   // "(2026 reveal)": bracketed words need not be typed, except numbers
+  assert.equal(findInLibrary("Tesla Roadster 2008").id, "tesla-roadster");
 });
 
 test("the prompts carry the limits and the rules the check must follow", () => {
   const s = systemPrompt();
   assert.match(s, /unchecked/); assert.match(s, /"status":"draft"/); assert.doesNotMatch(s, /"sources"/);
-  const c = checkPrompt("x");
-  assert.match(c, /objects\/x\.json/); assert.match(c, /Remove "status"/); assert.match(c, /ar\.mjs draft x --video/);
 });

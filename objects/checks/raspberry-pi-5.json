@@ -1,0 +1,240 @@
+{
+  "id": "raspberry-pi-5",
+  "score": 0.9,
+  "by": "check",
+  "date": "2026-12-11",
+  "pass": true,
+  "lines": [
+    {
+      "where": "board",
+      "text": "About 85 mm \u00d7 56 mm. The other components are soldered onto this board.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "The dimensions of a Raspberry Pi 5 are approximately 85 mm \u00d7 56 mm. For more detailed measurements, see the mechanical drawing for Raspberry Pi 5.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "Other internal components soldered onto a Raspberry Pi 5.",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "soc",
+      "text": "Broadcom BCM2712 with four Arm Cortex-A76 cores at 2.4 GHz.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "Broadcom BCM2712, which includes a 2.4 GHz quad-core 64-bit Arm Cortex-A76 (CPU) and 800 MHz VideoCore VII (GPU).",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf",
+          "quote": "Broadcom BCM2712 2.4GHz quad-core 64-bit Arm Cortex-A76 CPU, with Cryptographic Extension, 512KB per-core L2 caches, and a 2MB shared L3 cache",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "soc/substrate",
+      "text": "A case that supports the electrical contacts connecting the chip to a circuit board.",
+      "score": 0.65,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Integrated_circuit_packaging",
+          "quote": "The case, known as a package, supports the electrical contacts that connect the device to a circuit board.",
+          "confidence": 0.65,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "soc/lid",
+      "text": "A heat spreader transfers heat from the hotter source to a colder heat sink.",
+      "score": 0.6,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Integrated_heat_spreader",
+          "quote": "A heat spreader transfers energy as heat from a hotter source to a colder heat sink or heat exchanger.",
+          "confidence": 0.6,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "ram",
+      "text": "LPDDR4X RAM running at 4267 MHz, in a fixed choice of 1, 2, 4, 8 or 16 GB.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "LPDDR4X (enhanced low-power double data rate 4) RAM that runs at 4267 MHz; a fixed choice of 1, 2, 4, 8, or 16 GB of RAM.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "rp1",
+      "text": "RP1: Raspberry Pi\u2019s own I/O controller, handling GPIO, USB, Ethernet and MIPI.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf",
+          "quote": "For the first time, this is a full-size Raspberry Pi computer using silicon built in-house at Raspberry Pi. The RP1 \u201csouthbridge\u201d provides the bulk of the I/O capabilities for Raspberry Pi 5",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "The I/O controller that manages peripherals to offload I/O tasks from the main CPU, including GPIO, USB, Ethernet, and MIPI.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "gpio",
+      "text": "40 metal pins in two rows of 20, for LEDs, buttons, sensors and other hardware.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "A standardised interface consisting of 40 metal pins, arranged into two rows of 20. These pins allow your Raspberry Pi to talk to additional hardware (like LEDs, buttons, sensors, and so on).",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "ethernet",
+      "text": "Gigabit Ethernet: an RJ45 port for connecting to a wired computer network.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "A high-speed RJ45 port for connecting to a wired computer network. The port includes two LEDs at the bottom that indicate connectivity and activity.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf",
+          "quote": "Gigabit Ethernet, with PoE+ support (requires separate PoE+ HAT)",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "usb",
+      "text": "Two USB 3.0 ports and two USB 2.0 ports.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf",
+          "quote": "2 \u00d7 USB 3.0 ports, supporting simultaneous 5Gbps operation 2 \u00d7 USB 2.0 ports",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "usb/usb3",
+      "text": "Two USB 3.0 ports (blue), supporting simultaneous 5 Gb/s operation.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "Two USB 3.0 ports (blue) supporting simultaneous 5 Gb/s operation (due to RP1). These USB ports allow you to connect high-speed storage and peripherals to your Raspberry Pi 5.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "usb/usb2",
+      "text": "Two USB 2.0 ports (black), for keyboards, mice and other slower peripherals.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "Two USB 2.0 ports (black) supporting keyboards, mice, and other slower peripherals that don\u2019t require high bandwidth.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "power-video",
+      "text": "USB-C power in at 5 V/5 A, plus two micro-HDMI ports for two 4K displays.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "A USB-C port for connecting your Raspberry Pi to a power source, supporting the 5 V at 5 A (25 W) required to power the board and attached peripherals",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "Two micro-HDMI ports, labelled HDMI0 and HDMI1, supporting up to two 4K displays at 60 Hz simultaneously.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "microsd",
+      "text": "On the underside of the board, a slot for a microSD card holding the OS.",
+      "score": 0.95,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+          "quote": "Located on the underside of the board, a slot for a high-speed microSD card for loading an operating system.",
+          "confidence": 0.95,
+          "found": true,
+          "why": ""
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

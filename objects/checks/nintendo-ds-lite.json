@@ -1,0 +1,278 @@
+{
+  "id": "nintendo-ds-lite",
+  "score": 0.8,
+  "by": "check",
+  "date": "2026-12-11",
+  "pass": true,
+  "lines": [
+    {
+      "where": "lower-shell",
+      "text": "Closed, the whole handheld is 133 mm wide, 73.9 mm long and 21.5 mm tall.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "Size when closed: 133 millimeters (5.2 inches) wide, 73.9 millimeters (2.9 inches) long, 21.5 millimeters (0.85 inches) tall",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "battery",
+      "text": "A rechargeable lithium-ion battery pack, 1000 mAh.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/2010id_/http://www.nintendo.com/consumer/downloads/DSLite_English.pdf",
+          "quote": "Nintendo portable video game systems contain a rechargeable lithium ion battery pack",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Nintendo_DS_Lite",
+          "quote": "Its 1000 mAh lithium-ion battery provides approximately 15\u201319 hours of play after about three hours of charging",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard",
+      "text": "Carries the two processors: one ARM9 and one ARM7.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "CPUs: One ARM9 and one ARM7",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/pcb",
+      "text": "The lower motherboard, which sits under the upper case.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Guide/Nintendo+DS+Lite+Teardown/42650",
+          "quote": "partially seperate your upper case and lower motherboard creating a short distance between the two",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/cpu",
+      "text": "Processors: an ARM946E-S at 67 MHz and an ARM7TDMI at 33 MHz.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Nintendo_DS_Lite",
+          "quote": "CPU ARM946E-S 67 MHz ARM7TDMI 33 MHz",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/ram",
+      "text": "4 MB of PSRAM is the main system memory.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Nintendo_DS_Lite",
+          "quote": "and 4 MB of PSRAM used as the main system memory",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "mainboard/wifi",
+      "text": "A small separate Wi-Fi board for IEEE 802.11 and Nintendo's own wireless format.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Guide/Nintendo+DS+Lite+Teardown/42650",
+          "quote": "take your spudger and lightly place it underneath the small Wi-Fi board",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "Wireless communication: IEEE 802.11 and Nintendo's proprietary format",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "card-slots",
+      "text": "Slot-1 takes DS Game Cards. Slot-2 takes Game Boy Advance Game Paks.",
+      "score": 0.9,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/2010id_/http://www.nintendo.com/consumer/downloads/DSLite_English.pdf",
+          "quote": "DS Game Card Slot (SLOT-1) for loading a Nintendo DS Game Card",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://web.archive.org/web/2010id_/http://www.nintendo.com/consumer/downloads/DSLite_English.pdf",
+          "quote": "Game Pak Slot Cover and Game Pak Slot (SLOT-2) Remove cover when using Game Boy Advance Game Paks",
+          "confidence": 0.9,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "top-face",
+      "text": "Control Pad, A, B, X and Y face buttons, and Start and Select buttons.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "A/B/X/Y face buttons, Control Pad, L/R shoulder buttons, Start and Select buttons and volume control",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "top-face/faceplate",
+      "text": "The upper case of the base, which separates from the motherboard.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://www.ifixit.com/Guide/Nintendo+DS+Lite+Teardown/42650",
+          "quote": "partially seperate your upper case and lower motherboard creating a short distance between the two",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "top-face/dpad",
+      "text": "The D-pad, which Nintendo calls the Control Pad.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Nintendo_DS_Lite",
+          "quote": "The system also features a D-pad (referred to by Nintendo as the Control Pad)",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "top-face/buttons",
+      "text": "The A, B, X and Y face buttons.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "A/B/X/Y face buttons, Control Pad, L/R shoulder buttons",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "top-face/start-select",
+      "text": "The Start and Select buttons.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "L/R shoulder buttons, Start and Select buttons",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "touch-screen",
+      "text": "A backlit 3-inch TFT color LCD, 256 \u00d7 192 pixels, with a transparent analog touch screen.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "Top screen: A backlit 3-inch transmissive TFT color LCD with 256 x 192 pixel resolution",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        },
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "Touch screen: Same specs as top screen but with a transparent analog touch screen",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "top-screen",
+      "text": "A backlit 3-inch transmissive TFT color LCD, 256 \u00d7 192 pixels.",
+      "score": 0.85,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://discmaster.textfiles.com/file/20511/DS_Hardware_Information.zip/DS_Hardware_Information/FACT_DS_Lite_FINAL.pdf",
+          "quote": "Top screen: A backlit 3-inch transmissive TFT color LCD with 256 x 192 pixel resolution",
+          "confidence": 0.85,
+          "found": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "where": "lid",
+      "text": "Hinged lid with stereo speakers on either side of the top screen.",
+      "score": 0.7,
+      "why": "",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Nintendo_DS_Lite",
+          "quote": "Stereo speakers positioned on either side of the upper display can provide virtual surround sound",
+          "confidence": 0.7,
+          "found": true,
+          "why": ""
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

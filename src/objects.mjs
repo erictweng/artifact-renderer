@@ -19,10 +19,18 @@ const HEX = /^#[0-9a-f]{6}$/i, ID = /^[a-z0-9][a-z0-9-]*$/, URL_OK = /^https?:\/
 const nums = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === "number" && Number.isFinite(x));
 const len = (s) => [...s].length;
 
+// An object that is not in the library (a draft, or one waiting for review) can be drawn without being put there:
+// it is staged in memory for the length of one build. The library folder only ever holds checked objects.
+const staged = new Map();
+export function stageObject(o) { staged.set(o.id, structuredClone(o)); return () => staged.delete(o.id); }
+
 export function objectIds(dir = OBJECTS_DIR) {
-  return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")).sort();
+  const ids = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
+  if (dir === OBJECTS_DIR) for (const id of staged.keys()) if (!ids.includes(id)) ids.push(id);
+  return ids.sort();
 }
 export function loadObject(id, dir = OBJECTS_DIR) {
+  if (dir === OBJECTS_DIR && staged.has(id)) return structuredClone(staged.get(id));
   const file = join(dir, `${id}.json`);
   return ID.test(String(id)) && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }

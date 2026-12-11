@@ -14,7 +14,7 @@ node bin/ar.mjs export examples/magnitude.storyboard.json    # one self-containe
 node bin/ar.mjs doc examples/docs/pi-weather-station.doc.md  # a document: text + artifacts -> one page, checked in a browser
 node bin/ar.mjs object tesla-roadster                        # check an object in the library (objects/<id>.json)
 node bin/ar.mjs system zoro --verify                         # check a system map (systems/<id>.json) and its repo sources
-npm test                                                     # 123 tests, ~6.5 min (renders, then drives a browser)
+npm test                                                     # 132 tests, ~7 min (renders, then drives a browser)
 npm run test:fast                                            # validator + blank-ending only, < 1 s
 ```
 
