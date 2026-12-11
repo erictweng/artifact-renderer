@@ -1,0 +1,53 @@
+{
+  "format": "drawing",
+  "slots": {
+    "skin": {
+      "value": "whiteboard"
+    },
+    "title": {
+      "value": "How compressed air makes thrust"
+    },
+    "box1_title": {
+      "value": "air tank",
+      "source": "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
+    },
+    "box1_note": {
+      "value": "very high pressure"
+    },
+    "box1_detail": {
+      "value": "Thrust version: a 200-litre tank where the boot was. It empties in about 6 s.",
+      "source": "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
+    },
+    "box2_title": {
+      "value": "nozzle",
+      "source": "https://en.wikipedia.org/wiki/Cold_gas_thruster"
+    },
+    "box2_note": {
+      "value": "narrows, widens"
+    },
+    "box2_detail": {
+      "value": "Squeezed through the throat, the gas speeds up, then expands even faster as it widens.",
+      "source": "https://en.wikipedia.org/wiki/Cold_gas_thruster"
+    },
+    "box3_title": {
+      "value": "thrust",
+      "source": "https://en.wikipedia.org/wiki/Cold_gas_thruster"
+    },
+    "box3_note": {
+      "value": "pushes the car"
+    },
+    "box3_detail": {
+      "value": "Thrust = gas mass per second × exhaust speed. Less tank pressure means less thrust.",
+      "source": "https://en.wikipedia.org/wiki/Cold_gas_thruster"
+    },
+    "highlight": {
+      "value": "2"
+    },
+    "highlight_label": {
+      "value": "speed comes here"
+    },
+    "caption": {
+      "value": "No burning: stored air, let out fast"
+    }
+  }
+}

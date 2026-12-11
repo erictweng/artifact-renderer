@@ -1,6 +1,6 @@
 # Status
 
-**2026-12-10 — M6 (prompt → artifact) built, PR waiting on Eric.** M0–M5 merged (PRs #1–#6).
+**2026-12-10 — M7 (more detail; 2026 Roadster thrusters) built on top of M6. M6 is PR #7, M7 is PR #8; both waiting on Eric.** M0–M5 merged (PRs #1–#6). See docs/M7.md.
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
 - Objects on demand: a file dropped into `objects/` can be rendered with no other edit.
@@ -12,7 +12,7 @@ Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thi
 - `skills/artifact/SKILL.md`: pick the format (object → breakdown; system → drawing or terminal; 3D diagram only
   when asked), reuse the library first, otherwise look up, write, check, render, look, fix.
 - Tesla Roadster (2008), made from the prompt: 8 systems, 4 of which open into 11 parts. Renders in 9 to 12 s.
-- 89 tests pass (`npm test`, about 4 minutes).
+- 94 tests pass (`npm test`, about 6 minutes).
 
 Not done / not verified
 - **No fresh agent has run the `artifact` skill from a prompt alone.** The Roadster was written by the agent that
