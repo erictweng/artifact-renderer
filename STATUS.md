@@ -1,6 +1,6 @@
 # Status
 
-**2026-12-10 — M7 (more detail; 2026 Roadster thrusters) built on top of M6. M6 is PR #7, M7 is PR #8; both waiting on Eric.** M0–M5 merged (PRs #1–#6). See docs/M7.md.
+**2026-12-10 — M0–M7 merged (PRs #1–#8).** Latest: M7 more detail + 2026 Roadster (see docs/M7.md).
 Eric dropped the first portfolio page on 2026-12-10; the goal is now "name a thing or a system, get an artifact".
 
 - Objects on demand: a file dropped into `objects/` can be rendered with no other edit.
