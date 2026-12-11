@@ -1,0 +1,1087 @@
+{
+  "id": "nintendo-game-boy",
+  "name": "Nintendo Game Boy (DMG-01)",
+  "units": "mm",
+  "caption": "Simplified model of the 1989 Game Boy (DMG-01). Shapes and positions are rough.",
+  "checked": "2026-12-11",
+  "notes": "Started as a draft written from memory; every detail line was then checked against the sources listed on its part, and the lines nothing supported were rewritten or dropped. The outside size (90 x 148 x 32 mm) follows the Wikipedia infobox and the two shell halves add up to it. Not checked: the size and position of every part inside the case, the board outline and chip sizes, the LCD active area, the Game Pak size, and the shell surface detail (stripes, vents, battery door outline), which is drawn by eye. The flat cable is drawn with 21 conductors because Nintendo's manual calls its socket a 21-pin connector; the real cable's width and pitch were not checked. Nintendo's parts list puts the speaker and the button contacts in the front housing with the LCD board; here the speaker is drawn near the main board instead, to keep it visible when the model comes apart.",
+  "parts": [
+    {
+      "id": "front-shell",
+      "label": "Front housing",
+      "detail": "The grey front housing; the whole unit is 90 x 148 x 32 mm, out in Japan in 1989.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Game_Boy",
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf"
+      ],
+      "at": [
+        0,
+        0,
+        10
+      ],
+      "explode": [
+        -85,
+        0,
+        45
+      ],
+      "shapes": [
+        {
+          "extrude": {
+            "points": [
+              [
+                -45,
+                74
+              ],
+              [
+                45,
+                74
+              ],
+              [
+                45,
+                -60
+              ],
+              [
+                42,
+                -66
+              ],
+              [
+                34,
+                -71
+              ],
+              [
+                20,
+                -74
+              ],
+              [
+                -45,
+                -74
+              ]
+            ],
+            "depth": 10,
+            "bevel": 1.5
+          },
+          "color": "#c4c2bc",
+          "finish": "plastic"
+        },
+        {
+          "box": [
+            74,
+            56,
+            1
+          ],
+          "r": 3,
+          "color": "#6b6d78",
+          "finish": "plastic",
+          "at": [
+            0,
+            35,
+            5.8
+          ]
+        },
+        {
+          "box": [
+            60,
+            1,
+            0.4
+          ],
+          "color": "#8c2c5a",
+          "at": [
+            0,
+            60,
+            6.5
+          ],
+          "repeat": {
+            "count": [
+              1,
+              2,
+              1
+            ],
+            "step": [
+              0,
+              -2.5,
+              0
+            ]
+          }
+        },
+        {
+          "box": [
+            2,
+            15,
+            1
+          ],
+          "color": "#a9a7a2",
+          "at": [
+            13,
+            -57,
+            5.6
+          ],
+          "rotate": [
+            0,
+            0,
+            -30
+          ],
+          "repeat": {
+            "count": [
+              6,
+              1,
+              1
+            ],
+            "step": [
+              5,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "label": "Screen",
+      "detail": "Dot-matrix STN LCD, 160 x 144 dots in four shades, reflective and with no backlight.",
+      "sources": [
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+        "https://en.wikipedia.org/wiki/Game_Boy",
+        "https://gbdev.io/pandocs/Specifications.html"
+      ],
+      "at": [
+        0,
+        35,
+        13
+      ],
+      "explode": [
+        0,
+        70,
+        55
+      ],
+      "parts": [
+        {
+          "id": "lens",
+          "label": "Screen cover",
+          "detail": "Nintendo's COVER, SCREEN: clear, held by adhesive tape, with its own gasket.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+            "https://docs.handheldlegend.com/s/portal/doc/disassembly-guide-QoL1zoC3Zg"
+          ],
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "explode": [
+            -40,
+            8,
+            20
+          ],
+          "shapes": [
+            {
+              "box": [
+                68,
+                50,
+                1
+              ],
+              "r": 2,
+              "color": "#8d94a8",
+              "finish": "glass",
+              "opacity": 0.4
+            }
+          ]
+        },
+        {
+          "id": "lcd",
+          "label": "LCD panel",
+          "detail": "STN panel with its own segment and common drivers; reviewers panned its motion blur.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+            "https://en.wikipedia.org/wiki/Game_Boy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "explode": [
+            0,
+            0,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                55,
+                50,
+                2.5
+              ],
+              "color": "#55584e",
+              "finish": "plastic"
+            },
+            {
+              "box": [
+                47,
+                43,
+                0.4
+              ],
+              "color": "#8b9a46",
+              "finish": "glass",
+              "at": [
+                0,
+                0,
+                1.5
+              ]
+            },
+            {
+              "box": [
+                4,
+                4,
+                0.2
+              ],
+              "color": "#33502f",
+              "at": [
+                -8,
+                -6,
+                1.8
+              ],
+              "repeat": {
+                "count": [
+                  4,
+                  2,
+                  1
+                ],
+                "step": [
+                  5,
+                  9,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ribbon",
+          "label": "Flat cable",
+          "detail": "A white flexible flat cable that pushes into a 21-pin connector on the CPU board.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+            "https://docs.handheldlegend.com/s/portal/doc/disassembly-guide-QoL1zoC3Zg"
+          ],
+          "at": [
+            0,
+            -30,
+            -1
+          ],
+          "explode": [
+            34,
+            -8,
+            8
+          ],
+          "shapes": [
+            {
+              "box": [
+                38,
+                12,
+                0.4
+              ],
+              "color": "#e6e4dd",
+              "finish": "plastic"
+            },
+            {
+              "box": [
+                0.8,
+                11,
+                0.2
+              ],
+              "color": "#b08a3c",
+              "finish": "metal",
+              "at": [
+                -16,
+                0,
+                0.4
+              ],
+              "repeat": {
+                "count": [
+                  21,
+                  1,
+                  1
+                ],
+                "step": [
+                  1.6,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "label": "Controls",
+      "detail": "Built into the front assembly and wired like a matrix keypad of rows and columns.",
+      "sources": [
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+        "https://en.wikipedia.org/wiki/Game_Boy"
+      ],
+      "at": [
+        0,
+        -30,
+        17
+      ],
+      "explode": [
+        0,
+        -35,
+        95
+      ],
+      "parts": [
+        {
+          "id": "dpad",
+          "label": "D-pad",
+          "detail": "One part in Nintendo's list: ACTUATOR, CONTROL PAD, not four separate buttons.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+            "https://en.wikipedia.org/wiki/Game_Boy"
+          ],
+          "at": [
+            -26,
+            0,
+            0
+          ],
+          "explode": [
+            -30,
+            0,
+            8
+          ],
+          "shapes": [
+            {
+              "box": [
+                22,
+                7.5,
+                4
+              ],
+              "r": 1,
+              "color": "#1d1e22",
+              "finish": "plastic"
+            },
+            {
+              "box": [
+                7.5,
+                22,
+                4
+              ],
+              "r": 1,
+              "color": "#1d1e22",
+              "finish": "plastic"
+            }
+          ]
+        },
+        {
+          "id": "ab",
+          "label": "A and B buttons",
+          "detail": "Two separate ACTUATOR, A/B BUTTON parts over one shared A/B contact.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf"
+          ],
+          "at": [
+            24,
+            2,
+            0
+          ],
+          "explode": [
+            30,
+            6,
+            8
+          ],
+          "shapes": [
+            {
+              "cylinder": [
+                6,
+                4
+              ],
+              "rotate": [
+                90,
+                0,
+                0
+              ],
+              "color": "#8c2c5a",
+              "finish": "plastic",
+              "at": [
+                8,
+                3.5,
+                0
+              ]
+            },
+            {
+              "cylinder": [
+                6,
+                4
+              ],
+              "rotate": [
+                90,
+                0,
+                0
+              ],
+              "color": "#8c2c5a",
+              "finish": "plastic",
+              "at": [
+                -8,
+                -3.5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "start-select",
+          "label": "Start + Select",
+          "detail": "Two small buttons on silicone membranes; one START/SELECT contact under both.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+            "https://docs.handheldlegend.com/s/portal/doc/disassembly-guide-QoL1zoC3Zg"
+          ],
+          "at": [
+            -6,
+            -24,
+            -0.5
+          ],
+          "explode": [
+            0,
+            -28,
+            8
+          ],
+          "shapes": [
+            {
+              "box": [
+                11,
+                3.8,
+                3
+              ],
+              "r": 1.8,
+              "rotate": [
+                0,
+                0,
+                28
+              ],
+              "color": "#77767c",
+              "finish": "rubber",
+              "at": [
+                -8,
+                0,
+                0
+              ]
+            },
+            {
+              "box": [
+                11,
+                3.8,
+                3
+              ],
+              "r": 1.8,
+              "rotate": [
+                0,
+                0,
+                28
+              ],
+              "color": "#77767c",
+              "finish": "rubber",
+              "at": [
+                8,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "contacts",
+          "label": "Button contacts",
+          "detail": "Contacts sit in the front housing; lifting out the LCD board exposes them.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf"
+          ],
+          "at": [
+            0,
+            0,
+            -5
+          ],
+          "explode": [
+            0,
+            16,
+            -22
+          ],
+          "shapes": [
+            {
+              "cylinder": [
+                5,
+                0.4
+              ],
+              "rotate": [
+                90,
+                0,
+                0
+              ],
+              "color": "#d9b45a",
+              "finish": "metal",
+              "at": [
+                -26,
+                0,
+                0
+              ]
+            },
+            {
+              "cylinder": [
+                4,
+                0.4
+              ],
+              "rotate": [
+                90,
+                0,
+                0
+              ],
+              "color": "#d9b45a",
+              "finish": "metal",
+              "at": [
+                16,
+                -1.5,
+                0
+              ]
+            },
+            {
+              "cylinder": [
+                4,
+                0.4
+              ],
+              "rotate": [
+                90,
+                0,
+                0
+              ],
+              "color": "#d9b45a",
+              "finish": "metal",
+              "at": [
+                32,
+                5.5,
+                0
+              ]
+            },
+            {
+              "cylinder": [
+                2.5,
+                0.4
+              ],
+              "rotate": [
+                90,
+                0,
+                0
+              ],
+              "color": "#d9b45a",
+              "finish": "metal",
+              "at": [
+                -14,
+                -24,
+                0
+              ],
+              "repeat": {
+                "count": [
+                  2,
+                  1,
+                  1
+                ],
+                "step": [
+                  16,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "main-board",
+      "label": "Main board",
+      "detail": "Carries the CPU, which runs on a 4.194 MHz master clock from a crystal oscillator.",
+      "sources": [
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf"
+      ],
+      "at": [
+        0,
+        -28,
+        3
+      ],
+      "explode": [
+        90,
+        -20,
+        40
+      ],
+      "parts": [
+        {
+          "id": "pcb",
+          "label": "CPU board",
+          "detail": "Lifts out of the rear housing with the audio and DC/DC converter boards.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "explode": [
+            0,
+            0,
+            0
+          ],
+          "shapes": [
+            {
+              "box": [
+                80,
+                76,
+                1.4
+              ],
+              "color": "#2d6b3f",
+              "finish": "plastic"
+            },
+            {
+              "cylinder": [
+                1.6,
+                9
+              ],
+              "rotate": [
+                0,
+                0,
+                90
+              ],
+              "color": "#c8cbd0",
+              "finish": "metal",
+              "at": [
+                -28,
+                22,
+                1.6
+              ]
+            },
+            {
+              "box": [
+                8,
+                8,
+                1.8
+              ],
+              "color": "#22242a",
+              "finish": "plastic",
+              "at": [
+                -27,
+                -22,
+                1.6
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cpu",
+          "label": "Processor",
+          "detail": "A custom Sharp 8-bit chip that also generates the stereo sound.",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+            "https://www.ifixit.com/Teardown/Nintendo+Game+Boy+Teardown/122657",
+            "https://gbhwdb.gekkio.fi/consoles/dmg/"
+          ],
+          "at": [
+            0,
+            14,
+            2
+          ],
+          "explode": [
+            0,
+            16,
+            28
+          ],
+          "shapes": [
+            {
+              "box": [
+                16,
+                16,
+                2.5
+              ],
+              "color": "#222428",
+              "finish": "plastic"
+            },
+            {
+              "box": [
+                1,
+                2,
+                0.4
+              ],
+              "color": "#c3c6cb",
+              "finish": "metal",
+              "at": [
+                -6,
+                9,
+                -0.8
+              ],
+              "repeat": {
+                "count": [
+                  7,
+                  2,
+                  1
+                ],
+                "step": [
+                  2,
+                  -18,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "label": "Memory chips",
+          "detail": "Work RAM and video RAM, each one static 8K x 8-bit chip (U3 and U2).",
+          "sources": [
+            "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+            "https://gbhwdb.gekkio.fi/consoles/dmg/",
+            "https://www.ifixit.com/Teardown/Nintendo+Game+Boy+Teardown/122657"
+          ],
+          "at": [
+            21,
+            14,
+            1.8
+          ],
+          "explode": [
+            34,
+            10,
+            18
+          ],
+          "shapes": [
+            {
+              "box": [
+                9,
+                14,
+                2
+              ],
+              "color": "#2a2c31",
+              "finish": "plastic",
+              "repeat": {
+                "count": [
+                  2,
+                  1,
+                  1
+                ],
+                "step": [
+                  12,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cartridge",
+      "label": "Game Pak cartridge",
+      "detail": "Program ROM and sometimes a bank-controller chip; Tetris came with every non-JP unit.",
+      "sources": [
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+        "https://en.wikipedia.org/wiki/Game_Boy"
+      ],
+      "at": [
+        0,
+        38,
+        -9
+      ],
+      "explode": [
+        -20,
+        95,
+        -20
+      ],
+      "shapes": [
+        {
+          "box": [
+            57,
+            65,
+            7.5
+          ],
+          "r": 2,
+          "color": "#8f8e8a",
+          "finish": "plastic"
+        },
+        {
+          "box": [
+            43,
+            37,
+            0.4
+          ],
+          "color": "#d8d4c6",
+          "finish": "paint",
+          "at": [
+            0,
+            -4,
+            -4
+          ]
+        },
+        {
+          "box": [
+            42,
+            2,
+            1
+          ],
+          "color": "#6f6e6a",
+          "at": [
+            0,
+            22,
+            -4
+          ],
+          "repeat": {
+            "count": [
+              1,
+              4,
+              1
+            ],
+            "step": [
+              0,
+              3,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "speaker",
+      "label": "Speaker",
+      "detail": "Mono at 10 mW; plugging the stereo headphone jack switches the speaker off.",
+      "sources": [
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+        "https://en.wikipedia.org/wiki/Game_Boy"
+      ],
+      "at": [
+        22,
+        -56,
+        1
+      ],
+      "explode": [
+        55,
+        -60,
+        50
+      ],
+      "shapes": [
+        {
+          "cylinder": [
+            13,
+            4
+          ],
+          "rotate": [
+            90,
+            0,
+            0
+          ],
+          "color": "#8b8f96",
+          "finish": "metal"
+        },
+        {
+          "cylinder": [
+            9,
+            1
+          ],
+          "rotate": [
+            90,
+            0,
+            0
+          ],
+          "color": "#2b2c30",
+          "finish": "rubber",
+          "at": [
+            0,
+            0,
+            2.5
+          ]
+        },
+        {
+          "sphere": [
+            3
+          ],
+          "color": "#b9bcc2",
+          "finish": "metal",
+          "at": [
+            0,
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "batteries",
+      "label": "4 AA batteries",
+      "detail": "Four AA cells feed the DC/DC converter at 3.5-7 V; good for up to 30 hours.",
+      "sources": [
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+        "https://en.wikipedia.org/wiki/Game_Boy"
+      ],
+      "at": [
+        0,
+        -37,
+        -9
+      ],
+      "explode": [
+        -70,
+        -70,
+        -30
+      ],
+      "shapes": [
+        {
+          "cylinder": [
+            7,
+            48
+          ],
+          "color": "#3b5f8a",
+          "finish": "paint",
+          "at": [
+            -22.5,
+            0,
+            0
+          ],
+          "repeat": {
+            "count": [
+              4,
+              1,
+              1
+            ],
+            "step": [
+              15,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cylinder": [
+            2.5,
+            2.5
+          ],
+          "color": "#c9ccd1",
+          "finish": "metal",
+          "at": [
+            -22.5,
+            25,
+            0
+          ],
+          "repeat": {
+            "count": [
+              4,
+              1,
+              1
+            ],
+            "step": [
+              15,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-shell",
+      "label": "Rear housing",
+      "detail": "Holds the main, audio and DC/DC converter boards, and takes the battery cover.",
+      "sources": [
+        "https://wiki.console5.com/tw/images/2/22/Game_Boy_Technical_Manual_-_Rev._11-91.pdf",
+        "https://docs.handheldlegend.com/s/portal/doc/disassembly-guide-QoL1zoC3Zg"
+      ],
+      "at": [
+        0,
+        0,
+        -6
+      ],
+      "explode": [
+        75,
+        30,
+        -45
+      ],
+      "shapes": [
+        {
+          "extrude": {
+            "points": [
+              [
+                -45,
+                74
+              ],
+              [
+                45,
+                74
+              ],
+              [
+                45,
+                -60
+              ],
+              [
+                42,
+                -66
+              ],
+              [
+                34,
+                -71
+              ],
+              [
+                20,
+                -74
+              ],
+              [
+                -45,
+                -74
+              ]
+            ],
+            "depth": 22,
+            "bevel": 1.5
+          },
+          "color": "#b5b3ad",
+          "finish": "plastic",
+          "opacity": 0.9
+        },
+        {
+          "box": [
+            66,
+            56,
+            1.5
+          ],
+          "r": 2,
+          "color": "#a3a19c",
+          "finish": "plastic",
+          "at": [
+            0,
+            -36,
+            -11.5
+          ]
+        },
+        {
+          "box": [
+            60,
+            3,
+            1
+          ],
+          "color": "#8f8d88",
+          "at": [
+            0,
+            48,
+            -11.5
+          ],
+          "repeat": {
+            "count": [
+              1,
+              4,
+              1
+            ],
+            "step": [
+              0,
+              6,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

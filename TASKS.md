@@ -49,10 +49,17 @@
 - [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
-## M9 — cold runs (PR open)
+## M10 — draft mode (PR open)
+- [x] agent: `ar draft` (library first, one model call, local fixes, page without video), `--check` worker
+- [x] agent: timed 10 new objects (Sonnet) + 3 (Haiku); one draft checked end to end (Game Boy)
+- [ ] Eric: merge the M10 PR
+- [ ] Eric: try `ar draft` on a thing of your choice
+- [ ] later: stream systems onto the page as they arrive
+
+## M9 — cold runs (merged, PR #10)
 - [x] agent: 3 fresh workers from a prompt alone (new object, new system, reuse); timed and checked
 - [x] agent: fixes for what they hit (part_hidden warning, too-small boxes are an error, skill notes)
-- [ ] Eric: merge the M9 PR
+- [x] Eric: merged #10
 - [ ] Eric: give one prompt of your own
 
 ## Still open from earlier

@@ -13,10 +13,11 @@ import { render, nameFor, readStoryboard } from "./render.mjs";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // One validated storyboard -> a folder with the live page, its assets, and the rendered fallback (clip.mp4, clip.png).
-export async function buildArtifact(sb, values, format, dir, label = "artifact") {
+// video: false skips the rendered fallback (a draft goes on screen first; the video comes after its check).
+export async function buildArtifact(sb, values, format, dir, label = "artifact", { video = true } = {}) {
   await buildFormat(format);
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
-  const r = await render(sb, dir, { name: "clip" });       // the fallback video and poster, through every gate
+  const r = video ? await render(sb, dir, { name: "clip" }) : { ok: true };   // the fallback video and poster, through every gate
   if (!r.ok) {
     const why = r.check && !r.check.ok ? r.check.errors.map((e) => `${e.code}${e.text ? ` "${e.text}"` : ""}`).join(", ") : r.error || "";
     throw new Error(`${label}: render failed at ${r.stage}${why ? ` (${why})` : ""}`);
@@ -24,7 +25,7 @@ export async function buildArtifact(sb, values, format, dir, label = "artifact")
   cpSync(join(format.dir, "composition", "assets"), join(dir, "assets"), { recursive: true });
   const illustrative = Object.keys(sb.slots).filter((id) => sb.slots[id] && sb.slots[id].illustrative === true);
   writeFileSync(join(dir, "index.html"), compositionHtml(format, values, { illustrative }));
-  return { name: basename(dir), format, heading: values.name || values.title || basename(dir) };
+  return { name: basename(dir), format, video, heading: values.name || values.title || basename(dir) };
 }
 
 export async function buildLive(files, outDir, { title = "Artifacts" } = {}) {
@@ -36,6 +37,11 @@ export async function buildLive(files, outDir, { title = "Artifacts" } = {}) {
     if (!v.ok) throw new Error(`${file}: ${v.errors.map((e) => `${e.code}${e.slot ? ` [${e.slot}]` : ""}`).join(", ")}`);
     items.push(await buildArtifact(sb, v.values, formats[sb.format], join(out, name), file));
   }
+  writeIndex(out, items, title);
+  return { out, items: items.map((i) => i.name) };
+}
+
+export function writeIndex(out, items, title, note = "Test page. Only the artifact most in view plays.") {
   copyFileSync(join(ROOT, "player", "ar-artifact.js"), join(out, "ar-artifact.js"));
   const hint = (f) => ["Drag the bar to scrub", "hover or tap a part to pause on it", f.interactions.includes("rotate") && "drag sideways to rotate",
     (f.inputs || []).length && "move the slider to change the input"].filter(Boolean).join(" · ");
@@ -55,16 +61,15 @@ export async function buildLive(files, outDir, { title = "Artifacts" } = {}) {
 <body>
 <main>
 <h1>${esc(title)}</h1>
-<p>Test page. Only the artifact most in view plays.</p>
+<p>${esc(note)}</p>
 ${items.map((it) => `<section>
   <h2>${esc(it.heading)}</h2>
   <p>${esc(it.format.name)} · ${esc(hint(it.format))}</p>
-  <ar-artifact id="${esc(it.name)}" src="${esc(it.name)}/index.html?live=1" poster="${esc(it.name)}/clip.png" video="${esc(it.name)}/clip.mp4"${it.format.needsWebgl ? " needs-webgl" : ""}></ar-artifact>
+  <ar-artifact id="${esc(it.name)}" src="${esc(it.name)}/index.html?live=1"${it.video === false ? "" : ` poster="${esc(it.name)}/clip.png" video="${esc(it.name)}/clip.mp4"`}${it.format.needsWebgl ? " needs-webgl" : ""}></ar-artifact>
 </section>`).join("\n")}
 </main>
 <script src="ar-artifact.js"></script>
 </body>
 </html>
 `);
-  return { out, items: items.map((i) => i.name) };
 }
