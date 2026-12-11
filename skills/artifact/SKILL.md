@@ -46,8 +46,17 @@ Shapes (sizes in any one real unit; the view scales itself):
 - `box: [w, h, d]`, optional `round: r` · `cylinder: [r, h]` (axis up) · `sphere: [r]`
 - `wedge: [w, h, d]` (full height at -x, nothing at +x) · `tube: [outer r, inner r, length]` (hollow, axis up)
 - `wheel: [r, width]` (upright, axle along z, tyre and rim)
+- `extrude: {points: [[x, y], ...], depth, bevel?}`: a side outline given depth along z. Use it for car bodies,
+  seats, wings, doors: anything recognisable by its silhouette. Cut wheel arches into the lower edge.
+- `lathe: [[radius, y], ...]`: a half cross-section spun around y. Use it for motor housings, nozzles,
+  tanks, rims, bolts, anything round with a changing profile.
 - on any shape: `color` (#rrggbb, required), `at`, `rotate` (degrees x, y, z), `repeat: {count, step}`,
-  `opacity`, `metal`, `rough`
+  `opacity`, `metal`, `rough`, `finish` (paint, metal, brushed, chrome, glass, rubber, carbon, plastic),
+  `edges: true` (dark panel lines along sharp edges)
+
+Detail comes from two things: the right silhouette (extrude/lathe), and many small pieces made with `repeat`
+(fins, cells, laminations, bolts). Keep it to what a viewer can see at 1440×960; a piece under ~1% of the
+object's length disappears. If the outline is drawn by eye, say so in `notes`.
 
 Space: x is the object's length, y is up, z is its width. A part's `at` is in the object; a part inside a system
 is placed relative to that system. `explode` is how far it travels when things come apart.

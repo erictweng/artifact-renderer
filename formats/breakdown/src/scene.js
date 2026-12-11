@@ -33,8 +33,19 @@ floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const camera = new THREE.PerspectiveCamera(30, W / H, 1, 2000);
 
 // ---- shapes: the whole vocabulary an object file can use ----
-const std = (s, color = s.color) => new THREE.MeshStandardMaterial({ color, metalness: s.metal ?? 0.1, roughness: s.rough ?? 0.6,
-  transparent: s.opacity !== undefined && s.opacity < 1, opacity: s.opacity ?? 1, side: s.tube || s.wheel ? THREE.DoubleSide : THREE.FrontSide });
+// a finish sets how the surface takes light; explicit metal/rough on the shape still win
+const FINISH = {
+  paint: { metalness: 0.25, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 },
+  metal: { metalness: 0.85, roughness: 0.35 }, brushed: { metalness: 0.9, roughness: 0.5 }, chrome: { metalness: 1, roughness: 0.08 },
+  glass: { metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.38 }, rubber: { metalness: 0, roughness: 0.95 },
+  carbon: { metalness: 0.3, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.2 }, plastic: { metalness: 0, roughness: 0.6 },
+};
+const std = (s, color = s.color) => {
+  const f = FINISH[s.finish] || {}, opacity = s.opacity ?? f.opacity ?? 1;
+  return new THREE.MeshPhysicalMaterial({ color, metalness: s.metal ?? f.metalness ?? 0.1, roughness: s.rough ?? f.roughness ?? 0.6,
+    clearcoat: f.clearcoat || 0, clearcoatRoughness: f.clearcoatRoughness || 0, transparent: opacity < 1, opacity,
+    depthWrite: opacity >= 0.6, side: s.tube || s.wheel || s.lathe ? THREE.DoubleSide : THREE.FrontSide });
+};
 const ring = (outer, inner, length) => new THREE.LatheGeometry([[inner, -length / 2], [outer, -length / 2], [outer, length / 2], [inner, length / 2], [inner, -length / 2]]
   .map(([x, y]) => new THREE.Vector2(x, y)), 36);
 // -> [[geometry, material], ...]; most shapes are one mesh, a wheel is a tyre and a rim
@@ -43,6 +54,13 @@ function meshesFor(s) {
   if (s.cylinder) return [[new THREE.CylinderGeometry(s.cylinder[0], s.cylinder[0], s.cylinder[1], 36), std(s)]];
   if (s.sphere) return [[new THREE.SphereGeometry(s.sphere[0], 36, 24), std(s)]];
   if (s.tube) return [[ring(s.tube[0], s.tube[1], s.tube[2]), std(s)]];                       // hollow, axis up
+  if (s.extrude) {                                                                            // side outline in x-y, depth along z
+    const sh = new THREE.Shape(s.extrude.points.map(([x, y]) => new THREE.Vector2(x, y))), b = s.extrude.bevel || 0;
+    const g = new THREE.ExtrudeGeometry(sh, { depth: s.extrude.depth - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: 4, curveSegments: 12 });
+    g.translate(0, 0, -(s.extrude.depth - 2 * b) / 2); g.computeVertexNormals();
+    return [[g, std(s)]];
+  }
+  if (s.lathe) return [[new THREE.LatheGeometry(s.lathe.map(([r, y]) => new THREE.Vector2(r, y)), 48), std(s)]];   // spun around y
   if (s.wedge) {                                                                              // full height at the -x end, down to nothing at +x
     const [w, h, d] = s.wedge, tri = new THREE.Shape();
     tri.moveTo(-w / 2, -h / 2); tri.lineTo(w / 2, -h / 2); tri.lineTo(-w / 2, h / 2); tri.closePath();
@@ -60,9 +78,14 @@ const addShape = (group, s, item) => {
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) for (const [geo, mat] of made) {
     const m = new THREE.Mesh(geo, mat); m.position.set(ox + i * sx, oy + j * sy, oz + k * sz);
     if (s.rotate) m.rotation.set(...s.rotate.map((d) => THREE.MathUtils.degToRad(d)));   // degrees about x, y, z
-    m.castShadow = m.receiveShadow = true; m.userData.item = item; group.add(m);
+    m.castShadow = m.receiveShadow = !mat.transparent; m.userData.item = item; group.add(m);
+    // panel lines: thin dark lines along the shape's sharp edges (a child, so they move with it; not pickable)
+    if (s.edges) { const l = new THREE.LineSegments(edgesOf(geo), EDGE_MAT); l.raycast = () => {}; m.add(l); }
   }
 };
+const EDGE_MAT = new THREE.LineBasicMaterial({ color: 0x1a1b1e, transparent: true, opacity: 0.55 });
+const edgeCache = new Map();
+const edgesOf = (geo) => { if (!edgeCache.has(geo)) edgeCache.set(geo, new THREE.EdgesGeometry(geo, 28)); return edgeCache.get(geo); };
 
 // ---- one view: the whole object (its systems), or one system opened into its parts ----
 const NS = "http://www.w3.org/2000/svg";
@@ -107,6 +130,7 @@ function build(viewId) {
 function dispose() {
   scene.remove(root);
   root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  edgeCache.clear();
   $("labs").replaceChildren(); $("lines").replaceChildren();
 }
 build(v.focus);

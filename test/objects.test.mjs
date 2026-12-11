@@ -117,7 +117,7 @@ test("the two-level rules: at most 10 parts inside a system, no third level, par
 
 test("every shape kind is accepted, and each is checked", () => {
   const shape = (s) => codes(change((o) => { o.parts[1].shapes = [{ color: "#888888", ...s }]; }));
-  assert.deepEqual(Object.keys(SHAPES), ["box", "cylinder", "sphere", "wedge", "tube", "wheel"]);
+  assert.deepEqual(Object.keys(SHAPES), ["box", "cylinder", "sphere", "wedge", "tube", "wheel", "extrude", "lathe"]);
   for (const ok of [{ box: [4, 2, 3], round: 1 }, { cylinder: [2, 4] }, { sphere: [2] }, { wedge: [4, 2, 3] }, { tube: [3, 2, 5] }, { wheel: [30, 20] },
     { box: [4, 2, 3], opacity: 0.4, rotate: [0, 90, 0] }]) assert.deepEqual(shape(ok), [], JSON.stringify(ok));
   for (const bad of [{ box: [15, 0, 15] }, { box: [4, 2, 3], cylinder: [2, 4] }, { blob: [1] }, { sphere: [1, 2] }, { tube: [2, 3, 5] },
@@ -139,4 +139,20 @@ test("an object where nothing moves is rejected", () => {
 
 test("garbage returns errors instead of throwing", () => {
   for (const bad of [null, 3, [], {}, { id: "x", name: "x", caption: "simplified", parts: [] }]) assert.equal(validateObject(bad).ok, false);
+});
+
+// ---- M7: outlines, turned profiles, finishes, panel lines ----
+const withShape = (shape) => change((o) => { o.parts[1].shapes = [{ color: "#888888", ...shape }]; });
+test("outline (extrude), turned profile (lathe), finish and edges are accepted", () => {
+  const tri = [[0, 0], [10, 0], [0, 10]];
+  assert.deepEqual(codes(withShape({ extrude: { points: tri, depth: 4, bevel: 1 }, finish: "paint", edges: true })), []);
+  assert.deepEqual(codes(withShape({ lathe: tri, finish: "chrome" })), []);
+  assert.ok(SHAPES.extrude && SHAPES.lathe);
+});
+test("bad outlines, profiles and finishes are named errors", () => {
+  assert.ok(codes(withShape({ extrude: { points: [[0, 0], [1, 1]], depth: 4 } })).includes("bad_shape"), "too few points");
+  assert.ok(codes(withShape({ extrude: { points: [[0, 0], [1, 0], [0, 1]], depth: 4, bevel: 3 } })).includes("bad_shape"), "bevel too big");
+  assert.ok(codes(withShape({ lathe: [[-1, 0], [1, 0], [1, 1]] })).includes("bad_shape"), "negative radius");
+  assert.ok(codes(withShape({ box: [1, 1, 1], finish: "velvet" })).includes("bad_shape"), "unknown finish");
+  assert.ok(codes(withShape({ box: [1, 1, 1], edges: "yes" })).includes("bad_shape"), "edges not boolean");
 });

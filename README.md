@@ -13,7 +13,7 @@ node bin/ar.mjs serve out/live                               # preview at http:/
 node bin/ar.mjs export examples/magnitude.storyboard.json    # one self-contained HTML file (offline, Claude artifacts)
 node bin/ar.mjs doc examples/docs/pi-weather-station.doc.md  # a document: text + artifacts -> one page, checked in a browser
 node bin/ar.mjs object tesla-roadster                        # check an object in the library (objects/<id>.json)
-npm test                                                     # 89 tests, ~4 min (renders, then drives a browser)
+npm test                                                     # 94 tests, ~6 min (renders, then drives a browser)
 npm run test:fast                                            # validator + blank-ending only, < 1 s
 ```
 

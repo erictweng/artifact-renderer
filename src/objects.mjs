@@ -9,8 +9,12 @@ import { ROOT } from "./formats.mjs";
 
 export const OBJECTS_DIR = join(ROOT, "objects");
 export const MAX_PARTS = 10, MAX_LABEL = 22, MAX_DETAIL = 90;
-// shape kind -> how many numbers it takes
-export const SHAPES = { box: 3, cylinder: 2, sphere: 1, wedge: 3, tube: 3, wheel: 2 };
+// shape kind -> how many numbers it takes ("profile" kinds take points instead, see below)
+export const SHAPES = { box: 3, cylinder: 2, sphere: 1, wedge: 3, tube: 3, wheel: 2, extrude: "profile", lathe: "profile" };
+// surface looks; each sets colour response (metalness, roughness, clear coat, see-through)
+export const FINISHES = ["paint", "metal", "brushed", "chrome", "glass", "rubber", "carbon", "plastic"];
+const MAX_POINTS = 64;
+const points = (p) => Array.isArray(p) && p.length >= 3 && p.length <= MAX_POINTS && p.every((q) => nums(q, 2));
 const HEX = /^#[0-9a-f]{6}$/i, ID = /^[a-z0-9][a-z0-9-]*$/, URL_OK = /^https?:\/\/\S+$/;
 const nums = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === "number" && Number.isFinite(x));
 const len = (s) => [...s].length;
@@ -49,9 +53,23 @@ export function validateObject(o, fileId) {
     const sat = `${at}, shape ${k + 1}`;
     const kinds = Object.keys(SHAPES).filter((key) => s && s[key] !== undefined);
     if (kinds.length !== 1) return err("bad_shape", `${sat}: needs exactly one of ${Object.keys(SHAPES).join(", ")}.`);
-    const dims = nums(s[kinds[0]], SHAPES[kinds[0]]) && s[kinds[0]];
-    if (!dims || dims.some((x) => x <= 0)) err("bad_shape", `${sat}: ${kinds[0]} takes ${SHAPES[kinds[0]]} positive number(s).`);
-    else if (kinds[0] === "tube" && dims[1] >= dims[0]) err("bad_shape", `${sat}: a tube is [outer radius, inner radius, length]; the inner must be smaller.`);
+    let dims = null;
+    if (kinds[0] === "extrude") {
+      // a side outline [[x, y], ...] given depth along z
+      const e = s.extrude;
+      if (!e || !points(e.points) || !(typeof e.depth === "number" && e.depth > 0) || (e.bevel !== undefined && !(typeof e.bevel === "number" && e.bevel >= 0 && e.bevel < e.depth / 2))) {
+        err("bad_shape", `${sat}: extrude is { points: [[x, y], ...] (3 to ${MAX_POINTS}), depth > 0, bevel? (under half the depth) }.`);
+      }
+    } else if (kinds[0] === "lathe") {
+      // a half cross-section [[radius, y], ...] spun around the y axis
+      if (!points(s.lathe) || s.lathe.some(([r]) => r < 0)) err("bad_shape", `${sat}: lathe is [[radius, y], ...] (3 to ${MAX_POINTS} points, radius >= 0).`);
+    } else {
+      dims = nums(s[kinds[0]], SHAPES[kinds[0]]) && s[kinds[0]];
+      if (!dims || dims.some((x) => x <= 0)) err("bad_shape", `${sat}: ${kinds[0]} takes ${SHAPES[kinds[0]]} positive number(s).`);
+      else if (kinds[0] === "tube" && dims[1] >= dims[0]) err("bad_shape", `${sat}: a tube is [outer radius, inner radius, length]; the inner must be smaller.`);
+    }
+    if (s.finish !== undefined && !FINISHES.includes(s.finish)) err("bad_shape", `${sat}: finish is one of ${FINISHES.join(", ")}.`);
+    if (s.edges !== undefined && typeof s.edges !== "boolean") err("bad_shape", `${sat}: edges is true or false (draws panel lines along sharp edges).`);
     if (s.round !== undefined && (kinds[0] !== "box" || typeof s.round !== "number" || s.round <= 0 || (dims && s.round > Math.min(...dims) / 2))) {
       err("bad_shape", `${sat}: \`round\` is for boxes, and at most half the shortest side.`);
     }
