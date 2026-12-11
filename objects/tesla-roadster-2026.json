@@ -1,17 +1,17 @@
 {
  "id": "tesla-roadster-2026",
- "name": "Tesla Roadster prototype (2026)",
+ "name": "Tesla Roadster (2026 reveal)",
  "units": "cm",
- "caption": "Simplified model of the 2026 Roadster prototype. Shapes and sizes are guesses.",
+ "caption": "Simplified model of the 2026 Roadster. Size and inside layout are guesses.",
  "checked": "2026-12-10",
- "notes": "Written from the prompt 'the 2026 Tesla Roadster demo, the one that flies on air pressure'. Every detail line was checked against the sources on its part (Car and Driver and Yahoo Finance reports of the 15 Oct 2026 reveal; Wikipedia for how cold gas thrusters work). Tesla's own page could not be read (it blocks automated browsers). Tesla has not published dimensions in these sources: the 444 x 200 x 112 cm size, the body outline, and every part's size and position are guesses. Not published: battery size, motor count, how many air tanks there are, where they sit, and how many perimeter thrusters the Rocket version has (drawn as two tanks and four corner thrusters). The four rear thrusters are reported.",
+ "notes": "Shape follows Eric's reference photo (Top Gear's reveal shot) and the press photos of the tail: a long falling hood, a dark greenhouse set back, a black lower band, a full-width red light bar, a tall wing and four nozzles in a row low on the tail. Facts follow Top Gear's reveal briefing; Car and Driver where it agrees. The two disagree on refilling the air tank, and the part says so. Not published, so guessed: overall size (440 x 204 x 115 cm), wheelbase, every inside position, the battery size, where the 200 L tank sits exactly, and where the Rocket's six extra nozzles are (drawn two at the nose, two on each side). Versions: Roadster, Performance (fans), Thrust (200 L tank, 4 nozzles), Rocket (one seat, +400 L tank, +6 nozzles, flight). This model shows them all at once.",
  "parts": [
   {
    "id": "body",
-   "label": "Wedge body",
-   "detail": "Tesla says the design took cues from the SR-71 Blackbird and the F-35.",
+   "label": "Carbon body",
+   "detail": "Carbon body on a long wheelbase. Its shape takes after the Lotus Esprit.",
    "sources": [
-    "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
    ],
    "at": [
     0,
@@ -20,8 +20,8 @@
    ],
    "explode": [
     0,
-    260,
-    -90
+    250,
+    -110
    ],
    "shapes": [
     {
@@ -29,206 +29,291 @@
       "points": [
        [
         222.0,
+        34
+       ],
+       [
+        206.0,
+        24
+       ],
+       [
+        196,
+        24
+       ],
+       [
+        190.0,
+        24.0
+       ],
+       [
+        188.0,
+        36.4
+       ],
+       [
+        182.4,
+        47.5
+       ],
+       [
+        173.5,
+        56.4
+       ],
+       [
+        162.4,
+        62.0
+       ],
+       [
+        150.0,
+        64.0
+       ],
+       [
+        137.6,
+        62.0
+       ],
+       [
+        126.5,
+        56.4
+       ],
+       [
+        117.6,
+        47.5
+       ],
+       [
+        112.0,
+        36.4
+       ],
+       [
+        110.0,
+        24.0
+       ],
+       [
+        104,
+        24
+       ],
+       [
+        -104,
+        24
+       ],
+       [
+        -110.0,
+        24.0
+       ],
+       [
+        -112.0,
+        36.4
+       ],
+       [
+        -117.6,
+        47.5
+       ],
+       [
+        -126.5,
+        56.4
+       ],
+       [
+        -137.6,
+        62.0
+       ],
+       [
+        -150.0,
+        64.0
+       ],
+       [
+        -162.4,
+        62.0
+       ],
+       [
+        -173.5,
+        56.4
+       ],
+       [
+        -182.4,
+        47.5
+       ],
+       [
+        -188.0,
+        36.4
+       ],
+       [
+        -190.0,
+        24.0
+       ],
+       [
+        -196,
+        24
+       ],
+       [
+        -216.0,
         26
-       ],
-       [
-        180,
-        20
-       ],
-       [
-        176.0,
-        20.0
-       ],
-       [
-        173.3,
-        33.8
-       ],
-       [
-        165.5,
-        45.5
-       ],
-       [
-        153.8,
-        53.3
-       ],
-       [
-        140.0,
-        56.0
-       ],
-       [
-        126.2,
-        53.3
-       ],
-       [
-        114.5,
-        45.5
-       ],
-       [
-        106.7,
-        33.8
-       ],
-       [
-        104.0,
-        20.0
-       ],
-       [
-        100,
-        20
-       ],
-       [
-        -100,
-        20
-       ],
-       [
-        -104.0,
-        20.0
-       ],
-       [
-        -106.7,
-        33.8
-       ],
-       [
-        -114.5,
-        45.5
-       ],
-       [
-        -126.2,
-        53.3
-       ],
-       [
-        -140.0,
-        56.0
-       ],
-       [
-        -153.8,
-        53.3
-       ],
-       [
-        -165.5,
-        45.5
-       ],
-       [
-        -173.3,
-        33.8
-       ],
-       [
-        -176.0,
-        20.0
-       ],
-       [
-        -180,
-        20
        ],
        [
         -222.0,
-        26
+        56
        ],
        [
-        -220,
-        44
+        -224.0,
+        84
        ],
        [
-        -220,
+        -196,
         88
        ],
        [
-        -200,
-        96
+        -120,
+        86
        ],
        [
-        -140,
-        102
+        -40,
+        83
        ],
        [
-        -80,
-        108
+        50,
+        81
        ],
        [
-        -36,
-        112
+        120,
+        74
        ],
        [
-        -6,
-        112
+        176,
+        64
        ],
        [
-        30,
-        100
+        208,
+        52
        ],
        [
-        80,
-        78
-       ],
-       [
-        140,
-        60
-       ],
-       [
-        190,
-        48
-       ],
-       [
-        222,
+        224.0,
         40
        ]
       ],
-      "depth": 200,
-      "bevel": 16
+      "depth": 204,
+      "bevel": 10
      },
      "finish": "paint",
-     "color": "#8f959e",
+     "color": "#d9dadd",
      "edges": true
     },
     {
      "extrude": {
       "points": [
        [
-        -60,
-        100
+        -178,
+        84
        ],
        [
-        -30,
-        110
-       ],
-       [
-        -4,
-        110
-       ],
-       [
-        36,
-        96
-       ],
-       [
-        72,
+        74,
         80
        ],
        [
-        20,
-        92
+        52,
+        90
        ],
        [
-        -40,
-        102
+        14,
+        109
+       ],
+       [
+        -26,
+        115
+       ],
+       [
+        -80,
+        111
+       ],
+       [
+        -140,
+        99
        ]
       ],
-      "depth": 150,
-      "bevel": 4
+      "depth": 146,
+      "bevel": 8
      },
      "finish": "glass",
-     "color": "#11161c"
+     "color": "#2b2622",
+     "opacity": 0.92,
+     "edges": true
+    },
+    {
+     "extrude": {
+      "points": [
+       [
+        -104,
+        24
+       ],
+       [
+        104,
+        24
+       ],
+       [
+        104,
+        40
+       ],
+       [
+        -104,
+        40
+       ]
+      ],
+      "depth": 206,
+      "bevel": 1
+     },
+     "finish": "carbon",
+     "color": "#141518"
+    },
+    {
+     "box": [
+      8,
+      34,
+      186
+     ],
+     "round": 2,
+     "finish": "carbon",
+     "color": "#141518",
+     "at": [
+      -220.0,
+      60,
+      0
+     ]
     },
     {
      "box": [
       4,
-      5,
-      70
+      3,
+      190
      ],
-     "round": 1.5,
-     "finish": "plastic",
-     "color": "#ff3b30",
+     "round": 1,
+     "color": "#ff2a1f",
+     "rough": 0.3,
      "at": [
-      -222,
-      70,
+      -224.0,
+      80,
+      0
+     ]
+    },
+    {
+     "box": [
+      3,
+      2.4,
+      150
+     ],
+     "round": 1,
+     "color": "#f4f6ff",
+     "rough": 0.2,
+     "at": [
+      216.0,
+      46,
+      0
+     ]
+    },
+    {
+     "box": [
+      6,
+      8,
+      120
+     ],
+     "round": 2,
+     "finish": "carbon",
+     "color": "#141518",
+     "at": [
+      214.0,
+      32,
       0
      ]
     }
@@ -236,63 +321,63 @@
   },
   {
    "id": "doors",
-   "label": "Butterfly doors",
-   "detail": "The doors swing up and out, butterfly style, to open the cabin.",
+   "label": "Doors",
+   "detail": "The doors swing upward to open the cabin.",
    "sources": [
     "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
    ],
    "at": [
     10,
-    42,
+    40,
     0
    ],
    "explode": [
     90,
     170,
-    210
+    230
    ],
    "shapes": [
     {
      "extrude": {
       "points": [
        [
-        -70,
+        -60,
         0
+       ],
+       [
+        60,
+        0
+       ],
+       [
+        70,
+        20
        ],
        [
         40,
-        0
+        40
        ],
        [
-        56,
-        26
-       ],
-       [
-        20,
-        58
-       ],
-       [
-        -30,
-        66
-       ],
-       [
-        -70,
+        -10,
         50
+       ],
+       [
+        -60,
+        44
        ]
       ],
       "depth": 4,
       "bevel": 1.2
      },
      "finish": "paint",
-     "color": "#9aa0a8",
+     "color": "#d3d4d8",
      "edges": true,
      "at": [
       0,
       0,
-      -104
+      -100.0
      ],
      "rotate": [
-      -28,
+      -24,
       0,
       0
      ]
@@ -301,43 +386,43 @@
      "extrude": {
       "points": [
        [
-        -70,
+        -60,
         0
+       ],
+       [
+        60,
+        0
+       ],
+       [
+        70,
+        20
        ],
        [
         40,
-        0
+        40
        ],
        [
-        56,
-        26
-       ],
-       [
-        20,
-        58
-       ],
-       [
-        -30,
-        66
-       ],
-       [
-        -70,
+        -10,
         50
+       ],
+       [
+        -60,
+        44
        ]
       ],
       "depth": 4,
       "bevel": 1.2
      },
      "finish": "paint",
-     "color": "#9aa0a8",
+     "color": "#d3d4d8",
      "edges": true,
      "at": [
       0,
       0,
-      104
+      100.0
      ],
      "rotate": [
-      28,
+      24,
       0,
       0
      ]
@@ -347,9 +432,9 @@
   {
    "id": "cabin",
    "label": "Cabin",
-   "detail": "Two seats, a yoke-style wheel and a wide screen, from a brief look in the livestream.",
+   "detail": "Low seats, a yoke, a large central screen. T-tops stow in the boot.",
    "sources": [
-    "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
    ],
    "at": [
     0,
@@ -359,19 +444,18 @@
    "explode": [
     130,
     80,
-    150
+    160
    ],
    "parts": [
     {
      "id": "seats",
-     "label": "Two seats",
-     "detail": "The Performance and Thrust versions seat two. The Rocket version seats one.",
+     "label": "Seats",
+     "detail": "Two seats, with a manual backrest. The Rocket has one: a tank takes the other.",
      "sources": [
-      "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/",
-      "https://finance.yahoo.com/markets/stocks/article/something-extraordinary-tesla-roadster-wows-with-compressed-air-thrusters-for-limited-flight-153039576.html"
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
      ],
      "at": [
-      -30,
+      -36,
       0,
       0
      ],
@@ -413,7 +497,7 @@
           10
          ]
         ],
-        "depth": 42,
+        "depth": 44,
         "bevel": 4
        },
        "finish": "rubber",
@@ -421,7 +505,7 @@
        "at": [
         0,
         0,
-        -26
+        -28
        ],
        "repeat": {
         "count": [
@@ -432,50 +516,7 @@
         "step": [
          0,
          0,
-         52
-        ]
-       }
-      },
-      {
-       "extrude": {
-        "points": [
-         [
-          0,
-          2
-         ],
-         [
-          40,
-          2
-         ],
-         [
-          40,
-          6
-         ],
-         [
-          0,
-          6
-         ]
-        ],
-        "depth": 30,
-        "bevel": 1
-       },
-       "finish": "carbon",
-       "color": "#2e2f33",
-       "at": [
-        1,
-        4,
-        -26
-       ],
-       "repeat": {
-        "count": [
-         1,
-         1,
-         2
-        ],
-        "step": [
-         0,
-         0,
-         52
+         56
         ]
        }
       }
@@ -484,14 +525,14 @@
     {
      "id": "yoke",
      "label": "Yoke",
-     "detail": "A yoke-style steering wheel sits on the left.",
+     "detail": "Yoke steering, by wire, with a variable rack. The brakes are by wire too.",
      "sources": [
-      "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
      ],
      "at": [
-      42,
+      38,
       40,
-      -26
+      -28
      ],
      "explode": [
       40,
@@ -536,15 +577,15 @@
     },
     {
      "id": "screen",
-     "label": "Screen",
-     "detail": "A large, horizontal screen sits to the right of the yoke.",
+     "label": "Screens",
+     "detail": "A large screen in the middle, and a display strip at the base of the windscreen.",
      "sources": [
-      "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
      ],
      "at": [
-      52,
       50,
-      14
+      48,
+      0
      ],
      "explode": [
       50,
@@ -555,19 +596,39 @@
       {
        "box": [
         2,
-        22,
-        60
+        20,
+        44
        ],
        "round": 0.8,
        "finish": "glass",
        "color": "#0e1a2a",
-       "opacity": 0.9,
+       "opacity": 0.95,
        "rotate": [
         0,
         0,
         18
        ],
        "edges": true
+      },
+      {
+       "box": [
+        2,
+        3,
+        120
+       ],
+       "round": 0.8,
+       "color": "#59b8ff",
+       "rough": 0.2,
+       "rotate": [
+        0,
+        0,
+        50
+       ],
+       "at": [
+        8,
+        8,
+        0
+       ]
       }
      ]
     }
@@ -576,13 +637,14 @@
   {
    "id": "wing",
    "label": "Active rear wing",
-   "detail": "Two modes, high drag and high downforce, and it sets its own pitch.",
+   "detail": "Extends back and up. Low-drag and high-downforce modes, and an airbrake.",
    "sources": [
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight",
     "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
    ],
    "at": [
-    -190,
-    104,
+    -196,
+    112,
     0
    ],
    "explode": [
@@ -595,55 +657,55 @@
      "extrude": {
       "points": [
        [
-        -18,
+        -22,
         0
        ],
        [
-        -10,
-        3.6
+        -12,
+        4.4
        ],
        [
-        4,
-        3.2
+        5,
+        4
        ],
        [
-        18,
-        0.6
+        22,
+        0.8
        ],
        [
-        18,
+        22,
         0
        ],
        [
-        4,
-        -1
+        5,
+        -1.2
        ],
        [
-        -10,
-        -1.4
+        -12,
+        -1.6
        ]
       ],
-      "depth": 190,
-      "bevel": 0.6
+      "depth": 196,
+      "bevel": 0.8
      },
      "finish": "carbon",
-     "color": "#202125",
+     "color": "#1d1e22",
      "edges": true,
      "rotate": [
       0,
       0,
-      -12
+      -10
      ],
      "at": [
-      0,
-      18,
+      -4,
+      20,
       0
      ]
     },
     {
      "box": [
-      4,
-      18,
+      5,
+      26,
       3
      ],
      "round": 1,
@@ -651,8 +713,8 @@
      "color": "#2b2c30",
      "at": [
       4,
-      8,
-      -50
+      6,
+      -60
      ],
      "repeat": {
       "count": [
@@ -663,23 +725,23 @@
       "step": [
        0,
        0,
-       100
+       120
       ]
      }
     },
     {
      "box": [
-      40,
-      22,
+      30,
+      16,
       2
      ],
      "round": 1,
-     "finish": "carbon",
-     "color": "#202125",
+     "color": "#e0472b",
+     "rough": 0.5,
      "at": [
-      0,
-      18,
-      -96
+      -4,
+      22,
+      -99
      ],
      "repeat": {
       "count": [
@@ -690,147 +752,241 @@
       "step": [
        0,
        0,
-       192
+       198
       ]
      }
     }
    ]
   },
   {
-   "id": "fan",
-   "label": "Suction fan",
-   "detail": "A fan underneath pulls the car down: enough to stay on a ramp upside down.",
+   "id": "ground",
+   "label": "Ground-effect fans",
+   "detail": "Underskirts drop and rear fans pull air out: the car sucks itself down.",
    "sources": [
-    "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/",
-    "https://finance.yahoo.com/markets/stocks/article/something-extraordinary-tesla-roadster-wows-with-compressed-air-thrusters-for-limited-flight-153039576.html"
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
    ],
    "at": [
-    -20,
-    10,
+    0,
+    0,
     0
    ],
    "explode": [
     0,
-    -90,
+    -110,
     0
    ],
    "shapes": [
     {
      "tube": [
-      34,
-      31,
-      8
-     ],
-     "finish": "metal",
-     "color": "#4a4f57"
-    },
-    {
-     "cylinder": [
-      8,
-      9
-     ],
-     "finish": "brushed",
-     "color": "#a8adb4"
-    },
-    {
-     "box": [
-      52,
-      1.2,
-      9
-     ],
-     "finish": "carbon",
-     "color": "#2a2b2f",
-     "rotate": [
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "box": [
-      52,
-      1.2,
-      9
-     ],
-     "finish": "carbon",
-     "color": "#2a2b2f",
-     "rotate": [
-      0,
-      60,
-      0
-     ]
-    },
-    {
-     "box": [
-      52,
-      1.2,
-      9
-     ],
-     "finish": "carbon",
-     "color": "#2a2b2f",
-     "rotate": [
-      0,
-      120,
-      0
-     ]
-    },
-    {
-     "box": [
-      200,
-      2,
+      15,
+      13,
       6
      ],
+     "finish": "metal",
+     "color": "#4a4f57",
+     "rotate": [
+      0,
+      0,
+      90
+     ],
+     "at": [
+      -216.0,
+      40,
+      -68
+     ]
+    },
+    {
+     "tube": [
+      15,
+      13,
+      6
+     ],
+     "finish": "metal",
+     "color": "#4a4f57",
+     "rotate": [
+      0,
+      0,
+      90
+     ],
+     "at": [
+      -216.0,
+      40,
+      68
+     ]
+    },
+    {
+     "box": [
+      1.2,
+      24,
+      4
+     ],
+     "finish": "carbon",
+     "color": "#2a2b2f",
+     "rotate": [
+      0,
+      0,
+      0
+     ],
+     "at": [
+      -216.0,
+      40,
+      -68
+     ]
+    },
+    {
+     "box": [
+      1.2,
+      24,
+      4
+     ],
+     "finish": "carbon",
+     "color": "#2a2b2f",
+     "rotate": [
+      60,
+      0,
+      0
+     ],
+     "at": [
+      -216.0,
+      40,
+      -68
+     ]
+    },
+    {
+     "box": [
+      1.2,
+      24,
+      4
+     ],
+     "finish": "carbon",
+     "color": "#2a2b2f",
+     "rotate": [
+      120,
+      0,
+      0
+     ],
+     "at": [
+      -216.0,
+      40,
+      -68
+     ]
+    },
+    {
+     "box": [
+      1.2,
+      24,
+      4
+     ],
+     "finish": "carbon",
+     "color": "#2a2b2f",
+     "rotate": [
+      0,
+      0,
+      0
+     ],
+     "at": [
+      -216.0,
+      40,
+      68
+     ]
+    },
+    {
+     "box": [
+      1.2,
+      24,
+      4
+     ],
+     "finish": "carbon",
+     "color": "#2a2b2f",
+     "rotate": [
+      60,
+      0,
+      0
+     ],
+     "at": [
+      -216.0,
+      40,
+      68
+     ]
+    },
+    {
+     "box": [
+      1.2,
+      24,
+      4
+     ],
+     "finish": "carbon",
+     "color": "#2a2b2f",
+     "rotate": [
+      120,
+      0,
+      0
+     ],
+     "at": [
+      -216.0,
+      40,
+      68
+     ]
+    },
+    {
+     "box": [
+      208,
+      3,
+      4
+     ],
      "finish": "rubber",
-     "color": "#141516",
+     "color": "#101113",
      "at": [
       0,
-      -3,
-      -96
+      20,
+      -98.0
+     ]
+    },
+    {
+     "box": [
+      208,
+      3,
+      4
      ],
-     "repeat": {
-      "count": [
-       1,
-       1,
-       2
-      ],
-      "step": [
-       0,
-       0,
-       192
-      ]
-     }
+     "finish": "rubber",
+     "color": "#101113",
+     "at": [
+      0,
+      20,
+      98.0
+     ]
     }
    ]
   },
   {
    "id": "thrust",
    "label": "Cold-gas thrusters",
-   "detail": "Air from high-pressure tanks blasts out of nozzles. SpaceX supplied them.",
+   "detail": "Tanks of compressed air blast out of nozzles. SpaceX makes the system.",
    "sources": [
-    "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/",
-    "https://finance.yahoo.com/markets/stocks/article/something-extraordinary-tesla-roadster-wows-with-compressed-air-thrusters-for-limited-flight-153039576.html"
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight",
+    "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
    ],
    "at": [
-    -150,
-    50,
+    0,
+    0,
     0
    ],
    "explode": [
     -40,
     -10,
-    280
+    300
    ],
    "parts": [
     {
-     "id": "tanks",
-     "label": "Air tanks",
-     "detail": "Ultra-high-pressure air tanks feed the thrusters, not jet fuel.",
+     "id": "tank",
+     "label": "Air tank (200 L)",
+     "detail": "Thrust version: a 200-litre tank where the boot was. It empties in about 6 s.",
      "sources": [
-      "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
      ],
      "at": [
-      40,
-      0,
+      -186,
+      54,
       0
      ],
      "explode": [
@@ -843,35 +999,59 @@
        "lathe": [
         [
          0.0,
-         -42.0
+         -70.0
         ],
         [
-         9.0,
-         -40.6
+         5.7,
+         -69.3
         ],
         [
-         13.5,
-         -36.4
+         11.0,
+         -67.1
         ],
         [
-         15.0,
-         -28.0
+         15.6,
+         -63.6
         ],
         [
-         15.0,
-         28.0
+         19.1,
+         -59.0
         ],
         [
-         13.5,
-         36.4
+         21.3,
+         -53.7
         ],
         [
-         9.0,
-         40.6
+         22.0,
+         -48.0
+        ],
+        [
+         22.0,
+         48.0
+        ],
+        [
+         21.3,
+         53.7
+        ],
+        [
+         19.1,
+         59.0
+        ],
+        [
+         15.6,
+         63.6
+        ],
+        [
+         11.0,
+         67.1
+        ],
+        [
+         5.7,
+         69.3
         ],
         [
          0.0,
-         42.0
+         70.0
         ]
        ],
        "finish": "carbon",
@@ -881,65 +1061,13 @@
         0,
         0
        ],
-       "at": [
-        0,
-        0,
-        -24
-       ]
-      },
-      {
-       "lathe": [
-        [
-         0.0,
-         -42.0
-        ],
-        [
-         9.0,
-         -40.6
-        ],
-        [
-         13.5,
-         -36.4
-        ],
-        [
-         15.0,
-         -28.0
-        ],
-        [
-         15.0,
-         28.0
-        ],
-        [
-         13.5,
-         36.4
-        ],
-        [
-         9.0,
-         40.6
-        ],
-        [
-         0.0,
-         42.0
-        ]
-       ],
-       "finish": "carbon",
-       "color": "#2a2c31",
-       "rotate": [
-        90,
-        0,
-        0
-       ],
-       "at": [
-        0,
-        0,
-        24
-       ]
+       "edges": false
       },
       {
        "tube": [
-        15.4,
-        14.6,
-        2.4
+        22.6,
+        21.6,
+        3
        ],
        "finish": "chrome",
        "color": "#c9ccd1",
@@ -951,46 +1079,191 @@
        "at": [
         0,
         0,
-        -24
+        -40
        ],
        "repeat": {
         "count": [
          1,
          1,
-         2
+         3
         ],
         "step": [
          0,
          0,
-         48
+         40
         ]
        }
       }
      ]
     },
     {
+     "id": "rocket-tank",
+     "label": "Rocket tank (400 L)",
+     "detail": "Rocket only: a 400-litre tank sits where the passenger seat was.",
+     "sources": [
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
+     ],
+     "at": [
+      -20,
+      64,
+      32
+     ],
+     "explode": [
+      0,
+      120,
+      60
+     ],
+     "shapes": [
+      {
+       "lathe": [
+        [
+         0.0,
+         -80.0
+        ],
+        [
+         7.2,
+         -79.0
+        ],
+        [
+         14.0,
+         -76.2
+        ],
+        [
+         19.8,
+         -71.8
+        ],
+        [
+         24.2,
+         -66.0
+        ],
+        [
+         27.0,
+         -59.2
+        ],
+        [
+         28.0,
+         -52.0
+        ],
+        [
+         28.0,
+         52.0
+        ],
+        [
+         27.0,
+         59.2
+        ],
+        [
+         24.2,
+         66.0
+        ],
+        [
+         19.8,
+         71.8
+        ],
+        [
+         14.0,
+         76.2
+        ],
+        [
+         7.2,
+         79.0
+        ],
+        [
+         0.0,
+         80.0
+        ]
+       ],
+       "finish": "carbon",
+       "color": "#34363c",
+       "rotate": [
+        0,
+        0,
+        90
+       ]
+      },
+      {
+       "tube": [
+        28.6,
+        27.6,
+        3
+       ],
+       "finish": "chrome",
+       "color": "#c9ccd1",
+       "rotate": [
+        0,
+        0,
+        90
+       ],
+       "at": [
+        -40,
+        0,
+        0
+       ]
+      },
+      {
+       "tube": [
+        28.6,
+        27.6,
+        3
+       ],
+       "finish": "chrome",
+       "color": "#c9ccd1",
+       "rotate": [
+        0,
+        0,
+        90
+       ],
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "tube": [
+        28.6,
+        27.6,
+        3
+       ],
+       "finish": "chrome",
+       "color": "#c9ccd1",
+       "rotate": [
+        0,
+        0,
+        90
+       ],
+       "at": [
+        40,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
      "id": "refill",
      "label": "Refill",
-     "detail": "Tesla says the car can recharge its own air tanks.",
+     "detail": "Top Gear says it refills at a station; Car and Driver says the car can do it.",
      "sources": [
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight",
       "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
      ],
      "at": [
-      40,
-      0,
+      -186,
+      84,
       70
      ],
      "explode": [
       0,
-      30,
+      40,
       60
      ],
      "shapes": [
       {
        "box": [
-        22,
-        16,
-        16
+        18,
+        12,
+        14
        ],
        "round": 3,
        "finish": "metal",
@@ -999,20 +1272,15 @@
       },
       {
        "cylinder": [
-        1.4,
-        40
+        1.6,
+        30
        ],
        "finish": "chrome",
        "color": "#c9ccd1",
-       "rotate": [
-        90,
-        0,
-        0
-       ],
        "at": [
         0,
-        0,
-        -28
+        -20,
+        0
        ]
       }
      ]
@@ -1020,13 +1288,318 @@
     {
      "id": "valves",
      "label": "Lines and valves",
-     "detail": "Thrust depends on tank pressure, so it falls as the stored gas is used up.",
+     "detail": "Thrust depends on tank pressure, so it falls as the stored air runs out.",
      "sources": [
       "https://en.wikipedia.org/wiki/Cold_gas_thruster"
      ],
      "at": [
+      -206,
+      40,
+      0
+     ],
+     "explode": [
       0,
+      -50,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        2.4,
+        130
+       ],
+       "finish": "chrome",
+       "color": "#c9ccd1",
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        8,
+        8,
+        8
+       ],
+       "round": 2,
+       "finish": "metal",
+       "color": "#c0392b",
+       "at": [
+        0,
+        0,
+        -45
+       ]
+      },
+      {
+       "box": [
+        8,
+        8,
+        8
+       ],
+       "round": 2,
+       "finish": "metal",
+       "color": "#c0392b",
+       "at": [
+        0,
+        0,
+        -15
+       ]
+      },
+      {
+       "box": [
+        8,
+        8,
+        8
+       ],
+       "round": 2,
+       "finish": "metal",
+       "color": "#c0392b",
+       "at": [
+        0,
+        0,
+        15
+       ]
+      },
+      {
+       "box": [
+        8,
+        8,
+        8
+       ],
+       "round": 2,
+       "finish": "metal",
+       "color": "#c0392b",
+       "at": [
+        0,
+        0,
+        45
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rear-nozzles",
+     "label": "Rear nozzles",
+     "detail": "Four at the back, in a row: 0-60 mph in 0.85 s on the Thrust version.",
+     "sources": [
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
+     ],
+     "at": [
+      -226.0,
+      40,
+      0
+     ],
+     "explode": [
+      -60,
       0,
+      0
+     ],
+     "shapes": [
+      {
+       "lathe": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         7.7,
+         0.0
+        ],
+        [
+         5.8,
+         7.2
+        ],
+        [
+         3.8,
+         12.0
+        ],
+        [
+         6.2,
+         19.2
+        ],
+        [
+         10.6,
+         28.8
+        ],
+        [
+         12.0,
+         30.0
+        ],
+        [
+         0.0,
+         30.0
+        ]
+       ],
+       "finish": "chrome",
+       "color": "#d0a35a",
+       "rotate": [
+        0,
+        0,
+        90
+       ],
+       "at": [
+        0,
+        0,
+        -45
+       ]
+      },
+      {
+       "lathe": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         7.7,
+         0.0
+        ],
+        [
+         5.8,
+         7.2
+        ],
+        [
+         3.8,
+         12.0
+        ],
+        [
+         6.2,
+         19.2
+        ],
+        [
+         10.6,
+         28.8
+        ],
+        [
+         12.0,
+         30.0
+        ],
+        [
+         0.0,
+         30.0
+        ]
+       ],
+       "finish": "chrome",
+       "color": "#d0a35a",
+       "rotate": [
+        0,
+        0,
+        90
+       ],
+       "at": [
+        0,
+        0,
+        -15
+       ]
+      },
+      {
+       "lathe": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         7.7,
+         0.0
+        ],
+        [
+         5.8,
+         7.2
+        ],
+        [
+         3.8,
+         12.0
+        ],
+        [
+         6.2,
+         19.2
+        ],
+        [
+         10.6,
+         28.8
+        ],
+        [
+         12.0,
+         30.0
+        ],
+        [
+         0.0,
+         30.0
+        ]
+       ],
+       "finish": "chrome",
+       "color": "#d0a35a",
+       "rotate": [
+        0,
+        0,
+        90
+       ],
+       "at": [
+        0,
+        0,
+        15
+       ]
+      },
+      {
+       "lathe": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         7.7,
+         0.0
+        ],
+        [
+         5.8,
+         7.2
+        ],
+        [
+         3.8,
+         12.0
+        ],
+        [
+         6.2,
+         19.2
+        ],
+        [
+         10.6,
+         28.8
+        ],
+        [
+         12.0,
+         30.0
+        ],
+        [
+         0.0,
+         30.0
+        ]
+       ],
+       "finish": "chrome",
+       "color": "#d0a35a",
+       "rotate": [
+        0,
+        0,
+        90
+       ],
+       "at": [
+        0,
+        0,
+        45
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rocket-nozzles",
+     "label": "Front + side nozzles",
+     "detail": "Rocket only: six more, to steer, slow down, and point down to fly.",
+     "sources": [
+      "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
+     ],
+     "at": [
+      0,
+      36,
       0
      ],
      "explode": [
@@ -1036,88 +1609,53 @@
      ],
      "shapes": [
       {
-       "cylinder": [
-        1.6,
-        70
-       ],
-       "finish": "chrome",
-       "color": "#c9ccd1",
-       "rotate": [
-        0,
-        0,
-        90
-       ],
-       "at": [
-        10,
-        0,
-        -24
-       ]
-      },
-      {
-       "cylinder": [
-        1.6,
-        70
-       ],
-       "finish": "chrome",
-       "color": "#c9ccd1",
-       "rotate": [
-        0,
-        0,
-        90
-       ],
-       "at": [
-        10,
-        0,
-        24
-       ]
-      },
-      {
-       "box": [
-        6,
-        6,
-        6
-       ],
-       "round": 1.5,
-       "finish": "metal",
-       "color": "#c0392b",
-       "at": [
-        -20,
-        0,
-        -24
-       ],
-       "repeat": {
-        "count": [
-         1,
-         1,
-         2
+       "lathe": [
+        [
+         0.0,
+         0.0
         ],
-        "step": [
-         0,
-         0,
-         48
+        [
+         7.7,
+         0.0
+        ],
+        [
+         5.8,
+         7.2
+        ],
+        [
+         3.8,
+         12.0
+        ],
+        [
+         6.2,
+         19.2
+        ],
+        [
+         10.6,
+         28.8
+        ],
+        [
+         12.0,
+         30.0
+        ],
+        [
+         0.0,
+         30.0
         ]
-       }
-      }
-     ]
-    },
-    {
-     "id": "rear-nozzles",
-     "label": "Rear thrusters",
-     "detail": "Four at the back push the car forward: 0-60 mph in about 0.8 s at the demo.",
-     "sources": [
-      "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
-     ],
-     "at": [
-      -72,
-      0,
-      0
-     ],
-     "explode": [
-      -50,
-      0,
-      0
-     ],
-     "shapes": [
+       ],
+       "finish": "chrome",
+       "color": "#d0a35a",
+       "rotate": [
+        0,
+        0,
+        -90
+       ],
+       "at": [
+        222.0,
+        0,
+        -40
+       ]
+      },
       {
        "lathe": [
         [
@@ -1158,47 +1696,14 @@
        "rotate": [
         0,
         0,
-        90
+        -90
        ],
        "at": [
+        222.0,
         0,
-        -8,
-        -36
-       ],
-       "repeat": {
-        "count": [
-         1,
-         2,
-         2
-        ],
-        "step": [
-         0,
-         16,
-         72
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "id": "perimeter",
-     "label": "Perimeter thrusters",
-     "detail": "Rocket version only: they push it up, forward and around, so it can fly.",
-     "sources": [
-      "https://finance.yahoo.com/markets/stocks/article/something-extraordinary-tesla-roadster-wows-with-compressed-air-thrusters-for-limited-flight-153039576.html",
-      "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
-     ],
-     "at": [
-      0,
-      -14,
-      0
-     ],
-     "explode": [
-      0,
-      -50,
-      0
-     ],
-     "shapes": [
+        40
+       ]
+      },
       {
        "lathe": [
         [
@@ -1237,27 +1742,15 @@
        "finish": "chrome",
        "color": "#d0a35a",
        "rotate": [
-        180,
+        -90,
         0,
         0
        ],
        "at": [
-        340,
+        60,
         0,
-        -90
-       ],
-       "repeat": {
-        "count": [
-         1,
-         1,
-         2
-        ],
-        "step": [
-         0,
-         0,
-         180
-        ]
-       }
+        -104.0
+       ]
       },
       {
        "lathe": [
@@ -1297,45 +1790,129 @@
        "finish": "chrome",
        "color": "#d0a35a",
        "rotate": [
-        180,
+        90,
         0,
         0
        ],
        "at": [
-        -40,
+        60,
         0,
-        -90
-       ],
-       "repeat": {
-        "count": [
-         1,
-         1,
-         2
+        104.0
+       ]
+      },
+      {
+       "lathe": [
+        [
+         0.0,
+         0.0
         ],
-        "step": [
-         0,
-         0,
-         180
+        [
+         7.7,
+         0.0
+        ],
+        [
+         5.8,
+         7.2
+        ],
+        [
+         3.8,
+         12.0
+        ],
+        [
+         6.2,
+         19.2
+        ],
+        [
+         10.6,
+         28.8
+        ],
+        [
+         12.0,
+         30.0
+        ],
+        [
+         0.0,
+         30.0
         ]
-       }
+       ],
+       "finish": "chrome",
+       "color": "#d0a35a",
+       "rotate": [
+        -90,
+        0,
+        0
+       ],
+       "at": [
+        -70,
+        0,
+        -104.0
+       ]
+      },
+      {
+       "lathe": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         7.7,
+         0.0
+        ],
+        [
+         5.8,
+         7.2
+        ],
+        [
+         3.8,
+         12.0
+        ],
+        [
+         6.2,
+         19.2
+        ],
+        [
+         10.6,
+         28.8
+        ],
+        [
+         12.0,
+         30.0
+        ],
+        [
+         0.0,
+         30.0
+        ]
+       ],
+       "finish": "chrome",
+       "color": "#d0a35a",
+       "rotate": [
+        90,
+        0,
+        0
+       ],
+       "at": [
+        -70,
+        0,
+        104.0
+       ]
       }
      ]
     },
     {
      "id": "nozzle",
      "label": "How a nozzle works",
-     "detail": "It narrows, then widens: the gas speeds up as it expands and pushes back.",
+     "detail": "It narrows, then widens: the air speeds up as it expands, and pushes back.",
      "sources": [
       "https://en.wikipedia.org/wiki/Cold_gas_thruster"
      ],
      "at": [
-      60,
-      30,
+      -150,
+      62,
       0
      ],
      "explode": [
       0,
-      150,
+      190,
       0
      ],
      "shapes": [
@@ -1406,156 +1983,354 @@
    ]
   },
   {
-   "id": "wheels",
-   "label": "Wheels",
-   "detail": "The flying prototype wore hubcaps; the car shown on stage had different wheels.",
+   "id": "motors",
+   "label": "Two motors",
+   "detail": "Both sit on the rear axle, one per wheel, for torque vectoring. Rear drive.",
    "sources": [
-    "https://www.caranddriver.com/news/a74145531/tesla-roadster-revealed/"
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
    ],
    "at": [
-    0,
-    0,
+    -150,
+    36,
     0
    ],
    "explode": [
-    0,
     -60,
-    0
+    40,
+    -220
    ],
    "shapes": [
     {
-     "wheel": [
-      36,
+     "lathe": [
+      [
+       0,
+       -18
+      ],
+      [
+       12,
+       -18
+      ],
+      [
+       15,
+       -15
+      ],
+      [
+       15,
+       15
+      ],
+      [
+       12,
+       18
+      ],
+      [
+       0,
+       18
+      ]
+     ],
+     "finish": "brushed",
+     "color": "#b9bcc2",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      -26
+     ],
+     "edges": true
+    },
+    {
+     "lathe": [
+      [
+       0,
+       -18
+      ],
+      [
+       12,
+       -18
+      ],
+      [
+       15,
+       -15
+      ],
+      [
+       15,
+       15
+      ],
+      [
+       12,
+       18
+      ],
+      [
+       0,
+       18
+      ]
+     ],
+     "finish": "brushed",
+     "color": "#b9bcc2",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
       26
      ],
-     "finish": "brushed",
-     "color": "#2e3035",
-     "at": [
-      140,
-      36,
-      -92
-     ],
-     "repeat": {
-      "count": [
-       1,
-       1,
-       2
-      ],
-      "step": [
-       0,
-       0,
-       184
-      ]
-     }
+     "edges": true
     },
     {
-     "wheel": [
-      37,
-      30
+     "tube": [
+      16.5,
+      15,
+      1.4
      ],
      "finish": "brushed",
-     "color": "#2e3035",
-     "at": [
-      -140,
-      37,
-      -92
-     ],
-     "repeat": {
-      "count": [
-       1,
-       1,
-       2
-      ],
-      "step": [
-       0,
-       0,
-       184
-      ]
-     }
-    },
-    {
-     "cylinder": [
-      22,
-      2
-     ],
-     "finish": "chrome",
-     "color": "#e3e5e8",
+     "color": "#c7cad0",
      "rotate": [
       90,
       0,
       0
      ],
      "at": [
-      140,
-      36,
-      -106
-     ],
-     "repeat": {
-      "count": [
-       1,
-       1,
-       2
-      ],
-      "step": [
-       0,
-       0,
-       212
-      ]
-     }
+      0,
+      0,
+      -36
+     ]
     },
     {
-     "cylinder": [
-      22,
-      2
+     "tube": [
+      16.5,
+      15,
+      1.4
      ],
-     "finish": "chrome",
-     "color": "#e3e5e8",
+     "finish": "brushed",
+     "color": "#c7cad0",
      "rotate": [
       90,
       0,
       0
      ],
      "at": [
-      -140,
-      37,
-      -108
+      0,
+      0,
+      -31
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
      ],
-     "repeat": {
-      "count": [
-       1,
-       1,
-       2
-      ],
-      "step": [
-       0,
-       0,
-       216
-      ]
-     }
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      -26
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
+     ],
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      -21
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
+     ],
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      -16
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
+     ],
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      16
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
+     ],
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
+     ],
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      26
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
+     ],
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      31
+     ]
+    },
+    {
+     "tube": [
+      16.5,
+      15,
+      1.4
+     ],
+     "finish": "brushed",
+     "color": "#c7cad0",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      36
+     ]
+    },
+    {
+     "cylinder": [
+      2.4,
+      46
+     ],
+     "finish": "chrome",
+     "color": "#d7d9dd",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      -66
+     ]
+    },
+    {
+     "cylinder": [
+      2.4,
+      46
+     ],
+     "finish": "chrome",
+     "color": "#d7d9dd",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      66
+     ]
     }
    ]
   },
   {
    "id": "battery",
    "label": "Battery",
-   "detail": "Tesla quotes over 300 miles of range for all three versions.",
+   "detail": "310-320 mile range; size not given. 15-80% charge in under 15 min.",
    "sources": [
-    "https://finance.yahoo.com/markets/stocks/article/something-extraordinary-tesla-roadster-wows-with-compressed-air-thrusters-for-limited-flight-153039576.html"
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
    ],
    "at": [
-    10,
-    18,
+    0,
+    20,
     0
    ],
    "explode": [
     40,
-    -110,
+    -130,
     120
    ],
    "shapes": [
     {
      "box": [
-      180,
+      220,
       10,
       150
      ],
@@ -1566,29 +2341,417 @@
     },
     {
      "box": [
-      16,
+      18,
       2,
       140
      ],
      "finish": "brushed",
      "color": "#c9a227",
      "at": [
-      -80,
+      -100,
       6,
       0
      ],
      "repeat": {
       "count": [
-       10,
+       11,
        1,
        1
       ],
       "step": [
-       17.8,
+       20,
        0,
        0
       ]
      }
+    }
+   ]
+  },
+  {
+   "id": "wheels",
+   "label": "Wheels",
+   "detail": "Active ride height and spool-valve dampers on the faster versions.",
+   "sources": [
+    "https://www.topgear.com/car-news/electric/tesla-roadster-has-finally-landed-thrusters-0-60mph-059s-and-flight"
+   ],
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "explode": [
+    0,
+    -70,
+    0
+   ],
+   "shapes": [
+    {
+     "wheel": [
+      36,
+      26
+     ],
+     "finish": "metal",
+     "color": "#1c1e21",
+     "at": [
+      150,
+      36,
+      -92.0
+     ]
+    },
+    {
+     "tube": [
+      23.0,
+      21.6,
+      23.9
+     ],
+     "finish": "chrome",
+     "color": "#cfd2d6",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      150,
+      36,
+      -92.0
+     ]
+    },
+    {
+     "box": [
+      42.5,
+      3.2,
+      27
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      15
+     ],
+     "at": [
+      150,
+      36,
+      -92.0
+     ]
+    },
+    {
+     "box": [
+      42.5,
+      3.2,
+      27
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      75
+     ],
+     "at": [
+      150,
+      36,
+      -92.0
+     ]
+    },
+    {
+     "box": [
+      42.5,
+      3.2,
+      27
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      135
+     ],
+     "at": [
+      150,
+      36,
+      -92.0
+     ]
+    },
+    {
+     "wheel": [
+      36,
+      26
+     ],
+     "finish": "metal",
+     "color": "#1c1e21",
+     "at": [
+      150,
+      36,
+      92.0
+     ]
+    },
+    {
+     "tube": [
+      23.0,
+      21.6,
+      23.9
+     ],
+     "finish": "chrome",
+     "color": "#cfd2d6",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      150,
+      36,
+      92.0
+     ]
+    },
+    {
+     "box": [
+      42.5,
+      3.2,
+      27
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      15
+     ],
+     "at": [
+      150,
+      36,
+      92.0
+     ]
+    },
+    {
+     "box": [
+      42.5,
+      3.2,
+      27
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      75
+     ],
+     "at": [
+      150,
+      36,
+      92.0
+     ]
+    },
+    {
+     "box": [
+      42.5,
+      3.2,
+      27
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      135
+     ],
+     "at": [
+      150,
+      36,
+      92.0
+     ]
+    },
+    {
+     "wheel": [
+      37,
+      30
+     ],
+     "finish": "metal",
+     "color": "#1c1e21",
+     "at": [
+      -150,
+      37,
+      -90.0
+     ]
+    },
+    {
+     "tube": [
+      23.7,
+      22.2,
+      27.6
+     ],
+     "finish": "chrome",
+     "color": "#cfd2d6",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      -150,
+      37,
+      -90.0
+     ]
+    },
+    {
+     "box": [
+      43.7,
+      3.2,
+      31
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      15
+     ],
+     "at": [
+      -150,
+      37,
+      -90.0
+     ]
+    },
+    {
+     "box": [
+      43.7,
+      3.2,
+      31
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      75
+     ],
+     "at": [
+      -150,
+      37,
+      -90.0
+     ]
+    },
+    {
+     "box": [
+      43.7,
+      3.2,
+      31
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      135
+     ],
+     "at": [
+      -150,
+      37,
+      -90.0
+     ]
+    },
+    {
+     "wheel": [
+      37,
+      30
+     ],
+     "finish": "metal",
+     "color": "#1c1e21",
+     "at": [
+      -150,
+      37,
+      90.0
+     ]
+    },
+    {
+     "tube": [
+      23.7,
+      22.2,
+      27.6
+     ],
+     "finish": "chrome",
+     "color": "#cfd2d6",
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "at": [
+      -150,
+      37,
+      90.0
+     ]
+    },
+    {
+     "box": [
+      43.7,
+      3.2,
+      31
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      15
+     ],
+     "at": [
+      -150,
+      37,
+      90.0
+     ]
+    },
+    {
+     "box": [
+      43.7,
+      3.2,
+      31
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      75
+     ],
+     "at": [
+      -150,
+      37,
+      90.0
+     ]
+    },
+    {
+     "box": [
+      43.7,
+      3.2,
+      31
+     ],
+     "round": 1,
+     "finish": "brushed",
+     "color": "#4a4e55",
+     "rotate": [
+      0,
+      0,
+      135
+     ],
+     "at": [
+      -150,
+      37,
+      90.0
+     ]
     }
    ]
   }

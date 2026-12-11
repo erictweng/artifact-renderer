@@ -90,7 +90,7 @@ const edgesOf = (geo) => { if (!edgeCache.has(geo)) edgeCache.set(geo, new THREE
 // ---- one view: the whole object (its systems), or one system opened into its parts ----
 const NS = "http://www.w3.org/2000/svg";
 const FIT_ACROSS = 182, FIT_UP = 152;   // the room between the label columns and between title and caption, in scene units
-let view = null, root = null, items = [], meshes = [], fit = 1;
+let view = null, root = null, items = [], meshes = [], fit = 1, floorFar = 0, floorNear = 0, near = 1, nearAt = new THREE.Vector3(0, 8, 0);
 const toWorld = (local) => local.clone().multiplyScalar(fit).add(root.position);
 
 function build(viewId) {
@@ -98,7 +98,7 @@ function build(viewId) {
   const system = view ? obj.parts.find((p) => p.id === view) : null;
   root = new THREE.Group(); scene.add(root);
   let moving = 0;
-  const all = new THREE.Box3();
+  const all = new THREE.Box3(), whole = new THREE.Box3();
   items = (system ? system.parts : obj.parts).map((def, index) => {
     const group = new THREE.Group(), item = { def, group, index };
     // a system is drawn from the parts inside it
@@ -107,8 +107,15 @@ function build(viewId) {
     group.position.set(...def.at); root.add(group);
     item.home = new THREE.Vector3(...def.at); item.explode = new THREE.Vector3(...def.explode);
     const box = new THREE.Box3().setFromObject(group);
-    item.centre = box.getCenter(new THREE.Vector3()).sub(item.home);                                  // where its leader line points
-    all.union(box).union(box.clone().translate(item.explode));
+    // where its leader line points: the middle of the part, or, when that is empty space (wheels, nozzles spread
+    // around a car), the middle of the piece nearest to it
+    const mid0 = box.getCenter(new THREE.Vector3());
+    let aim = mid0, gap = Infinity;
+    group.children.forEach((m) => { if (!m.isMesh) return; const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
+      if (c.distanceTo(mid0) < gap) { gap = c.distanceTo(mid0); aim = c; } });
+    if (box.containsPoint(aim) && gap > 0.25 * box.getSize(new THREE.Vector3()).length()) item.centre = aim.sub(item.home);
+    else item.centre = mid0.sub(item.home);
+    all.union(box).union(box.clone().translate(item.explode)); whole.union(box);
     item.order = item.explode.lengthSq() ? moving++ : -1;                                             // parts leave one after another
     item.mats = new Set(); group.traverse((m) => { if (m.isMesh) item.mats.add(m.material); });
     item.lab = document.createElement("div"); item.lab.className = "lab"; item.lab.textContent = def.label; $("labs").append(item.lab);
@@ -121,7 +128,11 @@ function build(viewId) {
   const size = all.getSize(new THREE.Vector3()), mid = all.getCenter(new THREE.Vector3()), across = Math.hypot(size.x, size.z);
   fit = Math.min(FIT_ACROSS / across, FIT_UP / (0.85 * size.y + 0.53 * across));
   root.scale.setScalar(fit); root.position.set(-mid.x * fit, 12 - mid.y * fit, -mid.z * fit);
-  floor.position.y = 12 - (size.y / 2) * fit - 14;
+  // Before it comes apart the camera sits closer, so the whole object fills the frame (then pulls back as it opens).
+  const wsize = whole.getSize(new THREE.Vector3()), wacross = Math.hypot(wsize.x, wsize.z);
+  near = THREE.MathUtils.clamp(Math.max(wacross / across, (0.85 * wsize.y + 0.53 * wacross) / (0.85 * size.y + 0.53 * across)) * 1.15, 0.45, 1);
+  nearAt = toWorld(whole.getCenter(new THREE.Vector3()));
+  floorFar = 12 - (size.y / 2) * fit - 14; floorNear = toWorld(whole.min.clone()).y - 2; floor.position.y = floorFar;
   $("name").textContent = v.title || "";
   $("tag").textContent = system ? `${system.label} · inside the ${obj.name}` : v.tagline || "";
   $("cap").textContent = obj.caption;
@@ -137,8 +148,10 @@ build(v.focus);
 
 const BUILD_END = 7, ANGLE0 = 24, SWING = 28;
 let yaw = 0, hover = null, laidOutFor = null;
-const pose = (cam, t) => { const a = THREE.MathUtils.degToRad(ANGLE0 + SWING * inOut(prog(t, 0, 5.6))) + yaw, r = 330 - 30 * easeOut(prog(t, 0, 1.2));
-  cam.position.set(Math.sin(a) * r, 190, Math.cos(a) * r); cam.lookAt(0, 8, 0); cam.updateMatrixWorld(); };
+const pose = (cam, t) => { const a = THREE.MathUtils.degToRad(ANGLE0 + SWING * inOut(prog(t, 0, 5.6))) + yaw, back = inOut(prog(t, 0.9, 2.6));
+  const k = near + (1 - near) * back, r = (330 - 30 * easeOut(prog(t, 0, 1.2))) * k, at = nearAt.clone().lerp(new THREE.Vector3(0, 8, 0), back);
+  cam.position.set(at.x + Math.sin(a) * r, at.y - 8 + 190 * k * (0.4 + 0.6 * back), at.z + Math.cos(a) * r);
+  cam.lookAt(at); cam.updateMatrixWorld(); return back; };   // the camera also sits lower while the object is whole
 const project = (cam, p3) => { const p = p3.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
 // Which column and row each label takes is decided once, from where the parts end up (and again if the viewer
 // rotates), so labels do not swap places while the camera drifts.
@@ -172,7 +185,7 @@ function layout() {
 
 const draw = (t) => {
   if (laidOutFor !== yaw) layout();
-  pose(camera, t);
+  const back = pose(camera, t); floor.position.y = floorNear + (floorFar - floorNear) * back;   // the floor stays under the whole object
   items.forEach((p) => {
     const e = p.order < 0 ? 0 : easeOut(prog(t, 1.2 + p.order * 0.16, 2.3 + p.order * 0.16));
     p.group.position.copy(p.home).addScaledVector(p.explode, e);
