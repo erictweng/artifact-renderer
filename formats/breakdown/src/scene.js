@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mount, getSlots, isLive, prog, easeOut, inOut } from "../../_lib/stage.js";
+import { mount, getSlots, isLive, prog, easeOut, inOut, back as overshoot } from "../../_lib/stage.js";
 
 const LIVE = isLive();
 const v = getSlots();
@@ -14,6 +14,10 @@ const $ = (id) => document.getElementById(id);
 const data = $("ar-object");
 if (!data) throw new Error("breakdown: the page carries no object data");
 const obj = JSON.parse(data.textContent);
+// Stream mode (the studio): the page starts empty and the object arrives a system at a time while the model is still
+// writing it (see "stream" at the end). Renders never use it.
+const STREAM = obj.stream === true && LIVE;
+if (STREAM) obj.parts = [];
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 // renders use the capture's pixel ratio untouched; a live page caps it so a 3x phone does not draw 4320 px wide
@@ -90,6 +94,7 @@ const edgesOf = (geo) => { if (!edgeCache.has(geo)) edgeCache.set(geo, new THREE
 // ---- one view: the whole object (its systems), or one system opened into its parts ----
 const NS = "http://www.w3.org/2000/svg";
 const FIT_ACROSS = 182, FIT_UP = 152;   // the room between the label columns and between title and caption, in scene units
+let settle = null;   // stream mode: a glide from one framing to the next
 let view = null, root = null, items = [], meshes = [], fit = 1, floorFar = 0, floorNear = 0, near = 1, nearAt = new THREE.Vector3(0, 8, 0);
 const toWorld = (local) => local.clone().multiplyScalar(fit).add(root.position);
 
@@ -124,6 +129,11 @@ function build(viewId) {
     return item;
   });
   meshes = []; root.traverse((m) => { if (m.isMesh) meshes.push(m); });
+  $("name").textContent = STREAM ? obj.name || "" : v.title || "";
+  $("tag").textContent = system ? `${system.label} · inside the ${obj.name}` : v.tagline || "";
+  $("cap").textContent = obj.caption || "";
+  $("back").hidden = !(LIVE && view);
+  if (!items.length) return;   // a stream that has not sent its first system yet
   // Objects come in any size and unit. Scale and centre the view so that, fully apart, it fills the same room.
   const size = all.getSize(new THREE.Vector3()), mid = all.getCenter(new THREE.Vector3()), across = Math.hypot(size.x, size.z);
   fit = Math.min(FIT_ACROSS / across, FIT_UP / (0.85 * size.y + 0.53 * across));
@@ -133,10 +143,6 @@ function build(viewId) {
   near = THREE.MathUtils.clamp(Math.max(wacross / across, (0.85 * wsize.y + 0.53 * wacross) / (0.85 * size.y + 0.53 * across)) * 1.15, 0.45, 1);
   nearAt = toWorld(whole.getCenter(new THREE.Vector3()));
   floorFar = 12 - (size.y / 2) * fit - 14; floorNear = toWorld(whole.min.clone()).y - 2; floor.position.y = floorFar;
-  $("name").textContent = v.title || "";
-  $("tag").textContent = system ? `${system.label} · inside the ${obj.name}` : v.tagline || "";
-  $("cap").textContent = obj.caption;
-  $("back").hidden = !(LIVE && view);
 }
 function dispose() {
   scene.remove(root);
@@ -189,6 +195,7 @@ const draw = (t) => {
   items.forEach((p) => {
     const e = p.order < 0 ? 0 : easeOut(prog(t, 1.2 + p.order * 0.16, 2.3 + p.order * 0.16));
     p.group.position.copy(p.home).addScaledVector(p.explode, e);
+    if (p.born) p.group.scale.setScalar(Math.max(0.001, overshoot(prog(performance.now() - p.born, 0, 520))));   // a streamed system pops in
     const show = easeOut(prog(t, 3.3 + p.index * 0.16, 3.7 + p.index * 0.16));
     const [x, y] = project(camera, toWorld(p.group.position.clone().add(p.centre)));
     const lx = p.side ? 1138 : 312;
@@ -266,5 +273,46 @@ function screenReport() {
   floor.visible = floorWas; scene.background = bg; scene.environment = env; rt.dispose(); flat.forEach((m) => m.dispose());
   return out;
 }
-mount({ el: $("stage"), duration: 8, buildEnd: BUILD_END, draw, live });
+const stage = mount({ el: $("stage"), duration: 8, buildEnd: BUILD_END, draw, live });
 window.AR_PROBLEMS = screenReport();
+
+// ---- stream mode: the studio page posts the object a piece at a time ----
+//   {type: "header", name, caption}   {type: "part", part}   {type: "done", object}   {type: "reset"}
+// The view holds the finished frame (apart, labelled); a new system pops in and the framing glides to fit it.
+if (STREAM) {
+  let animating = 0;
+  const tick = () => {
+    const now = performance.now();
+    if (settle) {
+      const k = easeOut(Math.min(1, (now - settle.t0) / 450));
+      fit = settle.from.fit + (settle.to.fit - settle.from.fit) * k;
+      root.scale.setScalar(fit); root.position.lerpVectors(settle.from.pos, settle.to.pos, k);
+      laidOutFor = null;
+      if (k >= 1) settle = null;
+    }
+    window.setT(8);
+    if (now < animating || settle) requestAnimationFrame(tick); else running = false;
+  };
+  let running = false;
+  const kick = (ms) => { animating = Math.max(animating, performance.now() + ms); if (!running) { running = true; requestAnimationFrame(tick); } };
+  // each new system changes the size of the whole: glide from the framing on screen to the new one
+  const rebuild = (born) => {
+    const had = items.length ? { fit, pos: root.position.clone() } : null;
+    dispose(); build(view); laidOutFor = null;
+    if (had && items.length) {
+      settle = { from: had, to: { fit, pos: root.position.clone() }, t0: performance.now() };
+      fit = had.fit; root.scale.setScalar(fit); root.position.copy(had.pos);
+    } else settle = null;
+    if (born) { const it = items.find((p) => p.def.id === born); if (it) it.born = performance.now(); }
+    kick(600);
+  };
+  window.addEventListener("message", (ev) => {
+    const m = ev.data; if (!m || m.source !== "ar-studio") return;
+    if (m.type === "reset") { obj.parts = []; obj.name = ""; obj.caption = ""; view = null; rebuild(); }
+    else if (m.type === "header") { obj.name = m.name || ""; obj.caption = m.caption || ""; rebuild(); }
+    else if (m.type === "part" && m.part && !obj.parts.some((p) => p.id === m.part.id)) { obj.parts.push(m.part); rebuild(m.part.id); }
+    else if (m.type === "done" && m.object) { Object.assign(obj, m.object); view = null; rebuild(); }
+  });
+  window.setT(8);
+  parent.postMessage({ source: "ar-format", type: "stream-ready" }, "*");
+}

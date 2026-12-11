@@ -37,7 +37,9 @@ function example() {
   const o = JSON.parse(readFileSync(join(OBJECTS_DIR, "raspberry-pi.json"), "utf8"));
   const strip = (p) => { delete p.sources; (p.parts || []).forEach(strip); return p; };
   o.parts.forEach(strip); delete o.checked; delete o.notes;
-  return JSON.stringify({ ...o, status: "draft", caption: "Simplified model · facts unchecked" });
+  // header first, parts last: the studio shows the name the moment it is written, then each system as it closes
+  const { id, name, parts } = o;
+  return JSON.stringify({ id, name, caption: "Simplified model · facts unchecked", status: "draft", parts });
 }
 
 export function systemPrompt() {
@@ -79,11 +81,12 @@ export function parseReply(text) {
   try { return JSON.parse(mended); } catch { return null; }
 }
 
-function callModel(prompt, { model, system }) {
+export function callModel(prompt, { model, system }) {
   const t0 = Date.now();
-  const r = spawnSync("claude", ["-p", "--model", model, "--output-format", "json", "--max-turns", "1", "--no-session-persistence",
+  const r = spawnSync("claude", ["--effort", "low", "-p", "--model", model, "--output-format", "json", "--max-turns", "1", "--no-session-persistence",
     "--system-prompt", system, "--disallowedTools", "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task"],
-    // no extended thinking: with it the first character comes after 45-110 s, without it the whole object in 15-20 s
+    // no extended thinking (MAX_THINKING_TOKENS=0 and low effort; either alone still let it think now and then):
+    // with thinking the first character comes after 45-110 s, without it the whole object in 15-20 s
     { input: prompt, cwd: join(ROOT, ".."), env: { ...process.env, MAX_THINKING_TOKENS: "0" }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 240000 });
   if (r.status !== 0 && !r.stdout) throw new Error(`model call failed: ${(r.stderr || r.error || "").toString().slice(0, 300)}`);
   const out = JSON.parse(r.stdout);
@@ -163,12 +166,15 @@ export function listDrafts() {
 <ul>${rows.map((r) => `<li><a href="${r.id}/">${r.id}</a> <span>${r.checked ? "checked" : "draft"}</span></li>`).join("")}</ul>\n`);
 }
 
-export async function draft(thing, { model = "sonnet", check = false, video = false, log = console.log } = {}) {
+// firstCall: the first model call made some other way (the studio streams it); onValid(o): called with the valid
+// object as soon as it is written, before its page is built
+export async function draft(thing, { model = "sonnet", check = false, video = false, firstCall = null, onValid = null } = {}) {
   const t0 = Date.now(), times = {};
   const lap = (k, s) => { times[k] = Math.round((Date.now() - s) / 100) / 10; };
 
   const have = findInLibrary(thing);
   if (have) {
+    if (onValid) onValid(have, { times: {}, total: (Date.now() - t0) / 1000, reused: true });
     const s = Date.now(); const p = await page(have, { video }); lap("page", s);
     const out = { reused: true, id: have.id, draft: isDraft(have), ...p, times, total: (Date.now() - t0) / 1000 };
     if (check && isDraft(have)) out.checker = startCheck(have.id);   // a draft already shown can be checked later
@@ -177,7 +183,7 @@ export async function draft(thing, { model = "sonnet", check = false, video = fa
 
   const system = systemPrompt();
   let s = Date.now();
-  let m = callModel(`Thing: ${thing}`, { model, system }); lap("model", s);
+  let m = firstCall ? await firstCall(`Thing: ${thing}`, { model, system }) : callModel(`Thing: ${thing}`, { model, system }); lap("model", s);
   let o = m.obj, usd = m.usd, rounds = 0;
   const problems = () => {
     if (!o) return [{ code: "not_json", message: "The reply was not one JSON object." }];
@@ -201,6 +207,7 @@ export async function draft(thing, { model = "sonnet", check = false, video = fa
   if (errs.length) throw new Error(`draft is still invalid after ${rounds} repair(s): ${errs.slice(0, 5).map((e) => e.message).join(" | ")}`);
   if (existsSync(join(OBJECTS_DIR, `${o.id}.json`))) o.id = `${o.id}-draft`;
   writeFileSync(join(OBJECTS_DIR, `${o.id}.json`), JSON.stringify(o, null, 2) + "\n");
+  if (onValid) onValid(o, { times: { ...times }, total: (Date.now() - t0) / 1000 });
 
   s = Date.now(); const p = await page(o); lap("page", s);
   // the page measures how much of each part shows when apart; report what it found (the check fixes it later)

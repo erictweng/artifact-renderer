@@ -49,12 +49,18 @@
 - [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
-## M10 — draft mode (PR open)
+## M11 — streaming studio (PR open)
+- [x] agent: `ar studio`: streamed draft call, systems shown as they close, framing glides, final swap
+- [x] agent: timed 10 things; thinking kept off (MAX_THINKING_TOKENS=0 + --effort low)
+- [ ] Eric: try the studio; merge the M11 PR
+- [ ] later: keep the studio running after a reboot; start the background check from the studio
+
+## M10 — draft mode (merged, PR #11)
 - [x] agent: `ar draft` (library first, one model call, local fixes, page without video), `--check` worker
 - [x] agent: timed 10 new objects (Sonnet) + 3 (Haiku); one draft checked end to end (Game Boy)
-- [ ] Eric: merge the M10 PR
+- [x] Eric: merged #11
 - [ ] Eric: try `ar draft` on a thing of your choice
-- [ ] later: stream systems onto the page as they arrive
+- [x] stream systems onto the page as they arrive (M11)
 
 ## M9 — cold runs (merged, PR #10)
 - [x] agent: 3 fresh workers from a prompt alone (new object, new system, reuse); timed and checked
