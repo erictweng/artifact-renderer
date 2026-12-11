@@ -1,0 +1,301 @@
+{
+ "id": "zoro",
+ "name": "Zoro job hunter",
+ "caption": "Simplified map of Zoro, read from its code (c4f0330).",
+ "checked": "2026-12-10",
+ "repo": {
+  "name": "zoro-job-hunter-revamp",
+  "path": "~/projects/zoro-job-hunter-revamp",
+  "commit": "c4f0330"
+ },
+ "notes": "Read from the code, docstrings, cron wrappers and the live settings table (read-only) on 2026-12-10. Schedules are the Hermes cron jobs in profile zoro-job-hunter-revamp-generalist. Left out: the dashboard pages themselves, the LaTeX copy, the LLM council audit (a separate script, not part of Prepare), log rotation and backups. Autosubmit is a command-line tool with a dry-run default; it is not started by the dashboard.",
+ "steps": [
+  {
+   "id": "find",
+   "label": "Find companies",
+   "note": "YC, HN, AI research",
+   "who": "Mon + daily",
+   "detail": "YC and HN lists (re-run by hand), a Monday AI web search by role and city, daily careers pages.",
+   "sources": [
+    "zoro/discover.py",
+    "zoro/company_research.py",
+    "zoro/careers.py",
+    "scripts/cron_research.sh",
+    "scripts/cron_ingest.sh"
+   ],
+   "to": [
+    "pull"
+   ]
+  },
+  {
+   "id": "pull",
+   "label": "Pull job boards",
+   "note": "Greenhouse, Ashby, Lever",
+   "who": "every 4 h",
+   "detail": "Reads every board's public feed (2 requests/s per host). Jobs that left their board are retired.",
+   "sources": [
+    "scripts/ingest.py",
+    "zoro/ingest.py",
+    "zoro/sources.py",
+    "zoro/closing.py",
+    "scripts/cron_ingest.sh"
+   ],
+   "to": [
+    "screen"
+   ]
+  },
+  {
+   "id": "screen",
+   "label": "Screen",
+   "note": "fixed rules, no LLM",
+   "who": "code",
+   "detail": "Title, level and location rules, then deal-breakers: crypto, defense, on-call heavy. Re-posts are dismissed.",
+   "sources": [
+    "zoro/screen.py",
+    "zoro/dealbreakers.py",
+    "zoro/applied_guard.py"
+   ],
+   "to": [
+    "rank"
+   ]
+  },
+  {
+   "id": "rank",
+   "label": "Rank",
+   "note": "fit score + Jev",
+   "who": "code + Jev",
+   "detail": "A 0-5 fit score from profile matches, then Jev scores stack, level, domain and place (up to 300 a run).",
+   "sources": [
+    "zoro/fit.py",
+    "zoro/jevrank.py"
+   ],
+   "to": [
+    "ping"
+   ]
+  },
+  {
+   "id": "ping",
+   "label": "Ping Eric",
+   "note": "best new jobs",
+   "who": "Discord",
+   "detail": "After each pull: up to 10 new jobs with Jev fit of 0.7 or more, best first, and a count of the rest.",
+   "sources": [
+    "scripts/job_alerts.py",
+    "scripts/cron_ingest.sh"
+   ],
+   "to": [
+    "pick"
+   ]
+  },
+  {
+   "id": "pick",
+   "label": "Eric picks",
+   "note": "save, dismiss, prepare",
+   "who": "Eric",
+   "detail": "On the dashboard: save, dismiss or press Prepare. He can also paste any job link and prepare that.",
+   "sources": [
+    "zoro/board.py",
+    "zoro/home.py",
+    "zoro/addlink.py"
+   ],
+   "to": [
+    "prepare"
+   ]
+  },
+  {
+   "id": "prepare",
+   "label": "Prepare packet",
+   "note": "resume, answers, research",
+   "who": "Zoro + LLM",
+   "detail": "Builds a paste-ready folder: tailored resume, form answers, research. Ends Ready, or Needs you.",
+   "sources": [
+    "zoro/prepare.py",
+    "scripts/prepare.py"
+   ],
+   "to": [
+    "submit"
+   ],
+   "steps": [
+    {
+     "id": "parent",
+     "label": "Pick base resume",
+     "note": "approved version",
+     "who": "code",
+     "detail": "Starts from a 'parent' resume Eric approved. Some jobs get a variant or drop one work entry.",
+     "sources": [
+      "zoro/prepare.py",
+      "zoro/work_rule.py"
+     ],
+     "to": [
+      "posting"
+     ]
+    },
+    {
+     "id": "posting",
+     "label": "Read the posting",
+     "note": "form + keywords",
+     "who": "1 LLM call",
+     "detail": "Reads the application form (Greenhouse, Ashby, Lever) and pulls the JD's keywords in one LLM call.",
+     "sources": [
+      "zoro/questions.py",
+      "zoro/forms.py",
+      "zoro/keywords.py"
+     ],
+     "to": [
+      "company",
+      "role"
+     ]
+    },
+    {
+     "id": "company",
+     "label": "Company memory",
+     "note": "kept 30 days",
+     "who": "LLM",
+     "detail": "What Zoro knows about the company: built once, reused for 30 days. Runs beside the role profile.",
+     "sources": [
+      "zoro/company_memory.py",
+      "zoro/research.py"
+     ],
+     "to": [
+      "fit"
+     ]
+    },
+    {
+     "id": "role",
+     "label": "Role profile",
+     "note": "sibling posts",
+     "who": "LLM",
+     "detail": "What this team and level asks for, read from the company's other public job posts.",
+     "sources": [
+      "zoro/role_profile.py"
+     ],
+     "to": [
+      "fit"
+     ]
+    },
+    {
+     "id": "fit",
+     "label": "Role fit",
+     "note": "which projects",
+     "who": "1 LLM call",
+     "detail": "Picks which of Eric's approved projects and headline tell the story this company wants.",
+     "sources": [
+      "zoro/role_fit.py"
+     ],
+     "to": [
+      "tailor"
+     ]
+    },
+    {
+     "id": "tailor",
+     "label": "Tailor resume",
+     "note": "small, honest",
+     "who": "code + LLM",
+     "detail": "Word swaps toward JD terms and reordering only. Never names, dates, titles, numbers or new facts.",
+     "sources": [
+      "zoro/tailor.py",
+      "zoro/edit_check.py"
+     ],
+     "to": [
+      "critic",
+      "drafts"
+     ]
+    },
+    {
+     "id": "critic",
+     "label": "Recruiter critic",
+     "note": "scores the page",
+     "who": "Sonnet",
+     "detail": "Scores the finished page and runs a company-recruiter screen. Reorder rounds are off by default.",
+     "sources": [
+      "zoro/critic.py",
+      "zoro/recruiter_screen.py"
+     ],
+     "to": [
+      "coverage"
+     ]
+    },
+    {
+     "id": "drafts",
+     "label": "Draft answers",
+     "note": "cited answers",
+     "who": "1 LLM call",
+     "detail": "Drafts free-response answers in Eric's voice. Each must quote his profile exactly, or it is dropped.",
+     "sources": [
+      "zoro/frq.py",
+      "zoro/interests.py"
+     ],
+     "to": [
+      "coverage"
+     ]
+    },
+    {
+     "id": "coverage",
+     "label": "Keyword check",
+     "note": "final page",
+     "who": "code",
+     "detail": "Checks which JD keywords made it onto the final page; missing must-haves go to Eric's list.",
+     "sources": [
+      "zoro/prepare.py"
+     ],
+     "to": [
+      "result"
+     ]
+    },
+    {
+     "id": "result",
+     "label": "Ready or Needs you",
+     "note": "any blocker?",
+     "who": "code",
+     "detail": "Ready when every required question has an answer; Needs you when Eric must fill one in.",
+     "sources": [
+      "zoro/prepare.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "submit",
+   "label": "Eric submits",
+   "note": "then 'I submitted'",
+   "who": "Eric",
+   "detail": "Eric applies with the packet. A separate auto-fill tool fills and screenshots the form unless told to submit.",
+   "sources": [
+    "zoro/jobpage.py",
+    "submit/autosubmit.mjs"
+   ],
+   "to": [
+    "mail"
+   ]
+  },
+  {
+   "id": "mail",
+   "label": "Watch Gmail",
+   "note": "read-only, classify",
+   "who": "hourly",
+   "detail": "Sorts job mail into confirmation, interview, rejection or offer and moves the job. Offers go to review.",
+   "sources": [
+    "scripts/gmail_watch.py",
+    "zoro/mailclass.py",
+    "zoro/mailmatch.py",
+    "zoro/mailtransitions.py",
+    "scripts/cron_mail.sh"
+   ],
+   "to": [
+    "brief"
+   ]
+  },
+  {
+   "id": "brief",
+   "label": "Interview brief",
+   "note": "when it's an interview",
+   "who": "after mail",
+   "detail": "Likely questions, talking points from Eric's profile, questions to ask. Interview and offer mail ping Discord.",
+   "sources": [
+    "zoro/interview.py",
+    "scripts/interview_brief.py",
+    "scripts/mail_alerts.py"
+   ]
+  }
+ ]
+}

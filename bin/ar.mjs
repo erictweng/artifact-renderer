@@ -16,6 +16,7 @@ import { serve } from "../src/serve.mjs";
 import { exportHtml } from "../src/export.mjs";
 import { buildDoc, checkDoc } from "../src/doc.mjs";
 import { loadObjects, loadObject, validateObject } from "../src/objects.mjs";
+import { loadSystems, loadSystem, validateSystem, verifySources } from "../src/systems.mjs";
 import { readFileSync } from "node:fs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -31,7 +32,9 @@ if (cmd === "formats" && flag("--json")) {
   // everything a document author (or the artifact-doc skill) may use: formats with their slots, and library objects
   const objects = Object.values(loadObjects()).map((o) => ({ id: o.id, name: o.name, checked: o.checked,
     parts: o.parts.map((p) => (p.parts ? { id: p.id, label: p.label, opensInto: p.parts.map((c) => c.label) } : { id: p.id, label: p.label })) }));
-  console.log(JSON.stringify({ formats: Object.values(loadFormats()).map(({ dir, lintAllow, lintAllowWhy, assets, ...f }) => f), objects }, null, 2));
+  const systems = Object.values(loadSystems()).map((x) => ({ id: x.id, name: x.name, checked: x.checked,
+    steps: x.steps.map((p) => (p.steps ? { id: p.id, label: p.label, opensInto: p.steps.map((c) => c.label) } : { id: p.id, label: p.label })) }));
+  console.log(JSON.stringify({ formats: Object.values(loadFormats()).map(({ dir, lintAllow, lintAllowWhy, assets, ...f }) => f), objects, systems }, null, 2));
 } else if (cmd === "formats") {
   for (const f of Object.values(loadFormats())) {
     console.log(`${f.id}  (${f.name}, ${f.duration} s)  ${f.summary}`);
@@ -107,10 +110,24 @@ if (cmd === "formats" && flag("--json")) {
   const inner = o.parts.filter((p) => p.parts);
   console.log(`✓ ${file}: "${o.name}", ${o.parts.length} systems, ${inner.length} of them open into ${inner.reduce((n, p) => n + p.parts.length, 0)} parts, checked ${o.checked}`);
   inner.forEach((p) => console.log(`    ${p.id}: ${p.parts.map((c) => c.label).join(", ")}`));
+} else if (cmd === "system" && file) {
+  // ar system <id> [--verify]: check systems/<id>.json; --verify also checks every repo path exists at the commit
+  const sys = loadSystem(file);
+  if (!sys) { console.error(`✗ no systems/${file}.json. The library has: ${Object.keys(loadSystems()).join(", ") || "nothing"}`); process.exit(1); }
+  const r = validateSystem(sys, file);
+  if (!r.ok) { console.error(`✗ ${file}: ${r.errors.length} problem(s)`); r.errors.forEach((e) => console.error(`  ✗ ${e.code}: ${e.message}`)); process.exit(1); }
+  const inner = sys.steps.filter((p) => p.steps);
+  console.log(`✓ ${file}: "${sys.name}", ${sys.steps.length} steps, ${inner.length} of them open into ${inner.reduce((n, p) => n + p.steps.length, 0)} steps, checked ${sys.checked}`);
+  inner.forEach((p) => console.log(`    ${p.id}: ${p.steps.map((c) => c.label).join(", ")}`));
+  if (flag("--verify")) {
+    const v = verifySources(sys);
+    if (!v.ok) { v.problems.forEach((p) => console.error(`  ✗ source: ${p}`)); process.exit(1); }
+    console.log(`  sources: ${v.checkedFiles} repo file(s) exist at ${sys.repo ? sys.repo.commit : "-"}` + (v.behind ? `; the repo has moved ${v.behind} commit(s) since, so re-check before trusting it` : v.behind === 0 ? "; the repo has not moved since" : ""));
+  }
 } else if (cmd === "serve" && file) {
   const s = await serve(file, { port: Number(opt("--port", 4591)), host: opt("--host", "127.0.0.1") });
   console.log(`serving ${file} at ${s.url}`);
 } else {
-  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar serve <dir> [--port n]");
+  console.log("usage: ar formats | ar validate <storyboard.json> [--require-source] | ar render <storyboard.json> [--out dir] [--require-source] [--no-check] | ar live <storyboard.json...> [--out dir] [--title t] | ar export <storyboard.json> [--out file.html] | ar doc <file.doc.md> [--out dir] [--check-only] [--no-page-check] | ar object <id> | ar system <id> [--verify] | ar serve <dir> [--port n]");
   process.exit(cmd ? 1 : 0);
 }

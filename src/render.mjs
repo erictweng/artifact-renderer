@@ -1,5 +1,6 @@
-// Render one storyboard to mp4 + poster. Order: validate -> build -> HyperFrames check -> render -> poster -> blank-ending check.
+// Render one storyboard to mp4 + poster. Order: validate -> build -> self-check (formats that measure their own text) -> HyperFrames check -> render -> poster -> blank-ending check.
 // Any failure stops the pipeline and is reported; nothing half-made is left looking like a result.
+import { selfCheck } from "./selfcheck.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync, statSync, readFileSync } from "node:fs";
 import { join, resolve, basename } from "node:path";
@@ -59,6 +60,11 @@ export async function render(storyboard, outDir, { name = "artifact", requireSou
   writeFileSync(join(work, "package.json"), JSON.stringify({ name: `ar-${name}`, private: true }));
 
   try {
+    if (check && format.selfCheck) {
+      report.stage = "check";
+      const sc = await selfCheck(work);
+      if (!sc.ok) { report.check = { ok: false, errors: sc.errors.map((e) => ({ area: "self", ...e })), warnings: [], allowed: [] }; return report; }
+    }
     if (check) {
       report.stage = "check";
       report.check = runCheck(work, format);

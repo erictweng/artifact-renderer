@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-composition-variables='__VARIABLES__'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, height=960" />
+<title>System map</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 960px; overflow: hidden; background: #e9e6df; }
+  #root { position: relative; width: 1440px; height: 960px; }
+  #stage { position: absolute; inset: 0; background: #e9e6df; }
+  #paper { position: absolute; left: 60px; top: 42px; width: 1320px; height: 876px; border-radius: 10px; overflow: hidden; box-shadow: 0 15px 45px rgb(0 0 0 / .14); }
+  svg { position: absolute; inset: 0; width: 1440px; height: 960px; overflow: visible; }
+  @font-face { font-family: "Caveat"; font-weight: 700; src: url(assets/fonts/caveat-700.woff2) format("woff2"); }
+  @font-face { font-family: "Permanent Marker"; font-weight: 400 700; src: url(assets/fonts/permanent-marker-400.woff2) format("woff2"); }
+  @font-face { font-family: "Patrick Hand"; font-weight: 400 700; src: url(assets/fonts/patrick-hand-400.woff2) format("woff2"); }
+  text { font-weight: 700; }
+  /* live pages only, and only while one step is open: steps back out to the whole system */
+  #back { position: absolute; right: 96px; top: 70px; font: 700 27px -apple-system, "Helvetica Neue", Arial, sans-serif; color: #4a3ecb;
+    background: #fff; border: 2px solid #cfc9f4; border-radius: 22px; padding: 7px 20px; cursor: pointer; z-index: 5; }
+  #back[hidden] { display: none; }
+
+  .notepad #paper { background: #fffdf4 repeating-linear-gradient(to bottom, transparent 0 59px, #cfe0f0 59px 60px); background-position: 0 30px; }
+  .notepad #paper::before { content: ""; position: absolute; left: 100px; top: 0; bottom: 0; width: 3px; background: #f2b8b0; }
+  .notepad text { font-family: "Caveat", cursive; }
+
+  .whiteboard, .whiteboard #stage { background: #cfd3d8; }
+  .whiteboard #paper { background: #fdfdfd; border: 10px solid #9aa1a9; border-radius: 16px; }
+  .whiteboard text { font-family: "Permanent Marker", cursive; font-weight: 400; }
+
+  .chalkboard, .chalkboard #stage { background: #3a2a1c; }
+  .chalkboard #paper { background: radial-gradient(ellipse at 40% 35%, #35574a, #29463b 75%); border: 12px solid #7a5a3a; border-radius: 8px; }
+  .chalkboard text { font-family: "Patrick Hand", cursive; }
+
+  /* terminal: a dark window, clean lines, monospace */
+  .terminal, .terminal #stage { background: #1b1f24; }
+  .terminal #paper { background: #0d1117; border: 2px solid #30363d; border-radius: 14px; }
+  .terminal #paper::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #161b22; border-bottom: 1px solid #30363d; }
+  .terminal #paper::after { content: ""; position: absolute; left: 22px; top: 13px; width: 14px; height: 14px; border-radius: 50%;
+    background: #ff5f57; box-shadow: 24px 0 #febc2e, 48px 0 #28c840; }
+  .terminal text { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="1440" data-height="960" data-fps="30" data-no-timeline>
+  <div id="stage" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0" data-no-timeline>
+    <div id="paper"></div>
+    <svg id="ink" viewBox="0 0 1440 960"></svg>
+    <div id="back" data-ar-back hidden>← Whole system</div>
+  </div>
+</div>
+<script src="assets/scene.js"></script>
+</body>
+</html>
