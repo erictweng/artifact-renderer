@@ -49,6 +49,10 @@
 - [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
+## M13 — "Put it together" (PR open)
+- [x] agent: button on every live breakdown: pieces glide home into one model and back apart; clip parks first
+- [ ] Eric: try it; merge the M13 PR
+
 ## M12 — check first, then store; studio service (merged, PR #13)
 - [x] agent: drafts never written to objects/; pending/<id>/ queue, at most 3 checks at once
 - [x] agent: worker hands over page + copied words per line; ar opens every page and scores (80%, no line < 50%)

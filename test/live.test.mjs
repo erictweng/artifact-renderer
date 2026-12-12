@@ -127,6 +127,32 @@ test("raspberry-pi: every part is labelled and can be hovered, the simplified ca
   await ctx.close();
 });
 
+test("tesla-roadster: \"Put it together\" stops the clip and brings every piece home into one model, and back apart", { timeout: 120000 }, async () => {
+  const id = "tesla-roadster";
+  const { ctx, page } = await open();
+  await show(page, id);
+  const f = frameOf(page, id), btn = f.locator("#whole");
+  const shown = () => f.evaluate(() => [...document.querySelectorAll("#labs .lab")].filter((l) => Number(l.style.opacity) > 0.5).length);
+  // how far the pieces are from home (0 = one assembled model), as the page reports it
+  const spread = () => f.evaluate(() => Number(document.documentElement.dataset.spread));
+  await page.evaluate((id) => document.getElementById(id).seek(0), id); await page.waitForTimeout(300);
+  assert.equal(await btn.textContent(), "Put it together");
+  assert.equal(await shown(), 8);
+  await page.evaluate((id) => document.getElementById(id).play(), id); await page.waitForTimeout(500);   // mid-clip
+  await btn.click();
+  await f.waitForFunction(() => document.documentElement.dataset.together === "1", null, { timeout: 5000 });
+  const s = await state(page, id);
+  assert.equal(s.playing, false, "the clip should stop so the pieces do not fly apart again");
+  assert.equal(await btn.textContent(), "Take it apart");
+  assert.equal(await shown(), 0);
+  assert.equal(await spread(), 0);
+  await btn.click();
+  await f.waitForFunction(() => document.documentElement.dataset.together === "0", null, { timeout: 5000 });
+  assert.equal(await shown(), 8); assert.equal(await btn.textContent(), "Put it together");
+  assert.equal(await spread(), 1);
+  await ctx.close();
+});
+
 test("tesla-roadster: a system that has parts opens into them (click, or tap twice), and the back button returns", { timeout: 120000 }, async () => {
   const id = "tesla-roadster";
   const view = (page) => page.evaluate((id) => document.getElementById(id).view ?? null, id);
