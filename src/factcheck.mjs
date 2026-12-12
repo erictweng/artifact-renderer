@@ -18,6 +18,7 @@ import { spawnSync, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { asksFor } from "./names.mjs";
 import { tmpdir, homedir } from "node:os";
 import { gunzipSync } from "node:zlib";
 import { ROOT } from "./formats.mjs";
@@ -46,14 +47,11 @@ export function pendingIds(o) {
 export const listPending = (o) => pendingIds(o).map((id) => getState(id, o));
 
 // A new object waiting (or held) is shown again instead of being drafted and checked a second time.
-const words = (s) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
-const nameWords = (name) => [...words(String(name).replace(/\([^)]*\)/g, " ")), ...words((String(name).match(/\([^)]*\)/g) || []).join(" ")).filter((w) => /\d/.test(w))];
 export function findPending(thing, id, o) {
-  const want = new Set(words(thing));
   for (const s of listPending(o)) {
     if (!s || s.state === "rejected") continue;
     const d = readJson(join(dirs(o).pending, s.id, "draft.json"));
-    if (d && (s.id === id || nameWords(d.name).every((w) => want.has(w)))) return { state: s, draft: d };
+    if (d && (s.id === id || asksFor(thing, d.name, s.id))) return { state: s, draft: d };
   }
   return null;
 }

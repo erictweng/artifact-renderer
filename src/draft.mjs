@@ -19,20 +19,18 @@ import { findPending, savePending, queueCheck, getState } from "./factcheck.mjs"
 import { validate } from "./validate.mjs";
 import { buildArtifact, writeIndex } from "./live.mjs";
 import { selfCheck } from "./selfcheck.mjs";
+import { asksFor } from "./names.mjs";
 
 export const DRAFT_DIR = join(ROOT, "out", "live", "draft");
 const slug = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
 const words = (s) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
-// the words of a name that must be asked for: all outside brackets, and the ones with a digit inside them
-// ("Tesla Roadster (2026 reveal)" is found by "Tesla Roadster 2026")
-export const nameWords = (name) => [...words(String(name).replace(/\([^)]*\)/g, " ")), ...words((String(name).match(/\([^)]*\)/g) || []).join(" ")).filter((w) => /\d/.test(w))];
 
-// The library is checked first: same id, or every word of an object's name appears in what was asked for.
+// The library is checked first: the same id, or a request that names the object (rules in names.mjs).
 export function findInLibrary(thing, dir = OBJECTS_DIR) {
-  const want = new Set(words(thing)), id = slug(thing);
+  const id = slug(thing);
   for (const oid of objectIds(dir)) {
     const o = loadObject(oid, dir);
-    if (oid === id || (o && nameWords(o.name).every((w) => want.has(w)))) return o;
+    if (oid === id || (o && asksFor(thing, o.name, oid))) return o;
   }
   return null;
 }

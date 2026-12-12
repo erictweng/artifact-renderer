@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { ROOT } from "../src/formats.mjs";
 import { validateObject, isDraft } from "../src/objects.mjs";
 import { autofix, parseReply, findInLibrary, systemPrompt } from "../src/draft.mjs";
+import { asksFor } from "../src/names.mjs";
 
 const pi = () => JSON.parse(readFileSync(join(ROOT, "objects", "raspberry-pi.json"), "utf8"));
 const asDraft = (o) => {
@@ -55,6 +56,27 @@ test("the library is checked first, by id or by every word of an object's name",
   assert.equal(findInLibrary("a toaster"), null);
   assert.equal(findInLibrary("Tesla Roadster 2026").id, "tesla-roadster-2026");   // "(2026 reveal)": bracketed words need not be typed, except numbers
   assert.equal(findInLibrary("Tesla Roadster 2008").id, "tesla-roadster");
+});
+
+test("the library lookup forgives how people type names, without matching a different thing", () => {
+  assert.equal(findInLibrary("Draw me a gameboy").id, "nintendo-game-boy");      // joined words, no brand, no model code
+  assert.equal(findInLibrary("a Game Boy").id, "nintendo-game-boy");
+  assert.equal(findInLibrary("ps5").id, "ps5");                                  // the id with its dashes left out
+  assert.equal(findInLibrary("playstation 5").id, "ps5");                        // "(disc model)" need not be typed
+  assert.equal(findInLibrary("2026 Tesla Roadster").id, "tesla-roadster-2026");  // a year may come first
+  assert.equal(findInLibrary("Nintendo DS Lite").id, "nintendo-ds-lite");
+  assert.equal(findInLibrary("Game Boy Color"), null);                           // a variant is a different thing
+  assert.equal(findInLibrary("PS5 Digital"), null);
+  assert.equal(findInLibrary("Raspberry Pi Zero"), null);
+  assert.equal(findInLibrary("a Nintendo DS"), null);                            // "lite" is missing
+  assert.equal(findInLibrary("show me a Tesla Roadster"), null);                 // which year is not said
+  assert.equal(findInLibrary("a boy playing a game"), null);                     // name words must come in order
+});
+
+test("a draft already waiting for its check is found by the same rules", () => {
+  assert.equal(asksFor("Draw me a gameboy", "Nintendo Game Boy (DMG-01)", "game-boy"), true);
+  assert.equal(asksFor("gameboy advance", "Nintendo Game Boy (DMG-01)", "game-boy"), false);
+  assert.equal(asksFor("a playstation5", "PlayStation 5 (disc model)", "ps5"), true);
 });
 
 test("the prompts carry the limits and the rules the check must follow", () => {
