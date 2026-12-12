@@ -49,9 +49,15 @@
 - [x] Eric: judged the look; merged #9
 - [ ] Eric: name a system or an object for a cold run of the skill
 
-## M13 — "Put it together" (PR open)
+## M14 — library lookup forgives typing (PR open)
+- [x] agent: one name matcher (src/names.mjs) for the library and the check queue: joined words, brand optional,
+      bracket model codes optional, variant words (Color, Pocket, Digital, Lite…) mean a different thing
+- [x] agent: set aside the duplicate Game Boy drawn from "Draw me a gameboy" (.scratch/set-aside/game-boy-duplicate)
+- [ ] Eric: merge the M14 PR
+
+## M13 — "Put it together" (merged, PR #14)
 - [x] agent: button on every live breakdown: pieces glide home into one model and back apart; clip parks first
-- [ ] Eric: try it; merge the M13 PR
+- [x] Eric: merged #14
 
 ## M12 — check first, then store; studio service (merged, PR #13)
 - [x] agent: drafts never written to objects/; pending/<id>/ queue, at most 3 checks at once
