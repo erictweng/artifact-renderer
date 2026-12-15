@@ -1,0 +1,84 @@
+// The remote pointer and ?whole=1 (gesture control): a page outside the frame asks what is under a spot, sets the
+// highlight itself and moves the object between whole and apart, all by message. Builds one breakdown (no video).
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { chromium } from "playwright";
+import { ROOT, loadFormats } from "../src/formats.mjs";
+import { validate } from "../src/validate.mjs";
+import { buildArtifact } from "../src/live.mjs";
+import { serve } from "../src/serve.mjs";
+
+let browser, site;
+const sb = { format: "breakdown", slots: { object: { value: "nintendo-game-boy" }, title: { value: "Inside a Game Boy" } } };
+
+before(async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ar-remote-")), formats = loadFormats();
+  const v = validate(sb, formats); assert.ok(v.ok, JSON.stringify(v.errors));
+  await buildArtifact(sb, v.values, formats.breakdown, join(dir, "gb"), "gb", { video: false });
+  // a host page: embeds the format and keeps every message it sends
+  writeFileSync(join(dir, "host.html"), `<!doctype html><html><body style="margin:0">
+<iframe id="f" style="width:1440px;height:960px;border:0"></iframe>
+<script>
+  window.got = []; addEventListener("message", (e) => { if (e.data && e.data.source === "ar-format") got.push(e.data); });
+  window.send = (m) => document.getElementById("f").contentWindow.postMessage(Object.assign({ source: "ar-player" }, m), "*");
+  document.getElementById("f").src = "gb/index.html?live=1" + location.search.replace("?", "&");
+</script></body></html>`);
+  site = await serve(dir);
+  browser = await chromium.launch();
+}, { timeout: 180000 });
+after(async () => { if (browser) await browser.close(); if (site) site.server.close(); });
+
+async function open(query = "") {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${site.url}/host.html${query}`);
+  await page.waitForFunction(() => got.some((m) => m.type === "ready"), null, { timeout: 60000 });
+  const frame = page.frames().find((f) => f.url().includes("/gb/index.html"));
+  const ask = async (x, y, req) => { await page.evaluate(([x, y, req]) => send({ type: "pick", x, y, req }), [x, y, req]);
+    await page.waitForFunction((req) => got.some((m) => m.type === "picked" && m.req === req), req);
+    return page.evaluate((req) => got.find((m) => m.type === "picked" && m.req === req).part, req); };
+  // the first point down the middle that hits something
+  const firstHit = async (tag) => { for (let k = 0; k < 12; k++) { const p = await ask(0.5, 0.35 + k * 0.04, `${tag}${k}`); if (p) return p; } return null; };
+  return { page, frame, ask, firstHit, errors };
+}
+
+test("plain live page is unchanged: starts apart, pick names a part, empty space picks nothing", { timeout: 60000 }, async () => {
+  const { page, frame, ask, firstHit, errors } = await open();
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.together), "0");
+  const part = await firstHit("a");
+  assert.ok(part && part !== "object", `expected a part id, got ${part}`);
+  assert.equal(await ask(0.02, 0.02, "corner"), null);
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("?whole=1 starts whole and picks the whole object; highlight replies with its name; together=0 takes it apart", { timeout: 60000 }, async () => {
+  const { page, frame, ask, firstHit, errors } = await open("?whole=1");
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.together), "1");
+  assert.equal(await frame.evaluate(() => document.getElementById("whole").textContent), "Take it apart");
+  assert.equal(await firstHit("w"), "object");
+  assert.equal(await ask(0.02, 0.02, "wc"), null);
+
+  // picking highlights nothing by itself
+  assert.equal(await page.evaluate(() => got.filter((m) => m.type === "hover").length), 0);
+  await page.evaluate(() => send({ type: "highlight", part: "object" }));
+  await page.waitForFunction(() => got.some((m) => m.type === "hover" && m.part === "object"));
+  const d = await page.evaluate(() => got.find((m) => m.type === "hover" && m.part === "object").detail);
+  const lib = JSON.parse(readFileSync(join(ROOT, "objects", "nintendo-game-boy.json"), "utf8"));
+  assert.equal(d.title, lib.name);   // the library's own name, not a part's
+  assert.equal(d.text, lib.caption || "");
+  await page.evaluate(() => send({ type: "highlight", part: null }));
+  await page.waitForFunction(() => got.some((m) => m.type === "hover" && m.part === null));
+
+  await page.evaluate(() => send({ type: "together", value: 0 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "together" && m.value === 0), null, { timeout: 5000 });
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.together), "0");
+  const part = await firstHit("p");
+  assert.ok(part && part !== "object", `apart: expected a part id, got ${part}`);
+  await page.evaluate(() => send({ type: "together", value: 1 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "together" && m.value === 1), null, { timeout: 5000 });
+  assert.equal(await firstHit("q"), "object");
+  assert.deepEqual(errors, []); await page.close();
+});
