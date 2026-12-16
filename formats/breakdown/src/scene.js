@@ -244,6 +244,17 @@ const live = {
     const d = byId(id).def;
     return { title: d.label, text: d.detail + (d.parts ? ` Click it, or tap it again, to open its ${d.parts.length} parts.` : "") }; },
   highlight: (id) => { hover = id == null ? null : id === "object" ? "object" : byId(id) || null; },
+  // is this spot inside the object's footprint on screen (the 2D box around every piece where it is drawn now)?
+  within: (ev) => {
+    const r = renderer.domElement.getBoundingClientRect(), b = new THREE.Box3().setFromObject(root);
+    if (b.isEmpty()) return false;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const cx of [b.min.x, b.max.x]) for (const cy of [b.min.y, b.max.y]) for (const cz of [b.min.z, b.max.z]) {
+      const p = new THREE.Vector3(cx, cy, cz).project(camera);
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+    }
+    const nx = ((ev.clientX - r.left) / r.width) * 2 - 1, ny = -(((ev.clientY - r.top) / r.height) * 2 - 1);
+    return nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1; },
   rotate: (dx) => { yaw += dx * 0.006; return yaw; },
   // step into a system that has parts of its own, or (null) back out to the whole object
   open: (id) => {
@@ -316,11 +327,13 @@ if (LIVE) {
   const open0 = live.open; live.open = (id) => { const ok = open0(id); if (ok) reset(); return ok; };
   live.setTogether = (v) => { if ((v ? 1 : 0) !== to || moving) set(v); };
   // zoom: the anchor is fixed when a zoom starts (from 1x), so the camera does not wander while the pieces move
-  let zooming = false;
+  // eased over a fixed time (not per frame), so it lands on time even when frames are slow
+  const ZMS = 220; let zooming = false, zFrom = 1, zT0 = 0;
   const zstep = () => {
-    zoomNow += (zoomTo - zoomNow) * 0.25; if (Math.abs(zoomTo - zoomNow) < 0.002) zoomNow = zoomTo;
+    const k = Math.min(1, (performance.now() - zT0) / ZMS);
+    zoomNow = k >= 1 ? zoomTo : zFrom + (zoomTo - zFrom) * easeOut(k);
     stage.redraw(); document.documentElement.dataset.zoom = zoomNow.toFixed(2);
-    if (zoomNow !== zoomTo) requestAnimationFrame(zstep); else { zooming = false; if (zoomNow === 1) zoomAt = null; }
+    if (k < 1) requestAnimationFrame(zstep); else { zooming = false; if (zoomNow === 1) zoomAt = null; }
   };
   live.zoom = (factor, anchor) => {
     const z = Math.min(3, Math.max(1, Number(factor) || 1));
@@ -328,7 +341,7 @@ if (LIVE) {
       const it = anchor && anchor !== "object" ? byId(anchor) : null;
       zoomAt = it ? toWorld(it.group.position.clone().add(it.centre)) : new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
     }
-    zoomTo = z; if (!STREAM) tell({ type: "park" });
+    zFrom = zoomNow; zT0 = performance.now(); zoomTo = z; if (!STREAM) tell({ type: "park" });
     if (!zooming) { zooming = true; requestAnimationFrame(zstep); }
     return z; };
   resetZoom = () => { zoomNow = zoomTo = 1; zoomAt = null; document.documentElement.dataset.zoom = "1.00"; };

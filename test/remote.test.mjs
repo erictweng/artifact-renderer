@@ -115,3 +115,16 @@ test("a plain live page stays at 1x until asked to zoom", { timeout: 60000 }, as
   assert.equal(await page.evaluate(() => got.filter((m) => m.type === "zoom").length), 0);
   assert.deepEqual(errors, []); await page.close();
 });
+
+test("picked says whether the spot is inside the object's footprint: gaps between apart pieces count, far corners don't", { timeout: 60000 }, async () => {
+  const { page, errors } = await open();   // starts apart
+  const ask = async (x, y, req) => { await page.evaluate(([x, y, req]) => send({ type: "pick", x, y, req }), [x, y, req]);
+    await page.waitForFunction((req) => got.some((m) => m.type === "picked" && m.req === req), req);
+    return page.evaluate((req) => got.find((m) => m.type === "picked" && m.req === req), req); };
+  assert.equal((await ask(0.01, 0.99, "c")).inside, false);
+  // sweep a row through the middle: some spots miss every piece but are still inside the footprint
+  const row = []; for (let k = 0; k <= 40; k++) row.push(await ask(0.2 + k * 0.015, 0.5, `r${k}`));
+  assert.ok(row.every((m) => !m.part || m.inside), "every spot on a piece is inside");
+  assert.ok(row.some((m) => !m.part && m.inside), "a gap between pieces is still inside the footprint");
+  assert.deepEqual(errors, []); await page.close();
+});

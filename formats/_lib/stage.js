@@ -43,7 +43,7 @@ export const domPick = (ev) => {
 // `live`: { pick(ev) -> part id or null, detail(id) -> {title, text, color?}, highlight?(id or null),
 //           rotate?(dx) -> value, inputs?() -> [{id,label,unit,min,max,step,value}], setInputs?(values),
 //           setTogether?(bool), zoom?(factor 1..3, anchor part id | "object" | null) -> factor used }
-// Messages a page may send besides the clock: {type:"pick", x, y, req} -> {type:"picked", req, part},
+// Messages a page may send besides the clock: {type:"pick", x, y, req} -> {type:"picked", req, part, inside},
 // {type:"highlight", part} (-> the usual "hover" reply), {type:"together", value},
 // {type:"zoom", factor, anchor} (-> {type:"zoom", value}; factor 1 is back to normal).
 export function mount({ el, duration, buildEnd, draw, hold = HOLD, ready = Promise.resolve(), live = null }) {
@@ -129,8 +129,10 @@ function goLive(el, api, setT, timing, live) {
     // is there; it sets the highlight itself, so passing over a part highlights nothing until the page decides.
     else if (m.type === "pick") {
       const r = el.getBoundingClientRect(), x = Number(m.x), y = Number(m.y);
-      const part = m.x == null || !isFinite(x) || !isFinite(y) ? null : live.pick({ clientX: r.left + x * r.width, clientY: r.top + y * r.height, target: null });
-      tell({ type: "picked", req: m.req ?? null, part: part ?? null });
+      const ok = m.x != null && isFinite(x) && isFinite(y), ev = { clientX: r.left + x * r.width, clientY: r.top + y * r.height, target: null };
+      const part = ok ? live.pick(ev) : null;
+      // inside: the spot is within the object's on-screen footprint (its bounding box as drawn now), gaps included
+      tell({ type: "picked", req: m.req ?? null, part: part ?? null, inside: ok && live.within ? !!live.within(ev) : !!part });
     }
     else if (m.type === "highlight") setHover(m.part == null ? null : String(m.part));
     else if (m.type === "together" && live.setTogether) live.setTogether(!!m.value);
