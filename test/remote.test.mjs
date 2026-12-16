@@ -128,3 +128,17 @@ test("picked says whether the spot is inside the object's footprint: gaps betwee
   assert.ok(row.some((m) => !m.part && m.inside), "a gap between pieces is still inside the footprint");
   assert.deepEqual(errors, []); await page.close();
 });
+
+test("rotate turns the view by radians and replies with the angle; a pick still finds the object afterwards", { timeout: 60000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?whole=1");
+  const before = await page.screenshot();
+  await page.evaluate(() => send({ type: "rotate", delta: 0.5 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "rotate"));
+  await page.evaluate(() => send({ type: "rotate", delta: 0.25 }));
+  await page.waitForFunction(() => got.filter((m) => m.type === "rotate").length === 2);
+  assert.equal(await page.evaluate(() => got.filter((m) => m.type === "rotate").pop().value.toFixed(2)), "0.75");
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.yaw), "0.750");
+  assert.notDeepEqual(await page.screenshot(), before, "the view should turn");
+  assert.equal(await firstHit("t"), "object");
+  assert.deepEqual(errors, []); await page.close();
+});

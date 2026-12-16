@@ -256,6 +256,7 @@ const live = {
     const nx = ((ev.clientX - r.left) / r.width) * 2 - 1, ny = -(((ev.clientY - r.top) / r.height) * 2 - 1);
     return nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1; },
   rotate: (dx) => { yaw += dx * 0.006; return yaw; },
+  turn: (rad) => { yaw += rad; document.documentElement.dataset.yaw = yaw.toFixed(3); return yaw; },
   // step into a system that has parts of its own, or (null) back out to the whole object
   open: (id) => {
     if (id == null ? !view : view || !byId(id) || !byId(id).def.parts) return false;

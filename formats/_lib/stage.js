@@ -42,10 +42,11 @@ export const domPick = (ev) => {
 // `ready`: a promise for setup that must finish first (fonts). Frames are held until it resolves.
 // `live`: { pick(ev) -> part id or null, detail(id) -> {title, text, color?}, highlight?(id or null),
 //           rotate?(dx) -> value, inputs?() -> [{id,label,unit,min,max,step,value}], setInputs?(values),
-//           setTogether?(bool), zoom?(factor 1..3, anchor part id | "object" | null) -> factor used }
+//           setTogether?(bool), turn?(radians) -> value, zoom?(factor 1..3, anchor part id | "object" | null) -> factor used }
 // Messages a page may send besides the clock: {type:"pick", x, y, req} -> {type:"picked", req, part, inside},
 // {type:"highlight", part} (-> the usual "hover" reply), {type:"together", value},
-// {type:"zoom", factor, anchor} (-> {type:"zoom", value}; factor 1 is back to normal).
+// {type:"zoom", factor, anchor} (-> {type:"zoom", value}; factor 1 is back to normal),
+// {type:"rotate", delta} (radians; -> {type:"rotate", value}).
 export function mount({ el, duration, buildEnd, draw, hold = HOLD, ready = Promise.resolve(), live = null }) {
   // the veil dips the finished frame to the stage colour so the replay does not start with a hard cut
   const veil = document.createElement("div");
@@ -136,6 +137,8 @@ function goLive(el, api, setT, timing, live) {
     }
     else if (m.type === "highlight") setHover(m.part == null ? null : String(m.part));
     else if (m.type === "together" && live.setTogether) live.setTogether(!!m.value);
+    // a remote turn (two-hand gesture): radians around the vertical, on top of drag-to-rotate; stops the clip first
+    else if (m.type === "rotate" && live.turn) { tell({ type: "park" }); const value = live.turn(Number(m.delta) || 0); api.redraw(); tell({ type: "rotate", value }); }
     else if (m.type === "zoom" && live.zoom) tell({ type: "zoom", value: live.zoom(Number(m.factor), m.anchor == null ? null : String(m.anchor)) });
     else if (m.type === "inputs" && live.setInputs) {
       hover = null; if (live.highlight) live.highlight(null);
