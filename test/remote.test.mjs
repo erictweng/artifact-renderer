@@ -226,6 +226,13 @@ test("tilt turns on any axis (yaw: front moves left; pitch: front tips down; rol
   await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) > 1, null, { timeout: 2000 });
   await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 12000 });
   d = await ds(); assert.ok(Number(d.yaw) > 3 && Number(d.yaw) < 4, `spun to ${d.yaw}`);
+  // stopSpin brakes a spin within ~0.25 s and keeps the angle reached
+  await page.evaluate(() => send({ type: "spin", speed: 6 }));
+  await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) > 3, null, { timeout: 2000 });
+  const t0 = Date.now(); await page.evaluate(() => send({ type: "stopSpin" }));
+  await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 2000 });
+  assert.ok(Date.now() - t0 < 900, "stopped quickly");
+  const held = (await ds()).yaw; await page.waitForTimeout(300); assert.equal((await ds()).yaw, held, "stays where it stopped");
   // a second flick the other way adds: it ends up back near the start
   await page.evaluate(() => send({ type: "spin", speed: -4 }));
   await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) < -1, null, { timeout: 2000 });

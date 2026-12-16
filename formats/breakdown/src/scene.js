@@ -472,6 +472,10 @@ if (LIVE) {
     spinV = Math.min(SPIN_MAX, Math.max(-SPIN_MAX, spinV + (Number(speed) || 0)));
     if (!spinning) { spinning = true; spinLast = performance.now(); requestAnimationFrame(spinStep); }
     return spinV; };
+  // a palm held up while it spins: brake to a stop over ~0.25 s (keeps the angle it reached)
+  live.stopSpin = () => { if (!spinning) return 0; const v0 = spinV, t0 = performance.now();
+    const brake = () => { if (!spinning) return; const k = Math.min(1, (performance.now() - t0) / 250); spinV = v0 * (1 - k) * (1 - k); if (k < 1) requestAnimationFrame(brake); else spinV = 0; };
+    requestAnimationFrame(brake); return 0; };
   // back to the starting angle (the shortest way round), and any spin stops
   live.resetPose = () => {
     spinV = 0; const from = { y: Math.atan2(Math.sin(yaw), Math.cos(yaw)), p: pitch, r: Math.atan2(Math.sin(roll), Math.cos(roll)) }, t0 = performance.now();
