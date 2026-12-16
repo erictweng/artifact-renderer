@@ -8,6 +8,9 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mount, getSlots, isLive, prog, easeOut, inOut, back as overshoot, tell } from "../../_lib/stage.js";
 
 const LIVE = isLive();
+// ?whole=1 (live pages only, opt-in): the object starts assembled, and while it is whole the pointer picks the whole
+// object ("object") rather than one of its parts. Used by gesture control; a plain live page is unchanged.
+const WHOLE = LIVE && (() => { try { return new URLSearchParams(location.search).get("whole") === "1"; } catch (e) { return false; } })();
 const v = getSlots();
 const W = 1440, H = 960;
 const $ = (id) => document.getElementById(id);
@@ -208,7 +211,7 @@ const draw = (t) => {
     p.line.setAttribute("x1", x); p.line.setAttribute("y1", y);
     p.line.setAttribute("x2", x + (lx - x) * show); p.line.setAttribute("y2", y + (p.y - y) * show);
     // interaction state is layered on top of the frame for time t (never set during a render)
-    const on = hover === p;
+    const on = hover === p || hover === "object";
     p.mats.forEach((m) => m.emissive.set(on ? 0x5b4ee0 : 0x000000).multiplyScalar(on ? 0.45 : 1));
     p.lab.classList.toggle("hl", on); p.line.classList.toggle("hl", on); p.dot.classList.toggle("hl", on);
   });
@@ -228,10 +231,12 @@ const live = {
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -(((ev.clientY - r.top) / r.height) * 2 - 1));
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(meshes)[0];
+    if (hit && WHOLE && together >= 0.999) return "object";
     return hit ? hit.object.userData.item.def.id : null; },
-  detail: (id) => { const d = byId(id).def;
+  detail: (id) => { if (id === "object") return { title: obj.name || v.title || "", text: obj.caption || "" };
+    const d = byId(id).def;
     return { title: d.label, text: d.detail + (d.parts ? ` Click it, or tap it again, to open its ${d.parts.length} parts.` : "") }; },
-  highlight: (id) => { hover = id == null ? null : byId(id); },
+  highlight: (id) => { hover = id == null ? null : id === "object" ? "object" : byId(id) || null; },
   rotate: (dx) => { yaw += dx * 0.006; return yaw; },
   // step into a system that has parts of its own, or (null) back out to the whole object
   open: (id) => {
@@ -288,7 +293,7 @@ if (LIVE) {
     const k = Math.min(1, (performance.now() - t0) / MS);
     together = from + (to - from) * k; stage.redraw();
     if (k < 1) requestAnimationFrame(step);
-    else { moving = false; document.documentElement.dataset.together = String(to); }
+    else { moving = false; document.documentElement.dataset.together = String(to); tell({ type: "together", value: to }); }
   };
   const set = (v) => {
     to = v ? 1 : 0; from = together; t0 = performance.now();
@@ -302,7 +307,9 @@ if (LIVE) {
   const reset = () => { to = from = together = 0; btn.textContent = "Put it together"; document.documentElement.dataset.together = "0"; };
   resetTogether = reset;
   const open0 = live.open; live.open = (id) => { const ok = open0(id); if (ok) reset(); return ok; };
-  document.documentElement.dataset.together = "0";
+  live.setTogether = (v) => { if ((v ? 1 : 0) !== to || moving) set(v); };
+  if (WHOLE) { to = from = together = 1; btn.textContent = "Take it apart"; }
+  document.documentElement.dataset.together = String(to);
 }
 window.AR_PROBLEMS = screenReport();
 
