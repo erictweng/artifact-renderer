@@ -142,3 +142,37 @@ test("rotate turns the view by radians and replies with the angle; a pick still 
   assert.equal(await firstHit("t"), "object");
   assert.deepEqual(errors, []); await page.close();
 });
+
+test("?overlay=1: see-through page (no backdrop, floor, title or buttons) that still picks, zooms and comes apart", { timeout: 60000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?whole=1&overlay=1");
+  const look = await frame.evaluate(() => ({
+    overlay: document.documentElement.classList.contains("overlay"),
+    bg: [document.documentElement, document.body, document.getElementById("stage")].map((e) => getComputedStyle(e).backgroundColor),
+    hidden: ["head", "cap", "btns"].map((id) => getComputedStyle(document.getElementById(id)).display),
+  }));
+  assert.equal(look.overlay, true);
+  assert.deepEqual(look.bg, ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+  assert.deepEqual(look.hidden, ["none", "none", "none"]);
+  // the 3D canvas is see-through where the object isn't: alpha 0 in a corner, opaque somewhere down the middle
+  await page.waitForTimeout(300);
+  const alpha = await frame.evaluate(() => {
+    const gl = document.querySelector("#gl canvas"), c = document.createElement("canvas"); c.width = gl.width; c.height = gl.height;
+    const x = c.getContext("2d"); x.drawImage(gl, 0, 0);
+    const at = (fx, fy) => x.getImageData(Math.floor(fx * c.width), Math.floor(fy * c.height), 1, 1).data[3];
+    let mid = 0; for (let k = 0; k < 20; k++) mid = Math.max(mid, at(0.5, 0.3 + k * 0.02));
+    return { corner: at(0.01, 0.99), mid };
+  });
+  assert.equal(alpha.corner, 0, "corner should be see-through");
+  assert.equal(alpha.mid, 255, "the object should be opaque");
+  assert.equal(await firstHit("o"), "object");
+  await page.evaluate(() => send({ type: "together", value: 0 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "together" && m.value === 0), null, { timeout: 5000 });
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("a plain live page has no overlay class and keeps its backdrop", { timeout: 60000 }, async () => {
+  const { page, frame, errors } = await open();
+  assert.equal(await frame.evaluate(() => document.documentElement.classList.contains("overlay")), false);
+  assert.notEqual(await frame.evaluate(() => getComputedStyle(document.getElementById("stage")).backgroundColor), "rgba(0, 0, 0, 0)");
+  assert.deepEqual(errors, []); await page.close();
+});

@@ -11,6 +11,11 @@ const LIVE = isLive();
 // ?whole=1 (live pages only, opt-in): the object starts assembled, and while it is whole the pointer picks the whole
 // object ("object") rather than one of its parts. Used by gesture control; a plain live page is unchanged.
 const WHOLE = LIVE && (() => { try { return new URLSearchParams(location.search).get("whole") === "1"; } catch (e) { return false; } })();
+// ?overlay=1 (live pages only, opt-in): see-through page for drawing the object over a camera feed. No backdrop, no
+// floor, no title/caption/buttons; labels sit in dark pills and the object gets a soft shadow + light rim so it reads
+// on any background. Used by gesture control's AR view.
+const OVERLAY = LIVE && (() => { try { return new URLSearchParams(location.search).get("overlay") === "1"; } catch (e) { return false; } })();
+if (OVERLAY) document.documentElement.classList.add("overlay");
 const v = getSlots();
 const W = 1440, H = 960;
 const $ = (id) => document.getElementById(id);
@@ -22,10 +27,10 @@ const obj = JSON.parse(data.textContent);
 const STREAM = obj.stream === true && LIVE;
 if (STREAM) obj.parts = [];
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: OVERLAY });
 // renders use the capture's pixel ratio untouched; a live page caps it so a 3x phone does not draw 4320 px wide
 renderer.setPixelRatio(!LIVE ? window.devicePixelRatio : matchMedia("(pointer: coarse)").matches ? 1 : Math.min(window.devicePixelRatio, 1.5));
-renderer.setSize(W, H); renderer.setClearColor(0xf6f6f3);
+renderer.setSize(W, H); renderer.setClearColor(0xf6f6f3, OVERLAY ? 0 : 1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $("gl").append(renderer.domElement);
 const scene = new THREE.Scene();
@@ -37,6 +42,7 @@ sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -14
 scene.add(sun);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ opacity: 0.12 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+if (OVERLAY) floor.material.opacity = 0;   // kept (other code moves it), just never drawn
 const camera = new THREE.PerspectiveCamera(30, W / H, 1, 2000);
 
 // ---- shapes: the whole vocabulary an object file can use ----
