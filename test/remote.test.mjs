@@ -82,3 +82,36 @@ test("?whole=1 starts whole and picks the whole object; highlight replies with i
   assert.equal(await firstHit("q"), "object");
   assert.deepEqual(errors, []); await page.close();
 });
+
+test("zoom: eases to the factor (clamped 1..3) toward the anchor, keeps it across apart/whole, and 1 goes back", { timeout: 60000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?whole=1");
+  const zoomed = () => frame.evaluate(() => document.documentElement.dataset.zoom);
+  const zoom = async (factor, anchor, want) => {
+    await page.evaluate(([factor, anchor]) => send({ type: "zoom", factor, anchor }), [factor, anchor]);
+    await frame.waitForFunction((w) => document.documentElement.dataset.zoom === w, want, { timeout: 5000 });
+  };
+  assert.equal(await zoomed(), "1.00");
+  const before = await page.screenshot();
+  await zoom(2, "object", "2.00");
+  assert.equal(await page.evaluate(() => got.filter((m) => m.type === "zoom").pop().value), 2);
+  assert.notDeepEqual(await page.screenshot(), before, "the view should change when zoomed");
+  assert.equal(await firstHit("z"), "object");                 // picking still works through the zoomed camera
+  await zoom(9, "object", "3.00");                              // clamped
+  await page.evaluate(() => send({ type: "together", value: 0 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "together" && m.value === 0), null, { timeout: 5000 });
+  assert.equal(await zoomed(), "3.00");                         // taking it apart keeps the zoom
+  const part = await firstHit("zp");
+  assert.ok(part && part !== "object", `apart and zoomed: expected a part id, got ${part}`);
+  await zoom(1, null, "1.00");
+  await zoom(1.5, part, "1.50");                                // a fresh zoom anchors on a part
+  await zoom(0.2, null, "1.00");                                // below 1 is 1
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("a plain live page stays at 1x until asked to zoom", { timeout: 60000 }, async () => {
+  const { page, frame, errors } = await open();
+  await page.waitForTimeout(300);
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.zoom), "1.00");
+  assert.equal(await page.evaluate(() => got.filter((m) => m.type === "zoom").length), 0);
+  assert.deepEqual(errors, []); await page.close();
+});
