@@ -243,6 +243,11 @@ build(v.focus);
 
 const BUILD_END = 7, ANGLE0 = 24, SWING = 28;
 let yaw = 0, hover = null, laidOutFor = null;
+// pitch / roll (live pages, by message): the camera also tips up/down around the object and rolls about its view
+// axis, so the object can be turned to any angle. yaw > 0 = the object turns clockwise seen from above (its front
+// moves left); pitch > 0 = seen more from above (its front tips down); roll > 0 = it rolls clockwise on screen.
+let pitch = 0, roll = 0;
+const poseKey = () => `${yaw.toFixed(4)},${pitch.toFixed(4)},${roll.toFixed(4)}`;
 // together (0 apart .. 1 assembled, live pages only): the pieces go back home and the camera closes in on the whole
 let together = 0, resetTogether = () => {};
 // zoom (live pages only, by message): 1..3, the camera moves in toward an anchor (a part, or the whole object) and
@@ -261,7 +266,13 @@ const zoomCam = (cam, at) => {
 const pose = (cam, t, tg = 0) => { const a = THREE.MathUtils.degToRad(ANGLE0 + SWING * inOut(prog(t, 0, 5.6))) + yaw, back = inOut(prog(t, 0.9, 2.6)) * (1 - tg);
   const k = near + (1 - near) * back, r = (330 - 30 * easeOut(prog(t, 0, 1.2))) * k, at = nearAt.clone().lerp(new THREE.Vector3(0, 8, 0), back);
   cam.position.set(at.x + Math.sin(a) * r, at.y - 8 + 190 * k * (0.4 + 0.6 * back), at.z + Math.cos(a) * r);
-  cam.lookAt(at); cam.updateMatrixWorld(); if (cam === camera) zoomCam(cam, at); return back; };   // the camera also sits lower while the object is whole
+  if (pitch) {   // tip: the same distance and heading, a different height angle (kept short of straight above/below)
+    const off = cam.position.clone().sub(at), R = off.length(), e = Math.min(1.4, Math.max(-1.4, Math.atan2(off.y, Math.hypot(off.x, off.z)) + pitch));
+    cam.position.set(at.x + Math.sin(a) * Math.cos(e) * R, at.y + Math.sin(e) * R, at.z + Math.cos(a) * Math.cos(e) * R);
+  }
+  cam.lookAt(at); cam.updateMatrixWorld(); if (cam === camera) zoomCam(cam, at);
+  if (roll) { cam.rotateZ(roll); cam.updateMatrixWorld(); }   // (screen y points down, so this turns the picture clockwise)
+  return back; };   // the camera also sits lower while the object is whole
 const project = (cam, p3) => { const p = p3.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
 // Which column and row each label takes is decided once, from where the parts end up (and again if the viewer
 // rotates), so labels do not swap places while the camera drifts.
@@ -290,11 +301,11 @@ function layout() {
   });
   items.forEach((p) => { p.lab.style.top = p.y + "px"; p.lab.style.left = (p.side ? 1150 : 300) + "px";
     p.lab.style.transform = `translate(${p.side ? 0 : -100}%, -50%)`; });
-  laidOutFor = yaw;
+  laidOutFor = poseKey();
 }
 
 const draw = (t) => {
-  if (laidOutFor !== yaw) layout();
+  if (laidOutFor !== poseKey()) layout();
   const tg = inOut(together), back = pose(camera, t, tg); let spread = 0; floor.position.y = floorNear + (floorFar - floorNear) * back;   // the floor stays under the whole object
   items.forEach((p) => {
     const e = p.order < 0 ? 0 : easeOut(prog(t, 1.2 + p.order * 0.16, 2.3 + p.order * 0.16));
@@ -352,6 +363,11 @@ const live = {
     return nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1; },
   rotate: (dx) => { yaw += dx * 0.006; return yaw; },
   turn: (rad) => { yaw += rad; document.documentElement.dataset.yaw = yaw.toFixed(3); return yaw; },
+  // fine turn on any axis (radians, added): see pitch / roll above
+  tilt: (dy, dp, dr) => {
+    yaw += dy; pitch = Math.min(1.3, Math.max(-1.3, pitch + dp)); roll += dr;
+    const d = document.documentElement.dataset; d.yaw = yaw.toFixed(3); d.pitch = pitch.toFixed(3); d.roll = roll.toFixed(3);
+    return { yaw, pitch, roll }; },
   // step into a system that has parts of its own, or (null) back out to the whole object
   open: (id) => {
     if (id == null ? !view : view || !byId(id) || !byId(id).def.parts) return false;
@@ -443,6 +459,30 @@ if (LIVE) {
     zFrom = zoomNow; zT0 = performance.now(); zoomTo = z; if (!STREAM) tell({ type: "park" });
     if (!zooming) { zooming = true; requestAnimationFrame(zstep); }
     return z; };
+  // spin (a flicked wave): yaw speed in rad/s, added to any spin already going, then friction slows it to a stop
+  const SPIN_TAU = 900, SPIN_MAX = 12; let spinV = 0, spinLast = 0, spinning = false;
+  const spinStep = () => {
+    const now = performance.now(), dt = Math.min(50, now - spinLast); spinLast = now;
+    yaw += spinV * dt / 1000; spinV *= Math.exp(-dt / SPIN_TAU);
+    document.documentElement.dataset.yaw = yaw.toFixed(3); document.documentElement.dataset.spin = spinV.toFixed(2);
+    stage.redraw();
+    if (Math.abs(spinV) > 0.05) requestAnimationFrame(spinStep); else { spinV = 0; spinning = false; document.documentElement.dataset.spin = "0.00"; tell({ type: "rotate", value: yaw }); }
+  };
+  live.spin = (speed) => {
+    spinV = Math.min(SPIN_MAX, Math.max(-SPIN_MAX, spinV + (Number(speed) || 0)));
+    if (!spinning) { spinning = true; spinLast = performance.now(); requestAnimationFrame(spinStep); }
+    return spinV; };
+  // back to the starting angle (the shortest way round), and any spin stops
+  live.resetPose = () => {
+    spinV = 0; const from = { y: Math.atan2(Math.sin(yaw), Math.cos(yaw)), p: pitch, r: Math.atan2(Math.sin(roll), Math.cos(roll)) }, t0 = performance.now();
+    const step = () => { const k = easeOut(Math.min(1, (performance.now() - t0) / 450));
+      yaw = from.y * (1 - k); pitch = from.p * (1 - k); roll = from.r * (1 - k);
+      const d = document.documentElement.dataset; d.yaw = yaw.toFixed(3); d.pitch = pitch.toFixed(3); d.roll = roll.toFixed(3);
+      stage.redraw(); if (k < 1) requestAnimationFrame(step); else tell({ type: "rotate", value: yaw }); };
+    requestAnimationFrame(step); return 0; };
+  // test hook: where a part's centre is drawn now (stage px), to check which way a turn goes
+  window.__arWhere = () => items.map((it) => { const w = toWorld(it.group.position.clone().add(it.centre));
+    return { id: it.def.id, xy: project(camera, w), depth: w.distanceTo(camera.position) }; });
   resetZoom = () => { zoomNow = zoomTo = 1; zoomAt = null; zoomPart = null; disNow = 0; atTo = null; document.documentElement.dataset.zoom = "1.00"; };
   document.documentElement.dataset.zoom = "1.00";
   if (WHOLE) { to = from = together = 1; btn.textContent = "Take it apart"; }

@@ -198,3 +198,40 @@ test("zooming into one part disintegrates the others, tied to the zoom (gone by 
   await zoomTo(2, "object", "0.00");                                   // the whole object: nothing disintegrates
   assert.deepEqual(errors, []); await page.close();
 });
+
+
+test("tilt turns on any axis (yaw: front moves left; pitch: front tips down; roll: clockwise on screen), spin slows to a stop, resetPose undoes both", { timeout: 90000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?overlay=1");   // starts apart
+  await page.waitForTimeout(400);
+  const where = () => frame.evaluate(() => window.__arWhere());
+  const ds = () => frame.evaluate(() => ({ ...document.documentElement.dataset }));
+  const tilt = async (yaw, pitch, roll) => { const n = await page.evaluate(() => got.filter((m) => m.type === "tilt").length);
+    await page.evaluate(([yaw, pitch, roll]) => send({ type: "tilt", yaw, pitch, roll }), [yaw, pitch, roll]);
+    await page.waitForFunction((n) => got.filter((m) => m.type === "tilt").length > n, n); await page.waitForTimeout(100); };
+  const near = (ps) => ps.reduce((a, b) => (b.depth < a.depth ? b : a));
+  let w0 = await where(); const front = near(w0).id, at = (ps, id) => ps.find((p) => p.id === id).xy;
+  await tilt(0.2, 0, 0); let w1 = await where();
+  assert.ok(at(w1, front)[0] < at(w0, front)[0] - 5, "yaw > 0: the front part moves left");
+  w0 = w1; await tilt(0, 0.2, 0); w1 = await where();
+  assert.ok(at(w1, front)[1] > at(w0, front)[1] + 5, "pitch > 0: the front part moves down");
+  w0 = w1; await tilt(0, 0, 0.2); w1 = await where();
+  const ang = (xy) => Math.atan2(xy[1] - 480, xy[0] - 720);
+  const turned = w0.map((p, i) => { let d = ang(w1[i].xy) - ang(p.xy); return Math.atan2(Math.sin(d), Math.cos(d)); });
+  assert.ok(turned.every((d) => Math.abs(d - 0.2) < 0.03), `roll 0.2: every part turns 0.2 rad clockwise about the middle (${turned.map((d) => d.toFixed(3))})`);
+  let d = await ds(); assert.deepEqual([d.yaw, d.pitch, d.roll], ["0.200", "0.200", "0.200"]);
+  await page.evaluate(() => send({ type: "resetPose" }));
+  await frame.waitForFunction(() => { const d = document.documentElement.dataset; return d.yaw === "0.000" && d.pitch === "0.000" && d.roll === "0.000"; }, null, { timeout: 3000 });
+  // spin: a 4 rad/s flick turns it clockwise and friction brings it to rest after about 4 × 0.9 = 3.6 rad
+  await page.evaluate(() => send({ type: "spin", speed: 4 }));
+  await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) > 1, null, { timeout: 2000 });
+  await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 12000 });
+  d = await ds(); assert.ok(Number(d.yaw) > 3 && Number(d.yaw) < 4, `spun to ${d.yaw}`);
+  // a second flick the other way adds: it ends up back near the start
+  await page.evaluate(() => send({ type: "spin", speed: -4 }));
+  await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) < -1, null, { timeout: 2000 });
+  await page.evaluate(() => send({ type: "resetPose" }));   // reset also stops a spin
+  await frame.waitForFunction(() => document.documentElement.dataset.yaw === "0.000", null, { timeout: 3000 });
+  await page.waitForTimeout(300); assert.equal((await ds()).yaw, "0.000");
+  assert.ok(await firstHit("p"), "still picks");
+  assert.deepEqual(errors, []); await page.close();
+});
