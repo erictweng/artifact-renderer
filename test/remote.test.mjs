@@ -176,3 +176,25 @@ test("a plain live page has no overlay class and keeps its backdrop", { timeout:
   assert.notEqual(await frame.evaluate(() => getComputedStyle(document.getElementById("stage")).backgroundColor), "rgba(0, 0, 0, 0)");
   assert.deepEqual(errors, []); await page.close();
 });
+
+test("zooming into one part disintegrates the others, tied to the zoom (gone by 1.5×), and they rebuild on the way out", { timeout: 90000 }, async () => {
+  const { page, frame, ask, firstHit, errors } = await open("?overlay=1");   // starts apart
+  const dis = () => frame.evaluate(() => document.documentElement.dataset.dissolve);
+  const zoomTo = async (factor, anchor, want) => {
+    await page.evaluate(([factor, anchor]) => send({ type: "zoom", factor, anchor }), [factor, anchor]);
+    await frame.waitForFunction((w) => document.documentElement.dataset.dissolve === w, want, { timeout: 8000 });
+  };
+  const part = await firstHit("d");
+  assert.ok(part && part !== "object");
+  assert.equal(await dis(), "0.00");
+  await zoomTo(1.25, part, "0.50");                                    // halfway to 1.5×: half gone
+  await zoomTo(2, part, "1.00");                                       // past 1.5×: gone
+  // the dust can't be touched: every hit on a sweep is the kept part (or nothing)
+  const hits = new Set(); for (let k = 0; k < 30; k++) hits.add(await ask(0.2 + k * 0.02, 0.5, `s${k}`));
+  hits.delete(null); assert.deepEqual([...hits].filter((h) => h !== part), []);
+  await zoomTo(1, null, "0.00");                                       // back out: rebuilt
+  const back = new Set(); for (let k = 0; k < 30; k++) back.add(await ask(0.2 + k * 0.02, 0.5, `b${k}`));
+  back.delete(null); assert.ok(back.size > 1, "other parts can be picked again");
+  await zoomTo(2, "object", "0.00");                                   // the whole object: nothing disintegrates
+  assert.deepEqual(errors, []); await page.close();
+});

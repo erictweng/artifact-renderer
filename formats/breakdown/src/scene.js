@@ -100,6 +100,84 @@ const EDGE_MAT = new THREE.LineBasicMaterial({ color: 0x1a1b1e, transparent: tru
 const edgeCache = new Map();
 const edgesOf = (geo) => { if (!edgeCache.has(geo)) edgeCache.set(geo, new THREE.EdgesGeometry(geo, 28)); return edgeCache.get(geo); };
 
+// ---- disintegrate: a part's surface burns away in noisy patches (shader), and its dust drifts off (points) ----
+// Both are pure functions of the part's dissolve value d (0..1), so the effect scrubs back and forth with the zoom.
+const DIS_GLSL = `uniform float uDis; varying vec3 vDisPos;
+float disHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float disNoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(disHash(i), disHash(i + vec3(1, 0, 0)), f.x), mix(disHash(i + vec3(0, 1, 0)), disHash(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(disHash(i + vec3(0, 0, 1)), disHash(i + vec3(1, 0, 1)), f.x), mix(disHash(i + vec3(0, 1, 1)), disHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
+function patchDissolve(mat, u) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uDis = u;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vDisPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvDisPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + DIS_GLSL)
+      .replace("#include <dithering_fragment>", `#include <dithering_fragment>
+        if (uDis > 0.0) { float n = disNoise(vDisPos * 0.07) * 0.7 + disNoise(vDisPos * 0.35) * 0.3;
+          if (n < uDis * 1.08) discard;
+          if (n < uDis * 1.08 + 0.045) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.13, 0.11, 0.1), 0.9); }`);
+  };
+  mat.customProgramCacheKey = () => "dissolve";
+}
+const DUST_VS = `attribute float aAlpha; attribute float aSize; uniform float uPx; varying float vA;
+void main() { vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uPx / -mv.z; gl_Position = projectionMatrix * mv; }`;
+const DUST_FS = `varying float vA; uniform vec3 uColor;
+void main() { vec2 c = gl_PointCoord - 0.5; if (vA <= 0.0 || dot(c, c) > 0.25) discard; gl_FragColor = vec4(uColor, vA); }`;
+// sample points on the part's surface (area-weighted), in the part group's own coordinates
+function makeDust(p) {
+  p.group.updateMatrixWorld(true);
+  const inv = p.group.matrixWorld.clone().invert(), tris = [];
+  let total = 0;
+  p.group.traverse((m) => {
+    if (!m.isMesh) return;
+    const g = m.geometry, at = g.attributes.position, idx = g.index, rel = inv.clone().multiply(m.matrixWorld), n = idx ? idx.count : at.count;
+    for (let i = 0; i + 2 < n; i += 3) {
+      const v = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(at, idx ? idx.getX(i + k) : i + k).applyMatrix4(rel));
+      const area = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).length() / 2;
+      if (area > 0) { total += area; tris.push({ v, upTo: total }); }
+    }
+  });
+  if (!tris.length) return null;
+  const N = Math.min(1400, Math.max(260, Math.round(Math.sqrt(total) * 22)));
+  const base = new Float32Array(N * 3), dir = new Float32Array(N * 3), th = new Float32Array(N), box = new THREE.Box3();
+  for (let i = 0; i < N; i++) {
+    const r = Math.random() * total; let lo = 0, hi = tris.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (tris[mid].upTo < r) lo = mid + 1; else hi = mid; }
+    let a = Math.random(), b = Math.random(); if (a + b > 1) { a = 1 - a; b = 1 - b; }
+    const [p0, p1, p2] = tris[lo].v, q = p0.clone().addScaledVector(p1.clone().sub(p0), a).addScaledVector(p2.clone().sub(p0), b);
+    base.set([q.x, q.y, q.z], i * 3); box.expandByPoint(q);
+    const d = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+    dir.set([d.x, d.y, d.z], i * 3); th[i] = Math.random();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(base.slice(), 3));
+  geo.setAttribute("aAlpha", new THREE.BufferAttribute(new Float32Array(N), 1));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(Float32Array.from({ length: N }, () => 0.6 + Math.random() * 0.9), 1));
+  // uPx: ~1.8 scene units per grain × 1791 px per unit at distance 1 (960 px tall, 30° field of view)
+  const mat = new THREE.ShaderMaterial({ vertexShader: DUST_VS, fragmentShader: DUST_FS, transparent: true, depthWrite: false,
+    uniforms: { uPx: { value: 3200 * renderer.getPixelRatio() * fit }, uColor: { value: new THREE.Color(0x3a332d) } } });
+  const pts = new THREE.Points(geo, mat); pts.raycast = () => {}; pts.frustumCulled = false; p.group.add(pts);
+  return { pts, base, dir, th, N, travel: Math.max(8, box.getSize(new THREE.Vector3()).length() * 1.1) };
+}
+const WIND = new THREE.Vector3(1, 0.45, -0.35).normalize();
+function applyDissolve(p, d) {
+  if (p.dis.value === d) return;
+  p.dis.value = d;
+  if (d > 0 && !p.dust) p.dust = makeDust(p);
+  p.group.traverse((o) => { if (o.isMesh) o.castShadow = d < 0.5; if (o.isLineSegments) o.visible = d < 0.12; });
+  const s = p.dust; if (!s) return;
+  const pos = s.pts.geometry.attributes.position, al = s.pts.geometry.attributes.aAlpha;
+  for (let i = 0; i < s.N; i++) {
+    // a grain leaves when the surface around it has burnt away, then blows downwind and fades
+    const q = Math.min(1, Math.max(0, (d * 1.3 - s.th[i] * 0.9) / 0.4));
+    const go = q * s.travel, curl = Math.sin(q * 3 + s.th[i] * 9) * 0.15 * go;
+    for (let k = 0; k < 3; k++) pos.array[i * 3 + k] = s.base[i * 3 + k] + (WIND.getComponent(k) + s.dir[i * 3 + k] * 0.55) * go + (k === 1 ? curl : 0);
+    al.array[i] = q > 0 && q < 1 ? Math.min(1, q * 8) * (1 - q) : 0;
+  }
+  pos.needsUpdate = true; al.needsUpdate = true;
+}
+
 // ---- one view: the whole object (its systems), or one system opened into its parts ----
 const NS = "http://www.w3.org/2000/svg";
 const FIT_ACROSS = 182, FIT_UP = 152;   // the room between the label columns and between title and caption, in scene units
@@ -132,6 +210,7 @@ function build(viewId) {
     all.union(box).union(box.clone().translate(item.explode)); whole.union(box);
     item.order = item.explode.lengthSq() ? moving++ : -1;                                             // parts leave one after another
     item.mats = new Set(); group.traverse((m) => { if (m.isMesh) item.mats.add(m.material); });
+    item.dis = { value: 0 }; item.dust = null; if (LIVE) item.mats.forEach((m) => patchDissolve(m, item.dis));
     item.lab = document.createElement("div"); item.lab.className = "lab"; item.lab.textContent = def.label; $("labs").append(item.lab);
     item.line = document.createElementNS(NS, "line"); item.dot = document.createElementNS(NS, "circle"); item.dot.setAttribute("r", 5);
     $("lines").append(item.line, item.dot);
@@ -169,6 +248,12 @@ let together = 0, resetTogether = () => {};
 // zoom (live pages only, by message): 1..3, the camera moves in toward an anchor (a part, or the whole object) and
 // keeps its angle. `zoomNow` eases toward `zoomTo` so a stream of pinch values reads as one smooth move.
 let zoomNow = 1, zoomTo = 1, zoomAt = null, resetZoom = () => {};
+// Zooming into ONE part (anchor = a part id) disintegrates the others into drifting dust, tied to the zoom: they are
+// fully gone by 1.5× and rebuild as you zoom back out (Eric, 2026-12-16: "like Avengers: Endgame"). `disNow` eases
+// toward its target so a sudden change (a new anchor while zoomed) still crumbles instead of blinking.
+let zoomPart = null, disNow = 0;
+const DIS_FULL = 1.5;
+const disTarget = () => (zoomPart && byId(zoomPart) ? Math.min(1, Math.max(0, (zoomNow - 1) / (DIS_FULL - 1))) : 0);
 const zoomCam = (cam, at) => {
   if (zoomNow <= 1.0005 || !zoomAt) return;
   const aim = at.clone().lerp(zoomAt, 1 - 1 / zoomNow);
@@ -216,7 +301,10 @@ const draw = (t) => {
     p.group.position.copy(p.home).addScaledVector(p.explode, e * (1 - tg));
     spread = Math.max(spread, e * (1 - tg));
     if (p.born) p.group.scale.setScalar(Math.max(0.001, overshoot(prog(performance.now() - p.born, 0, 520))));   // a streamed system pops in
-    const show = easeOut(prog(t, 3.3 + p.index * 0.16, 3.7 + p.index * 0.16)) * (1 - tg);   // labels step aside when it is whole
+    // disintegrating: every part but the one zoomed into (and never while it is whole)
+    const dis = zoomPart && p.def.id !== zoomPart ? disNow * (1 - tg) : 0;
+    applyDissolve(p, dis);
+    const show = easeOut(prog(t, 3.3 + p.index * 0.16, 3.7 + p.index * 0.16)) * (1 - tg) * (1 - dis);   // labels step aside when it is whole
     const [x, y] = project(camera, toWorld(p.group.position.clone().add(p.centre)));
     const lx = p.side ? 1138 : 312;
     p.lab.style.opacity = show; p.line.style.opacity = p.dot.style.opacity = show;
@@ -229,6 +317,7 @@ const draw = (t) => {
     p.lab.classList.toggle("hl", on); p.line.classList.toggle("hl", on); p.dot.classList.toggle("hl", on);
   });
   if (LIVE) document.documentElement.dataset.spread = spread.toFixed(3).replace(/\.?0+$/, "") || "0";   // read by the tests
+  if (LIVE) document.documentElement.dataset.dissolve = disNow.toFixed(2);
   const h = easeOut(prog(t, 0, 0.6)); $("head").style.opacity = h; $("head").style.transform = `translateY(${(1 - h) * 15}px)`;
   $("cap").style.opacity = easeOut(prog(t, 0.3, 0.9));
   renderer.render(scene, camera);
@@ -243,7 +332,7 @@ const live = {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -(((ev.clientY - r.top) / r.height) * 2 - 1));
     ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(meshes)[0];
+    const hit = ray.intersectObjects(meshes.filter((m) => !(m.userData.item.dis && m.userData.item.dis.value > 0.5)))[0];   // dust can't be touched
     if (hit && WHOLE && together >= 0.999) return "object";
     return hit ? hit.object.userData.item.def.id : null; },
   detail: (id) => { if (id === "object") return { title: obj.name || v.title || "", text: obj.caption || "" };
@@ -335,23 +424,26 @@ if (LIVE) {
   live.setTogether = (v) => { if ((v ? 1 : 0) !== to || moving) set(v); };
   // zoom: the anchor is fixed when a zoom starts (from 1x), so the camera does not wander while the pieces move
   // eased over a fixed time (not per frame), so it lands on time even when frames are slow
-  const ZMS = 220; let zooming = false, zFrom = 1, zT0 = 0;
+  const ZMS = 220; let zooming = false, zFrom = 1, zT0 = 0, zLast = 0, atFrom = null, atTo = null;
   const zstep = () => {
-    const k = Math.min(1, (performance.now() - zT0) / ZMS);
+    const now = performance.now(), k = Math.min(1, (now - zT0) / ZMS), dt = Math.min(100, now - (zLast || now)); zLast = now;
     zoomNow = k >= 1 ? zoomTo : zFrom + (zoomTo - zFrom) * easeOut(k);
+    if (atTo) { zoomAt = atFrom.clone().lerp(atTo, easeOut(k)); if (k >= 1) atTo = null; }   // a new anchor while zoomed: glide
+    const want = disTarget(); disNow += (want - disNow) * (1 - Math.exp(-dt / 140)); if (Math.abs(want - disNow) < 0.002) disNow = want;
     stage.redraw(); document.documentElement.dataset.zoom = zoomNow.toFixed(2);
-    if (k < 1) requestAnimationFrame(zstep); else { zooming = false; if (zoomNow === 1) zoomAt = null; }
+    if (k < 1 || disNow !== disTarget()) requestAnimationFrame(zstep);
+    else { zooming = false; zLast = 0; if (zoomNow === 1) { zoomAt = null; zoomPart = null; } }
   };
   live.zoom = (factor, anchor) => {
     const z = Math.min(3, Math.max(1, Number(factor) || 1));
-    if (z > 1 && (zoomNow <= 1.0005 || !zoomAt)) {
-      const it = anchor && anchor !== "object" ? byId(anchor) : null;
-      zoomAt = it ? toWorld(it.group.position.clone().add(it.centre)) : new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
-    }
+    const it = anchor && anchor !== "object" ? byId(anchor) : null, part = it ? it.def.id : null;
+    const target = () => (it ? toWorld(it.group.position.clone().add(it.centre)) : new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3()));
+    if (z > 1 && (zoomNow <= 1.0005 || !zoomAt)) { zoomAt = target(); zoomPart = part; }
+    else if (z > 1 && part !== zoomPart) { atFrom = zoomAt.clone(); atTo = target(); zoomPart = part; }
     zFrom = zoomNow; zT0 = performance.now(); zoomTo = z; if (!STREAM) tell({ type: "park" });
     if (!zooming) { zooming = true; requestAnimationFrame(zstep); }
     return z; };
-  resetZoom = () => { zoomNow = zoomTo = 1; zoomAt = null; document.documentElement.dataset.zoom = "1.00"; };
+  resetZoom = () => { zoomNow = zoomTo = 1; zoomAt = null; zoomPart = null; disNow = 0; atTo = null; document.documentElement.dataset.zoom = "1.00"; };
   document.documentElement.dataset.zoom = "1.00";
   if (WHOLE) { to = from = together = 1; btn.textContent = "Take it apart"; }
   document.documentElement.dataset.together = String(to);
