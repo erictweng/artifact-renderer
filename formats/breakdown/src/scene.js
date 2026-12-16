@@ -160,10 +160,17 @@ const BUILD_END = 7, ANGLE0 = 24, SWING = 28;
 let yaw = 0, hover = null, laidOutFor = null;
 // together (0 apart .. 1 assembled, live pages only): the pieces go back home and the camera closes in on the whole
 let together = 0, resetTogether = () => {};
+// zoom (live pages only, by message): 1..3, the camera moves in toward an anchor (a part, or the whole object) and
+// keeps its angle. `zoomNow` eases toward `zoomTo` so a stream of pinch values reads as one smooth move.
+let zoomNow = 1, zoomTo = 1, zoomAt = null, resetZoom = () => {};
+const zoomCam = (cam, at) => {
+  if (zoomNow <= 1.0005 || !zoomAt) return;
+  const aim = at.clone().lerp(zoomAt, 1 - 1 / zoomNow);
+  cam.position.sub(at).multiplyScalar(1 / zoomNow).add(aim); cam.lookAt(aim); cam.updateMatrixWorld(); };
 const pose = (cam, t, tg = 0) => { const a = THREE.MathUtils.degToRad(ANGLE0 + SWING * inOut(prog(t, 0, 5.6))) + yaw, back = inOut(prog(t, 0.9, 2.6)) * (1 - tg);
   const k = near + (1 - near) * back, r = (330 - 30 * easeOut(prog(t, 0, 1.2))) * k, at = nearAt.clone().lerp(new THREE.Vector3(0, 8, 0), back);
   cam.position.set(at.x + Math.sin(a) * r, at.y - 8 + 190 * k * (0.4 + 0.6 * back), at.z + Math.cos(a) * r);
-  cam.lookAt(at); cam.updateMatrixWorld(); return back; };   // the camera also sits lower while the object is whole
+  cam.lookAt(at); cam.updateMatrixWorld(); if (cam === camera) zoomCam(cam, at); return back; };   // the camera also sits lower while the object is whole
 const project = (cam, p3) => { const p = p3.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
 // Which column and row each label takes is decided once, from where the parts end up (and again if the viewer
 // rotates), so labels do not swap places while the camera drifts.
@@ -237,11 +244,23 @@ const live = {
     const d = byId(id).def;
     return { title: d.label, text: d.detail + (d.parts ? ` Click it, or tap it again, to open its ${d.parts.length} parts.` : "") }; },
   highlight: (id) => { hover = id == null ? null : id === "object" ? "object" : byId(id) || null; },
+  // is this spot inside the object's footprint on screen (the 2D box around every piece where it is drawn now)?
+  within: (ev) => {
+    const r = renderer.domElement.getBoundingClientRect(), b = new THREE.Box3().setFromObject(root);
+    if (b.isEmpty()) return false;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const cx of [b.min.x, b.max.x]) for (const cy of [b.min.y, b.max.y]) for (const cz of [b.min.z, b.max.z]) {
+      const p = new THREE.Vector3(cx, cy, cz).project(camera);
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+    }
+    const nx = ((ev.clientX - r.left) / r.width) * 2 - 1, ny = -(((ev.clientY - r.top) / r.height) * 2 - 1);
+    return nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1; },
   rotate: (dx) => { yaw += dx * 0.006; return yaw; },
+  turn: (rad) => { yaw += rad; document.documentElement.dataset.yaw = yaw.toFixed(3); return yaw; },
   // step into a system that has parts of its own, or (null) back out to the whole object
   open: (id) => {
     if (id == null ? !view : view || !byId(id) || !byId(id).def.parts) return false;
-    dispose(); build(id); hover = null; laidOutFor = null;
+    dispose(); build(id); hover = null; laidOutFor = null; resetZoom();
     return true; },
 };
 // Self-check (read by the render before anything is rendered): how much of each part can be seen in the finished
@@ -308,6 +327,26 @@ if (LIVE) {
   resetTogether = reset;
   const open0 = live.open; live.open = (id) => { const ok = open0(id); if (ok) reset(); return ok; };
   live.setTogether = (v) => { if ((v ? 1 : 0) !== to || moving) set(v); };
+  // zoom: the anchor is fixed when a zoom starts (from 1x), so the camera does not wander while the pieces move
+  // eased over a fixed time (not per frame), so it lands on time even when frames are slow
+  const ZMS = 220; let zooming = false, zFrom = 1, zT0 = 0;
+  const zstep = () => {
+    const k = Math.min(1, (performance.now() - zT0) / ZMS);
+    zoomNow = k >= 1 ? zoomTo : zFrom + (zoomTo - zFrom) * easeOut(k);
+    stage.redraw(); document.documentElement.dataset.zoom = zoomNow.toFixed(2);
+    if (k < 1) requestAnimationFrame(zstep); else { zooming = false; if (zoomNow === 1) zoomAt = null; }
+  };
+  live.zoom = (factor, anchor) => {
+    const z = Math.min(3, Math.max(1, Number(factor) || 1));
+    if (z > 1 && (zoomNow <= 1.0005 || !zoomAt)) {
+      const it = anchor && anchor !== "object" ? byId(anchor) : null;
+      zoomAt = it ? toWorld(it.group.position.clone().add(it.centre)) : new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+    }
+    zFrom = zoomNow; zT0 = performance.now(); zoomTo = z; if (!STREAM) tell({ type: "park" });
+    if (!zooming) { zooming = true; requestAnimationFrame(zstep); }
+    return z; };
+  resetZoom = () => { zoomNow = zoomTo = 1; zoomAt = null; document.documentElement.dataset.zoom = "1.00"; };
+  document.documentElement.dataset.zoom = "1.00";
   if (WHOLE) { to = from = together = 1; btn.textContent = "Take it apart"; }
   document.documentElement.dataset.together = String(to);
 }

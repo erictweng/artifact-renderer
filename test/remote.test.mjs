@@ -82,3 +82,63 @@ test("?whole=1 starts whole and picks the whole object; highlight replies with i
   assert.equal(await firstHit("q"), "object");
   assert.deepEqual(errors, []); await page.close();
 });
+
+test("zoom: eases to the factor (clamped 1..3) toward the anchor, keeps it across apart/whole, and 1 goes back", { timeout: 60000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?whole=1");
+  const zoomed = () => frame.evaluate(() => document.documentElement.dataset.zoom);
+  const zoom = async (factor, anchor, want) => {
+    await page.evaluate(([factor, anchor]) => send({ type: "zoom", factor, anchor }), [factor, anchor]);
+    await frame.waitForFunction((w) => document.documentElement.dataset.zoom === w, want, { timeout: 5000 });
+  };
+  assert.equal(await zoomed(), "1.00");
+  const before = await page.screenshot();
+  await zoom(2, "object", "2.00");
+  assert.equal(await page.evaluate(() => got.filter((m) => m.type === "zoom").pop().value), 2);
+  assert.notDeepEqual(await page.screenshot(), before, "the view should change when zoomed");
+  assert.equal(await firstHit("z"), "object");                 // picking still works through the zoomed camera
+  await zoom(9, "object", "3.00");                              // clamped
+  await page.evaluate(() => send({ type: "together", value: 0 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "together" && m.value === 0), null, { timeout: 5000 });
+  assert.equal(await zoomed(), "3.00");                         // taking it apart keeps the zoom
+  const part = await firstHit("zp");
+  assert.ok(part && part !== "object", `apart and zoomed: expected a part id, got ${part}`);
+  await zoom(1, null, "1.00");
+  await zoom(1.5, part, "1.50");                                // a fresh zoom anchors on a part
+  await zoom(0.2, null, "1.00");                                // below 1 is 1
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("a plain live page stays at 1x until asked to zoom", { timeout: 60000 }, async () => {
+  const { page, frame, errors } = await open();
+  await page.waitForTimeout(300);
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.zoom), "1.00");
+  assert.equal(await page.evaluate(() => got.filter((m) => m.type === "zoom").length), 0);
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("picked says whether the spot is inside the object's footprint: gaps between apart pieces count, far corners don't", { timeout: 60000 }, async () => {
+  const { page, errors } = await open();   // starts apart
+  const ask = async (x, y, req) => { await page.evaluate(([x, y, req]) => send({ type: "pick", x, y, req }), [x, y, req]);
+    await page.waitForFunction((req) => got.some((m) => m.type === "picked" && m.req === req), req);
+    return page.evaluate((req) => got.find((m) => m.type === "picked" && m.req === req), req); };
+  assert.equal((await ask(0.01, 0.99, "c")).inside, false);
+  // sweep a row through the middle: some spots miss every piece but are still inside the footprint
+  const row = []; for (let k = 0; k <= 40; k++) row.push(await ask(0.2 + k * 0.015, 0.5, `r${k}`));
+  assert.ok(row.every((m) => !m.part || m.inside), "every spot on a piece is inside");
+  assert.ok(row.some((m) => !m.part && m.inside), "a gap between pieces is still inside the footprint");
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("rotate turns the view by radians and replies with the angle; a pick still finds the object afterwards", { timeout: 60000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?whole=1");
+  const before = await page.screenshot();
+  await page.evaluate(() => send({ type: "rotate", delta: 0.5 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "rotate"));
+  await page.evaluate(() => send({ type: "rotate", delta: 0.25 }));
+  await page.waitForFunction(() => got.filter((m) => m.type === "rotate").length === 2);
+  assert.equal(await page.evaluate(() => got.filter((m) => m.type === "rotate").pop().value.toFixed(2)), "0.75");
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.yaw), "0.750");
+  assert.notDeepEqual(await page.screenshot(), before, "the view should turn");
+  assert.equal(await firstHit("t"), "object");
+  assert.deepEqual(errors, []); await page.close();
+});
