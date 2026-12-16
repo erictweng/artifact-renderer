@@ -144,6 +144,10 @@ function goLive(el, api, setT, timing, live) {
     else if (m.type === "spin" && live.spin) { tell({ type: "park" }); tell({ type: "spin", value: live.spin(Number(m.speed) || 0) }); }
     // a fine turn on any axis (radians, added): yaw, pitch (seen more from above), roll (clockwise on screen)
     else if (m.type === "tilt" && live.tilt) { tell({ type: "park" }); const value = live.tilt(Number(m.yaw) || 0, Number(m.pitch) || 0, Number(m.roll) || 0); api.redraw(); tell({ type: "tilt", value }); }
+    // brush to spin: a direct turn while the hand sweeps across (radians), then a fling (rad/s) when it leaves.
+    // yaw > 0 = the front moves right, pitch > 0 = it moves down
+    else if (m.type === "brush" && live.brush) { tell({ type: "park" }); live.brush(Number(m.yaw) || 0, Number(m.pitch) || 0); }
+    else if (m.type === "fling" && live.fling) { tell({ type: "park" }); tell({ type: "fling", value: live.fling(Number(m.yaw) || 0, Number(m.pitch) || 0) }); }
     else if (m.type === "stopSpin" && live.stopSpin) { live.stopSpin(); tell({ type: "stopSpin" }); }
     else if (m.type === "resetPose" && live.resetPose) { live.resetPose(); tell({ type: "resetPose" }); }
     else if (m.type === "zoom" && live.zoom) tell({ type: "zoom", value: live.zoom(Number(m.factor), m.anchor == null ? null : String(m.anchor)) });

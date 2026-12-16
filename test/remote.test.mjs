@@ -225,20 +225,51 @@ test("tilt turns on any axis (yaw: front moves left; pitch: front tips down; rol
   await page.evaluate(() => send({ type: "spin", speed: 4 }));
   await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) > 1, null, { timeout: 2000 });
   await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 12000 });
-  d = await ds(); assert.ok(Number(d.yaw) > 3 && Number(d.yaw) < 4, `spun to ${d.yaw}`);
+  d = await ds(); assert.ok(Number(d.spun) > 3 && Number(d.spun) < 4, `spun to ${d.spun}`);
   // stopSpin brakes a spin within ~0.25 s and keeps the angle reached
   await page.evaluate(() => send({ type: "spin", speed: 6 }));
   await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) > 3, null, { timeout: 2000 });
   const t0 = Date.now(); await page.evaluate(() => send({ type: "stopSpin" }));
   await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 2000 });
   assert.ok(Date.now() - t0 < 900, "stopped quickly");
-  const held = (await ds()).yaw; await page.waitForTimeout(300); assert.equal((await ds()).yaw, held, "stays where it stopped");
+  const held = (await ds()).spun; await page.waitForTimeout(300); assert.equal((await ds()).spun, held, "stays where it stopped");
   // a second flick the other way adds: it ends up back near the start
   await page.evaluate(() => send({ type: "spin", speed: -4 }));
   await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) < -1, null, { timeout: 2000 });
   await page.evaluate(() => send({ type: "resetPose" }));   // reset also stops a spin
-  await frame.waitForFunction(() => document.documentElement.dataset.yaw === "0.000", null, { timeout: 3000 });
-  await page.waitForTimeout(300); assert.equal((await ds()).yaw, "0.000");
+  await frame.waitForFunction(() => document.documentElement.dataset.turn === "0.000", null, { timeout: 3000 });
+  await page.waitForTimeout(300); assert.equal((await ds()).yaw, "0.000"); assert.equal((await ds()).turn, "0.000");
   assert.ok(await firstHit("p"), "still picks");
+  assert.deepEqual(errors, []); await page.close();
+});
+
+
+test("brush turns the object itself about its middle: yaw = front moves right, pitch = front moves down, all the way round (no clamp)", { timeout: 90000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?overlay=1");
+  await page.waitForTimeout(400);
+  const where = () => frame.evaluate(() => window.__arWhere());
+  const brush = async (yaw, pitch) => { await page.evaluate(([yaw, pitch]) => send({ type: "brush", yaw, pitch }), [yaw, pitch]); await page.waitForTimeout(150); };
+  const near = (ps) => ps.reduce((a, b) => (b.depth < a.depth ? b : a));
+  const pivotAndRadii = () => frame.evaluate(() => window.__arPivot());
+  const r0 = await pivotAndRadii();
+  let w0 = await where(); const front = near(w0).id, at = (ps, id) => ps.find((p) => p.id === id).xy;
+  await brush(0.25, 0); let w1 = await where();
+  assert.ok(at(w1, front)[0] > at(w0, front)[0] + 5, "yaw > 0: the front part moves right");
+  w0 = w1; await brush(0, 0.25); w1 = await where();
+  assert.ok(at(w1, front)[1] > at(w0, front)[1] + 5, "pitch > 0: the front part moves down");
+  // over the top: a half turn down is allowed (it was clamped short of straight down before)
+  for (let k = 0; k < 6; k++) await brush(0, 0.5);
+  assert.ok(Number(await frame.evaluate(() => document.documentElement.dataset.turn)) > 2.5, "turned past upside down");
+  // about its middle: the pivot stayed put and every part kept its distance from it
+  const r1 = await pivotAndRadii();
+  assert.ok(Math.hypot(r1.p[0] - r0.p[0], r1.p[1] - r0.p[1], r1.p[2] - r0.p[2]) < 1e-6, "pivot fixed");
+  r0.r.forEach((d, i) => assert.ok(Math.abs(d - r1.r[i]) < 1e-3, "distance to the middle kept"));
+  // fling keeps it turning on both axes, then friction stops it
+  await page.evaluate(() => send({ type: "fling", yaw: 0, pitch: 3 }));
+  await frame.waitForFunction(() => Math.abs(Number(document.documentElement.dataset.spin)) > 1, null, { timeout: 2000 });
+  await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 12000 });
+  await page.evaluate(() => send({ type: "resetPose" }));
+  await frame.waitForFunction(() => document.documentElement.dataset.turn === "0.000", null, { timeout: 3000 });
+  assert.ok(await firstHit("b"), "still picks");
   assert.deepEqual(errors, []); await page.close();
 });

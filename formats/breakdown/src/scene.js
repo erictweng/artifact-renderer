@@ -183,12 +183,17 @@ const NS = "http://www.w3.org/2000/svg";
 const FIT_ACROSS = 182, FIT_UP = 152;   // the room between the label columns and between title and caption, in scene units
 let settle = null;   // stream mode: a glide from one framing to the next
 let view = null, root = null, items = [], meshes = [], fit = 1, floorFar = 0, floorNear = 0, near = 1, nearAt = new THREE.Vector3(0, 8, 0);
-const toWorld = (local) => local.clone().multiplyScalar(fit).add(root.position);
+// root → spin → inner → the parts. `spin` turns the object about its own middle (brush to spin, Eric 2026-12-16):
+// spin sits at the pivot and inner undoes that offset, so a turn of `spin` rotates every part around the pivot.
+let spin = null, inner = null, pivotWhole = new THREE.Vector3(), pivotApart = new THREE.Vector3();
+const objQ = new THREE.Quaternion();          // the object's own turn (identity = as built)
+const toWorld = (local) => { inner.updateWorldMatrix(true, false); return inner.localToWorld(local.clone()); };
 
 function build(viewId) {
   view = viewId || null;
   const system = view ? obj.parts.find((p) => p.id === view) : null;
   root = new THREE.Group(); scene.add(root);
+  spin = new THREE.Group(); inner = new THREE.Group(); root.add(spin); spin.add(inner); spin.quaternion.copy(objQ);
   let moving = 0;
   const all = new THREE.Box3(), whole = new THREE.Box3();
   items = (system ? system.parts : obj.parts).map((def, index) => {
@@ -196,7 +201,7 @@ function build(viewId) {
     // a system is drawn from the parts inside it
     if (def.parts) def.parts.forEach((c) => { const g = new THREE.Group(); g.position.set(...c.at); c.shapes.forEach((s) => addShape(g, s, item)); group.add(g); });
     else def.shapes.forEach((s) => addShape(group, s, item));
-    group.position.set(...def.at); root.add(group);
+    group.position.set(...def.at); inner.add(group);
     item.home = new THREE.Vector3(...def.at); item.explode = new THREE.Vector3(...def.explode);
     const box = new THREE.Box3().setFromObject(group);
     // where its leader line points: the middle of the part, or, when that is empty space (wheels, nozzles spread
@@ -227,11 +232,17 @@ function build(viewId) {
   const size = all.getSize(new THREE.Vector3()), mid = all.getCenter(new THREE.Vector3()), across = Math.hypot(size.x, size.z);
   fit = Math.min(FIT_ACROSS / across, FIT_UP / (0.85 * size.y + 0.53 * across));
   root.scale.setScalar(fit); root.position.set(-mid.x * fit, 12 - mid.y * fit, -mid.z * fit);
+  pivotApart.copy(mid); pivotWhole.copy(whole.getCenter(new THREE.Vector3())); setPivot(pivotApart);
   // Before it comes apart the camera sits closer, so the whole object fills the frame (then pulls back as it opens).
   const wsize = whole.getSize(new THREE.Vector3()), wacross = Math.hypot(wsize.x, wsize.z);
   near = THREE.MathUtils.clamp(Math.max(wacross / across, (0.85 * wsize.y + 0.53 * wacross) / (0.85 * size.y + 0.53 * across)) * 1.15, 0.45, 1);
   nearAt = toWorld(whole.getCenter(new THREE.Vector3()));
   floorFar = 12 - (size.y / 2) * fit - 14; floorNear = toWorld(whole.min.clone()).y - 2; floor.position.y = floorFar;
+}
+// keep the pivot at the middle of what's on screen (the whole object, or the spread-out parts), without moving anything
+function setPivot(p) {
+  if (!spin) return;
+  spin.position.copy(p); inner.position.copy(p).negate(); spin.quaternion.copy(objQ);
 }
 function dispose() {
   scene.remove(root);
@@ -247,7 +258,7 @@ let yaw = 0, hover = null, laidOutFor = null;
 // axis, so the object can be turned to any angle. yaw > 0 = the object turns clockwise seen from above (its front
 // moves left); pitch > 0 = seen more from above (its front tips down); roll > 0 = it rolls clockwise on screen.
 let pitch = 0, roll = 0;
-const poseKey = () => `${yaw.toFixed(4)},${pitch.toFixed(4)},${roll.toFixed(4)}`;
+const poseKey = () => `${yaw.toFixed(4)},${pitch.toFixed(4)},${roll.toFixed(4)},${objQ.x.toFixed(4)},${objQ.y.toFixed(4)},${objQ.z.toFixed(4)}`;
 // together (0 apart .. 1 assembled, live pages only): the pieces go back home and the camera closes in on the whole
 let together = 0, resetTogether = () => {};
 // zoom (live pages only, by message): 1..3, the camera moves in toward an anchor (a part, or the whole object) and
@@ -306,7 +317,9 @@ function layout() {
 
 const draw = (t) => {
   if (laidOutFor !== poseKey()) layout();
-  const tg = inOut(together), back = pose(camera, t, tg); let spread = 0; floor.position.y = floorNear + (floorFar - floorNear) * back;   // the floor stays under the whole object
+  const tg = inOut(together); let spread = 0;
+  if (spin) { spin.quaternion.copy(objQ); setPivot(pivotWhole.clone().lerp(pivotApart, 1 - tg)); }
+  const back = pose(camera, t, tg); floor.position.y = floorNear + (floorFar - floorNear) * back;   // the floor stays under the whole object
   items.forEach((p) => {
     const e = p.order < 0 ? 0 : easeOut(prog(t, 1.2 + p.order * 0.16, 2.3 + p.order * 0.16));
     p.group.position.copy(p.home).addScaledVector(p.explode, e * (1 - tg));
@@ -459,32 +472,50 @@ if (LIVE) {
     zFrom = zoomNow; zT0 = performance.now(); zoomTo = z; if (!STREAM) tell({ type: "park" });
     if (!zooming) { zooming = true; requestAnimationFrame(zstep); }
     return z; };
-  // spin (a flicked wave): yaw speed in rad/s, added to any spin already going, then friction slows it to a stop
-  const SPIN_TAU = 900, SPIN_MAX = 12; let spinV = 0, spinLast = 0, spinning = false;
+  // turning the object itself, about its middle, around the SCREEN's axes: yaw > 0 = its front moves right, pitch > 0
+  // = its front moves down (the surface follows the hand). Brush = a direct turn; fling = keep turning at a speed
+  // (rad/s), slowed by friction. Nothing is clamped: you can turn it to see every side, top and bottom included.
+  const SPIN_TAU = 900, SPIN_MAX = 12, wv = { yaw: 0, pitch: 0 }; let spinLast = 0, spinning = false, spun = 0;
+  const axes = () => { const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion); return { up, right }; };
+  const turnObj = (dy, dp) => {
+    const { up, right } = axes();
+    objQ.premultiply(new THREE.Quaternion().setFromAxisAngle(up, dy)).premultiply(new THREE.Quaternion().setFromAxisAngle(right, dp)).normalize();
+    spun += -dy; const d = document.documentElement.dataset; d.spun = spun.toFixed(3); d.turn = (2 * Math.acos(Math.min(1, Math.abs(objQ.w)))).toFixed(3);
+  };
+  const showSpin = () => { document.documentElement.dataset.spin = (Math.abs(wv.yaw) >= Math.abs(wv.pitch) ? -wv.yaw : wv.pitch).toFixed(2); };
   const spinStep = () => {
     const now = performance.now(), dt = Math.min(50, now - spinLast); spinLast = now;
-    yaw += spinV * dt / 1000; spinV *= Math.exp(-dt / SPIN_TAU);
-    document.documentElement.dataset.yaw = yaw.toFixed(3); document.documentElement.dataset.spin = spinV.toFixed(2);
+    turnObj(wv.yaw * dt / 1000, wv.pitch * dt / 1000);
+    const f = Math.exp(-dt / SPIN_TAU); wv.yaw *= f; wv.pitch *= f; showSpin();
     stage.redraw();
-    if (Math.abs(spinV) > 0.05) requestAnimationFrame(spinStep); else { spinV = 0; spinning = false; document.documentElement.dataset.spin = "0.00"; tell({ type: "rotate", value: yaw }); }
+    if (Math.hypot(wv.yaw, wv.pitch) > 0.05) requestAnimationFrame(spinStep);
+    else { wv.yaw = wv.pitch = 0; spinning = false; document.documentElement.dataset.spin = "0.00"; tell({ type: "rotate", value: yaw }); }
   };
-  live.spin = (speed) => {
-    spinV = Math.min(SPIN_MAX, Math.max(-SPIN_MAX, spinV + (Number(speed) || 0)));
+  const clampV = (v) => Math.min(SPIN_MAX, Math.max(-SPIN_MAX, v));
+  live.fling = (vy, vp) => {
+    wv.yaw = clampV(wv.yaw + (Number(vy) || 0)); wv.pitch = clampV(wv.pitch + (Number(vp) || 0)); showSpin();
     if (!spinning) { spinning = true; spinLast = performance.now(); requestAnimationFrame(spinStep); }
-    return spinV; };
+    return { ...wv }; };
+  // the old wave message: speed > 0 = clockwise seen from above (the front moves LEFT)
+  live.spin = (speed) => live.fling(-(Number(speed) || 0), 0).yaw * -1;
+  live.brush = (dy, dp) => { wv.yaw = wv.pitch = 0; turnObj(Number(dy) || 0, Number(dp) || 0); stage.redraw(); return objQ.toArray(); };
   // a palm held up while it spins: brake to a stop over ~0.25 s (keeps the angle it reached)
-  live.stopSpin = () => { if (!spinning) return 0; const v0 = spinV, t0 = performance.now();
-    const brake = () => { if (!spinning) return; const k = Math.min(1, (performance.now() - t0) / 250); spinV = v0 * (1 - k) * (1 - k); if (k < 1) requestAnimationFrame(brake); else spinV = 0; };
+  live.stopSpin = () => { if (!spinning) return 0; const v0 = { ...wv }, t0 = performance.now();
+    const brake = () => { if (!spinning) return; const k = Math.min(1, (performance.now() - t0) / 250), f = (1 - k) * (1 - k);
+      wv.yaw = v0.yaw * f; wv.pitch = v0.pitch * f; if (k < 1) requestAnimationFrame(brake); else wv.yaw = wv.pitch = 0; };
     requestAnimationFrame(brake); return 0; };
   // back to the starting angle (the shortest way round), and any spin stops
   live.resetPose = () => {
-    spinV = 0; const from = { y: Math.atan2(Math.sin(yaw), Math.cos(yaw)), p: pitch, r: Math.atan2(Math.sin(roll), Math.cos(roll)) }, t0 = performance.now();
+    wv.yaw = wv.pitch = 0; const from = { y: Math.atan2(Math.sin(yaw), Math.cos(yaw)), p: pitch, r: Math.atan2(Math.sin(roll), Math.cos(roll)), q: objQ.clone() }, t0 = performance.now();
     const step = () => { const k = easeOut(Math.min(1, (performance.now() - t0) / 450));
-      yaw = from.y * (1 - k); pitch = from.p * (1 - k); roll = from.r * (1 - k);
+      yaw = from.y * (1 - k); pitch = from.p * (1 - k); roll = from.r * (1 - k); objQ.slerpQuaternions(from.q, new THREE.Quaternion(), k);
+      if (k >= 1) { spun = 0; document.documentElement.dataset.spun = "0.000"; document.documentElement.dataset.turn = "0.000"; }
       const d = document.documentElement.dataset; d.yaw = yaw.toFixed(3); d.pitch = pitch.toFixed(3); d.roll = roll.toFixed(3);
       stage.redraw(); if (k < 1) requestAnimationFrame(step); else tell({ type: "rotate", value: yaw }); };
     requestAnimationFrame(step); return 0; };
   // test hook: where a part's centre is drawn now (stage px), to check which way a turn goes
+  window.__arPivot = () => { spin.updateWorldMatrix(true, false); const p = spin.getWorldPosition(new THREE.Vector3());
+    return { p: p.toArray(), r: items.map((it) => toWorld(it.group.position.clone().add(it.centre)).distanceTo(p)) }; };
   window.__arWhere = () => items.map((it) => { const w = toWorld(it.group.position.clone().add(it.centre));
     return { id: it.def.id, xy: project(camera, w), depth: w.distanceTo(camera.position) }; });
   resetZoom = () => { zoomNow = zoomTo = 1; zoomAt = null; zoomPart = null; disNow = 0; atTo = null; document.documentElement.dataset.zoom = "1.00"; };
