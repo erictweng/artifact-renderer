@@ -142,3 +142,134 @@ test("rotate turns the view by radians and replies with the angle; a pick still 
   assert.equal(await firstHit("t"), "object");
   assert.deepEqual(errors, []); await page.close();
 });
+
+test("?overlay=1: see-through page (no backdrop, floor, title or buttons) that still picks, zooms and comes apart", { timeout: 60000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?whole=1&overlay=1");
+  const look = await frame.evaluate(() => ({
+    overlay: document.documentElement.classList.contains("overlay"),
+    bg: [document.documentElement, document.body, document.getElementById("stage")].map((e) => getComputedStyle(e).backgroundColor),
+    hidden: ["head", "cap", "btns"].map((id) => getComputedStyle(document.getElementById(id)).display),
+  }));
+  assert.equal(look.overlay, true);
+  assert.deepEqual(look.bg, ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+  assert.deepEqual(look.hidden, ["none", "none", "none"]);
+  // the 3D canvas is see-through where the object isn't: alpha 0 in a corner, opaque somewhere down the middle
+  await page.waitForTimeout(300);
+  const alpha = await frame.evaluate(() => {
+    const gl = document.querySelector("#gl canvas"), c = document.createElement("canvas"); c.width = gl.width; c.height = gl.height;
+    const x = c.getContext("2d"); x.drawImage(gl, 0, 0);
+    const at = (fx, fy) => x.getImageData(Math.floor(fx * c.width), Math.floor(fy * c.height), 1, 1).data[3];
+    let mid = 0; for (let k = 0; k < 20; k++) mid = Math.max(mid, at(0.5, 0.3 + k * 0.02));
+    return { corner: at(0.01, 0.99), mid };
+  });
+  assert.equal(alpha.corner, 0, "corner should be see-through");
+  assert.equal(alpha.mid, 255, "the object should be opaque");
+  assert.equal(await firstHit("o"), "object");
+  await page.evaluate(() => send({ type: "together", value: 0 }));
+  await page.waitForFunction(() => got.some((m) => m.type === "together" && m.value === 0), null, { timeout: 5000 });
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("a plain live page has no overlay class and keeps its backdrop", { timeout: 60000 }, async () => {
+  const { page, frame, errors } = await open();
+  assert.equal(await frame.evaluate(() => document.documentElement.classList.contains("overlay")), false);
+  assert.notEqual(await frame.evaluate(() => getComputedStyle(document.getElementById("stage")).backgroundColor), "rgba(0, 0, 0, 0)");
+  assert.deepEqual(errors, []); await page.close();
+});
+
+test("zooming into one part disintegrates the others, tied to the zoom (gone by 1.5×), and they rebuild on the way out", { timeout: 90000 }, async () => {
+  const { page, frame, ask, firstHit, errors } = await open("?overlay=1");   // starts apart
+  const dis = () => frame.evaluate(() => document.documentElement.dataset.dissolve);
+  const zoomTo = async (factor, anchor, want) => {
+    await page.evaluate(([factor, anchor]) => send({ type: "zoom", factor, anchor }), [factor, anchor]);
+    await frame.waitForFunction((w) => document.documentElement.dataset.dissolve === w, want, { timeout: 8000 });
+  };
+  const part = await firstHit("d");
+  assert.ok(part && part !== "object");
+  assert.equal(await dis(), "0.00");
+  await zoomTo(1.25, part, "0.50");                                    // halfway to 1.5×: half gone
+  await zoomTo(2, part, "1.00");                                       // past 1.5×: gone
+  // the dust can't be touched: every hit on a sweep is the kept part (or nothing)
+  const hits = new Set(); for (let k = 0; k < 30; k++) hits.add(await ask(0.2 + k * 0.02, 0.5, `s${k}`));
+  hits.delete(null); assert.deepEqual([...hits].filter((h) => h !== part), []);
+  await zoomTo(1, null, "0.00");                                       // back out: rebuilt
+  const back = new Set(); for (let k = 0; k < 30; k++) back.add(await ask(0.2 + k * 0.02, 0.5, `b${k}`));
+  back.delete(null); assert.ok(back.size > 1, "other parts can be picked again");
+  await zoomTo(2, "object", "0.00");                                   // the whole object: nothing disintegrates
+  assert.deepEqual(errors, []); await page.close();
+});
+
+
+test("tilt turns on any axis (yaw: front moves left; pitch: front tips down; roll: clockwise on screen), spin slows to a stop, resetPose undoes both", { timeout: 90000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?overlay=1");   // starts apart
+  await page.waitForTimeout(400);
+  const where = () => frame.evaluate(() => window.__arWhere());
+  const ds = () => frame.evaluate(() => ({ ...document.documentElement.dataset }));
+  const tilt = async (yaw, pitch, roll) => { const n = await page.evaluate(() => got.filter((m) => m.type === "tilt").length);
+    await page.evaluate(([yaw, pitch, roll]) => send({ type: "tilt", yaw, pitch, roll }), [yaw, pitch, roll]);
+    await page.waitForFunction((n) => got.filter((m) => m.type === "tilt").length > n, n); await page.waitForTimeout(100); };
+  const near = (ps) => ps.reduce((a, b) => (b.depth < a.depth ? b : a));
+  let w0 = await where(); const front = near(w0).id, at = (ps, id) => ps.find((p) => p.id === id).xy;
+  await tilt(0.2, 0, 0); let w1 = await where();
+  assert.ok(at(w1, front)[0] < at(w0, front)[0] - 5, "yaw > 0: the front part moves left");
+  w0 = w1; await tilt(0, 0.2, 0); w1 = await where();
+  assert.ok(at(w1, front)[1] > at(w0, front)[1] + 5, "pitch > 0: the front part moves down");
+  w0 = w1; await tilt(0, 0, 0.2); w1 = await where();
+  const ang = (xy) => Math.atan2(xy[1] - 480, xy[0] - 720);
+  const turned = w0.map((p, i) => { let d = ang(w1[i].xy) - ang(p.xy); return Math.atan2(Math.sin(d), Math.cos(d)); });
+  assert.ok(turned.every((d) => Math.abs(d - 0.2) < 0.03), `roll 0.2: every part turns 0.2 rad clockwise about the middle (${turned.map((d) => d.toFixed(3))})`);
+  let d = await ds(); assert.deepEqual([d.yaw, d.pitch, d.roll], ["0.200", "0.200", "0.200"]);
+  await page.evaluate(() => send({ type: "resetPose" }));
+  await frame.waitForFunction(() => { const d = document.documentElement.dataset; return d.yaw === "0.000" && d.pitch === "0.000" && d.roll === "0.000"; }, null, { timeout: 3000 });
+  // spin: a 4 rad/s flick turns it clockwise and friction brings it to rest after about 4 × 0.9 = 3.6 rad
+  await page.evaluate(() => send({ type: "spin", speed: 4 }));
+  await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) > 1, null, { timeout: 2000 });
+  await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 12000 });
+  d = await ds(); assert.ok(Number(d.spun) > 3 && Number(d.spun) < 4, `spun to ${d.spun}`);
+  // stopSpin brakes a spin within ~0.25 s and keeps the angle reached
+  await page.evaluate(() => send({ type: "spin", speed: 6 }));
+  await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) > 3, null, { timeout: 2000 });
+  const t0 = Date.now(); await page.evaluate(() => send({ type: "stopSpin" }));
+  await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 2000 });
+  assert.ok(Date.now() - t0 < 900, "stopped quickly");
+  const held = (await ds()).spun; await page.waitForTimeout(300); assert.equal((await ds()).spun, held, "stays where it stopped");
+  // a second flick the other way adds: it ends up back near the start
+  await page.evaluate(() => send({ type: "spin", speed: -4 }));
+  await frame.waitForFunction(() => Number(document.documentElement.dataset.spin) < -1, null, { timeout: 2000 });
+  await page.evaluate(() => send({ type: "resetPose" }));   // reset also stops a spin
+  await frame.waitForFunction(() => document.documentElement.dataset.turn === "0.000", null, { timeout: 3000 });
+  await page.waitForTimeout(300); assert.equal((await ds()).yaw, "0.000"); assert.equal((await ds()).turn, "0.000");
+  assert.ok(await firstHit("p"), "still picks");
+  assert.deepEqual(errors, []); await page.close();
+});
+
+
+test("brush turns the object itself about its middle: yaw = front moves right, pitch = front moves down, all the way round (no clamp)", { timeout: 90000 }, async () => {
+  const { page, frame, firstHit, errors } = await open("?overlay=1");
+  await page.waitForTimeout(400);
+  const where = () => frame.evaluate(() => window.__arWhere());
+  const brush = async (yaw, pitch) => { await page.evaluate(([yaw, pitch]) => send({ type: "brush", yaw, pitch }), [yaw, pitch]); await page.waitForTimeout(150); };
+  const near = (ps) => ps.reduce((a, b) => (b.depth < a.depth ? b : a));
+  const pivotAndRadii = () => frame.evaluate(() => window.__arPivot());
+  const r0 = await pivotAndRadii();
+  let w0 = await where(); const front = near(w0).id, at = (ps, id) => ps.find((p) => p.id === id).xy;
+  await brush(0.25, 0); let w1 = await where();
+  assert.ok(at(w1, front)[0] > at(w0, front)[0] + 5, "yaw > 0: the front part moves right");
+  w0 = w1; await brush(0, 0.25); w1 = await where();
+  assert.ok(at(w1, front)[1] > at(w0, front)[1] + 5, "pitch > 0: the front part moves down");
+  // over the top: a half turn down is allowed (it was clamped short of straight down before)
+  for (let k = 0; k < 6; k++) await brush(0, 0.5);
+  assert.ok(Number(await frame.evaluate(() => document.documentElement.dataset.turn)) > 2.5, "turned past upside down");
+  // about its middle: the pivot stayed put and every part kept its distance from it
+  const r1 = await pivotAndRadii();
+  assert.ok(Math.hypot(r1.p[0] - r0.p[0], r1.p[1] - r0.p[1], r1.p[2] - r0.p[2]) < 1e-6, "pivot fixed");
+  r0.r.forEach((d, i) => assert.ok(Math.abs(d - r1.r[i]) < 1e-3, "distance to the middle kept"));
+  // fling keeps it turning on both axes, then friction stops it
+  await page.evaluate(() => send({ type: "fling", yaw: 0, pitch: 3 }));
+  await frame.waitForFunction(() => Math.abs(Number(document.documentElement.dataset.spin)) > 1, null, { timeout: 2000 });
+  await frame.waitForFunction(() => document.documentElement.dataset.spin === "0.00", null, { timeout: 12000 });
+  await page.evaluate(() => send({ type: "resetPose" }));
+  await frame.waitForFunction(() => document.documentElement.dataset.turn === "0.000", null, { timeout: 3000 });
+  assert.ok(await firstHit("b"), "still picks");
+  assert.deepEqual(errors, []); await page.close();
+});
