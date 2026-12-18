@@ -2,7 +2,7 @@
 
 - **What:** a library of tested animation formats (video + live + single-file export) and documents built from them.
 - **Spec:** `SPEC.md` (v1). Tech Swipe is a phase-2 consumer: `docs/TECH-SWIPE.md`.
-- **Repo:** `erictweng/artifact-renderer` (private). Local: `/Users/aibert/projects/artifact-renderer`.
+- **Repo:** `erictweng/artifact-renderer` (public). Local: `/Users/aibert/projects/artifact-renderer`.
 - **Thread:** Project — Artifact Renderer, Discord `1579987239046484049`.
 - **Stack:** Node (ESM, no framework), HyperFrames 0.10.25 for render and `check`, three.js for 3D, esbuild, ffmpeg.
 - **Layout:** `bin/ar.mjs` (command) · `src/` (validate, build, render, blank-ending check) · `formats/<id>/`
